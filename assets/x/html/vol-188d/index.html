@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Vol.188-4 いま動いているフローを読めるようにする3ステップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/tips-base.css">
+<link rel="stylesheet" href="../vol-188/k188.css">
+<style>
+  .stage{gap:0;}
+  .col{flex:1;}
+  .arw{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#2563EB;}
+  .arw svg{width:24px;height:24px;}
+  .scene{height:100px;}
+  .col.c1{background:#ECFDF5;border:2.5px solid #7FCEA9;}
+  .col.c1 .ch2 .n{background:linear-gradient(180deg,#34D399,#16A34A);}
+  .col.c1 .scene{background:#DCF3E7;} .col.c1 .cap{background:#CFEFE0;color:#065F46;}
+  .col.c1 .card{border-color:#7FCEA9;}
+  .col.c2{background:#FFFBEB;border:2.5px solid #F5C56B;}
+  .col.c2 .ch2 .n{background:linear-gradient(180deg,#F59E0B,#B45309);}
+  .col.c2 .scene{background:#FDF0CF;} .col.c2 .cap{background:#FBE7B5;color:#7C2D12;}
+  .col.c2 .card{border-color:#F5C56B;}
+  .col.c3{background:#F5F3FF;border:2.5px solid #C4B5FD;}
+  .col.c3 .ch2 .n{background:linear-gradient(180deg,#8B5CF6,#6D28D9);}
+  .col.c3 .scene{background:#EDE9FE;} .col.c3 .cap{background:#E4DCFD;color:#4C1D95;}
+  .col.c3 .card{border-color:#C4B5FD;}
+  .cb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 9px;}
+  .rn{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;}
+  .rn .o{color:#9CA3AF;text-decoration:line-through;text-decoration-thickness:2px;flex:0 0 auto;}
+  .rn .a{color:#16A34A;font-weight:900;flex:0 0 auto;}
+  .rn .w{color:#065F46;font-weight:900;background:#fff;border:2px solid #16A34A;border-radius:6px;padding:1px 7px;}
+  .fl{font-size:15.5px;font-weight:800;color:#1B2A44;background:#F3F4F6;border-radius:7px;padding:5px 8px;line-height:1.35;}
+  .tp{display:flex;gap:7px;align-items:flex-start;font-size:15.5px;font-weight:800;color:#78350F;line-height:1.35;border-bottom:1px dashed #F5C56B;padding:4px 0;}
+  .tp:last-child{border-bottom:none;}
+  .tp .k{flex:0 0 auto;font-size:13.5px;font-weight:900;background:#F59E0B;color:#fff;border-radius:5px;padding:1px 6px;margin-top:1px;}
+  .sp{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:800;color:#1B2A44;}
+  .sp .b{background:#fff;border:2px solid #7C3AED;color:#4C1D95;border-radius:6px;padding:1px 8px;font-weight:900;}
+  .sp .num{width:24px;height:24px;font-size:14px;background:#7C3AED;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const A="../../pptx/_assets/";
+const svgw=(p,sw)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2.4}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const P={arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'};
+const IC=(n,w)=>`<img class="msi" src="${A}icons/${n}" alt="" style="width:${w||24}px;height:${w||24}px">`;
+const CH=(e,h,st)=>`<img class="chara" src="${A}chara/chara_${e}.png" alt="" style="height:${h||100}px;${st||''}">`;
+
+/* 情景1：名札を書き換える */
+const s1=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+ <g transform="translate(14,14)">
+  <rect x="4" y="5" width="120" height="30" rx="6" fill="#000" opacity=".1"/>
+  <rect width="120" height="30" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+  <text x="12" y="20" font-size="14" font-weight="900" fill="#9CA3AF">条件 2</text><line x1="8" y1="15" x2="64" y2="15" stroke="#DC2626" stroke-width="2.6"/>
+  <path d="M128 15 h26 M146 8 l8 7 -8 7" stroke="#16A34A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="164" y="5" width="134" height="36" rx="7" fill="#000" opacity=".12"/>
+  <rect x="160" y="0" width="134" height="36" rx="7" fill="#fff" stroke="#16A34A" stroke-width="3"/>
+  <text x="172" y="24" font-size="16" font-weight="900" fill="#065F46">5万円以上か</text>
+  <g transform="translate(240,30) rotate(35)"><rect width="10" height="44" rx="2" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/><path d="M0 44 l5 10 5-10z" fill="#FDE68A" stroke="#92400E" stroke-width="1.4"/><rect width="10" height="7" fill="#F9A8D4" stroke="#92400E" stroke-width="1.4"/></g>
+ </g>
+</svg>`;
+/* 情景2：カードに付箋 */
+const s2=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+ <g transform="translate(16,22)">
+  <rect x="4" y="5" width="170" height="40" rx="7" fill="#000" opacity=".1"/>
+  <rect width="170" height="40" rx="7" fill="#fff" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="12" y="10" width="20" height="20" rx="4" fill="#475569"/><rect x="42" y="16" width="80" height="8" rx="4" fill="#CBD5E1"/>
+  <g transform="translate(150,-14) rotate(8)">
+   <rect x="3" y="4" width="92" height="74" rx="3" fill="#000" opacity=".14"/>
+   <rect width="92" height="74" rx="3" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+   <rect width="92" height="12" fill="#FDE047"/>
+   <text x="8" y="32" font-size="12" font-weight="900" fill="#78350F">なぜ5万円？</text>
+   <text x="8" y="50" font-size="12" font-weight="900" fill="#78350F">規程 第5条</text>
+   <text x="8" y="66" font-size="11" font-weight="800" fill="#92400E">2026/4 山田</text>
+  </g>
+ </g>
+</svg>`;
+/* 情景3：ばらばらのカードが3つの箱に入って畳まれる */
+const s3=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+ <g transform="translate(12,8)">
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${(i%2)*30}" y="${i*13}" width="58" height="10" rx="3" fill="#fff" stroke="#9CA3AF" stroke-width="1.5"/>`).join('')}
+  <path d="M100 42 h40 M132 34 l9 8 -9 8" stroke="#6D28D9" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${[0,1,2].map(i=>`<rect x="154" y="${4+i*28}" width="150" height="22" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.2"/><text x="162" y="${20+i*28}" font-size="13" font-weight="900" fill="#4C1D95">${['① そろえる','② 承認する人','③ 記録と通知'][i]}</text><path d="M286 ${12+i*28} l5 5 5-5" stroke="#6D28D9" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}
+ </g>
+</svg>`;
+
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">Vol.188-4</div>
+    <img class="vol-logo" src="${A}icons/pa_logo.png" alt="">
+    <div class="title-text">いま動いているフローを、<br><span class="hl">後任が読めるフローに直す3ステップ</span></div>
+    <img class="title-chara" src="${A}chara/chara_guts.png" alt="">
+  </div>
+  <div class="concl">
+    <div class="chip">${svgw(P.bulb,2.2)}</div>
+    <div class="txt">作り直しは要りません。編集画面で上から順に、<br><b>名前を付け直す → メモを書く → スコープでまとめる</b>の順に入れます</div>
+  </div>
+  <div class="stage">
+    <div class="col c1">
+      <div class="ch2"><span class="n">1</span>名前を付け直す</div>
+      <div class="scene">${s1}${CH('point',100)}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="fl">${IC('pa_logo.png',22)} フロー名：名前を選んで書き換え、<br>「保存」</div>
+          <div class="rn"><span class="o">条件 2</span><span class="a">→</span><span class="w">5万円以上か</span></div>
+          <div class="rn"><span class="o">開始して承認を待機 2</span><span class="a">→</span></div>
+          <div class="rn" style="justify-content:flex-end"><span class="w">課長に承認を依頼</span></div>
+          <div class="rn"><span class="o">メールの送信 (V2) 3</span><span class="a">→</span></div>
+          <div class="rn" style="justify-content:flex-end"><span class="w">申請者に結果を通知</span></div>
+        </div>
+      </div>
+      <div class="cap">トリガーから下へ、1枚ずつ。<br>付け方は3枚目の早見表のとおり</div>
+    </div>
+    <div class="arw">${svgw(P.arrow,3)}</div>
+    <div class="col c2">
+      <div class="ch2"><span class="n">2</span>判断のカードにメモ</div>
+      <div class="scene">${s2}${CH('laptop',100)}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="tp"><span class="k">目的</span><span>申請額で承認する人を分ける</span></div>
+          <div class="tp"><span class="k">基準</span><span>5万円以上は部長。<br>根拠は購買規程 第5条</span></div>
+          <div class="tp"><span class="k">直す所</span><span>基準が変わったら、<br>この条件の 50000</span></div>
+          <div class="tp"><span class="k">記録</span><span>2026/4 山田 太郎</span></div>
+        </div>
+      </div>
+      <div class="cap">カードの ⋮ →「メモの追加」。<br>条件・宛先・数字のカードから先に</div>
+    </div>
+    <div class="arw">${svgw(P.arrow,3)}</div>
+    <div class="col c3">
+      <div class="ch2"><span class="n">3</span>スコープでまとめる</div>
+      <div class="scene">${s3}${CH('smile',100)}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="sp"><span class="num">1</span>「+」→<span class="b">スコープ</span>で検索</div>
+          <div class="sp"><span class="num">2</span>「コントロール」の<span class="b">スコープ</span>を選ぶ</div>
+          <div class="sp"><span class="num">3</span>名前を<span class="b">② 金額で承認…</span>に</div>
+          <div class="sp"><span class="num">4</span>中の「+」でカードを足す</div>
+          <div class="sp"><span class="num">5</span>スコープにもメモを書く</div>
+        </div>
+      </div>
+      <div class="cap">関連するカードを3〜4のまとまりに。<br>折りたたむと全体が1画面に入る</div>
+    </div>
+  </div>
+  <div class="warnbar">
+    <span class="na">${svgw('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',2.4)}</span>
+    <div class="ws"><span>使う前に確認</span><span>トリガーと応答アクションはスコープの外</span><span>入れ子は8階層まで。超えると保存も実行もできない</span><span>スコープの使いすぎは避ける</span></div>
+  </div>
+  <div class="src">出典：Microsoft Learn「スコープを使用してクラウド フローのアクションを整理する」「スコープを使用してフローを整理する」「クラウド フロー デザイナーを探索する」／人名・金額・規程は架空・画面は説明用の再現</div>
+`;
+</script>
+</body>
+</html>
