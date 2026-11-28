@@ -25,7 +25,7 @@
 | 16 | 次回募集 | sessions/ | og-sessions.png |
 | 17 | 講座の設計思想 | method/ | og-method.png |
 | 18 | 登壇・LT資料 | talks/ | og-talks.png |
-| 19 | 伸びた回＝AI・JSON | achievements/insights/ | insights-numbers.png |
+| 19 | 参加者が多かった回 | achievements/insights/ | insights-numbers.png |
 | 20 | いちばん難しかった回 | achievements/survey.html | og-survey.png |
 | 21 | {{N}}回で扱ったアクション | achievements/insights/ | insights-numbers.png |
 | 22 | 見るだけ参加が普通にいる | start-here/ | og-start-here.png |
@@ -33,11 +33,11 @@
 | 24 | 教える側の人も来ている | method/ | og-method.png |
 | 25 | 資格勉強の人が手を動かしに来る | videos/ | og-videos.png |
 | 26 | 職場に持ち帰ってくれた人 | insights/voices.html | insights-voices.png |
-| 27 | たとえ話で押し切る回 | youtu.be（第5回） | YouTube |
-| 28 | アクションの命名ルール | method/ | og-method.png |
+| 27 | たとえ話で説明した回 | youtu.be（第5回） | YouTube |
+| 28 | アクションの名前の付け方 | method/ | og-method.png |
 | 29 | 詰め込んだ回は理解度が落ちた | insights/design.html | insights-design.png |
-| 30 | 英語表記を併記している理由 | method/ | og-method.png |
-| 31 | {{N}}回、毎週ひとりで回している | achievements/ | og-achievements.png |
+| 30 | 英語表記も書いている理由 | method/ | og-method.png |
+| 31 | 毎週の準備の流れ | achievements/ | og-achievements.png |
 | 32 | アンケートを取り続ける理由 | achievements/survey.html | og-survey.png |
 | 33 | 全部無料・登録なし | slides/ | og-slides.png |
 | 34 | どこで知って来たのか | sessions/ | og-sessions.png |
@@ -50,9 +50,9 @@
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45、{{N}}回でのべ{{PT}}名の方に参加してもらえました。ありがとうございます。
+PA45は{{N}}回まで続けられました。参加してくださった、のべ{{PT}}名の方のおかげです。ありがとうございます。
 
-アンケート{{RT}}件で「内容が理解できた」{{UND}}%、「業務に役立ちそう」{{USE}}%でした。参加者数の推移と全{{N}}回のテーマをまとめています。
+アンケート{{RT}}件では「内容が理解できた」{{UND}}%、「業務に役立ちそう」{{USE}}%でした。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
@@ -61,12 +61,12 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-アンケートの「できるようになったこと」を{{N}}回分あわせてみました。
+アンケートの「できるようになったこと」を{{N}}回分まとめました。
 
 ・アクションの意味が分かった 77.3%
 ・自分で使えるようになった 40.3%
 
-45分で届くのはこのあたりまで、が正直なところです。
+自分で使えるところまで届いたのは、4割ほどです。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/can-do.html
 ```
@@ -79,7 +79,7 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/can-do.html
 
 「JSONはよく分からないなぁっと勝手に苦手意識を持っていましたが」
 
-PA45のアンケートにあった声です。JSON・式・実行履歴でつまずいた人が、そのあとどう書いてくれたか。{{RT}}件から集めました。
+PA45のアンケートに書いてくださった声です。JSON・式・実行履歴が苦手だった方のコメントを、{{RT}}件の中から並べました。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/voices.html
 ```
@@ -90,9 +90,9 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/voices.html
 
 【なぜ45分・木曜20:15か】
 
-PA45を45分・木曜20:15でやっている理由を書いてみました。
+PA45の時間と曜日は、参加者のアンケートをもとに決めています。
 
-希望時間を毎回聞いていて、{{RT}}件中{{TIME}}%が20:15〜21:00でした。「前編・後編に分けても」という声もあって、それも載せています。
+希望の時間帯は、{{RT}}件中{{TIME}}%が20:15〜21:00でした。「前編・後編に分けても」という声もいただいていて、そちらも載せています。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/design.html
 ```
@@ -101,9 +101,9 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/design.html
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45は毎回アンケートを取って、結果はそのままサイトに出しています。
+PA45は毎回アンケートをお願いして、結果をそのままサイトに載せています。
 
-理解度・役立ち度のスコアと、コメントの原文。「少し難しかった」も隠さず残しています。第1回から第{{N}}回まで、回ごとに見られます。
+理解度・役立ち度とコメントの原文です。「少し難しかった」という声も残しています。第1回から第{{N}}回まで、回ごとに見られます。
 
 https://haru-powerplatform.github.io/pa45/achievements/survey.html
 ```
@@ -114,9 +114,9 @@ https://haru-powerplatform.github.io/pa45/achievements/survey.html
 
 【活動の記録】
 
-PA45がこれまでやってきたことを、1ページにまとめました。
+PA45のこれまでを、1ページに整理しました。
 
-{{N}}回の開催、のべ{{PT}}名、アンケート{{RT}}件、登壇や記事も。数字も参加者の声も、そのまま置いています。
+{{N}}回の開催、アンケート{{RT}}件、参加者の声、勉強会でお話しした資料などです。自分の振り返り用でもあるので、数字も声もそのまま置いています。
 
 https://haru-powerplatform.github.io/pa45/achievements/
 ```
@@ -127,9 +127,9 @@ https://haru-powerplatform.github.io/pa45/achievements/
 
 【第16回・Copilotで直す】
 
-第12回のアンケートで「Copilotで作ると何が違うのか知りたい」という声をもらいました。
+第12回のアンケートで「Copilotで作ると何が違うのか知りたい」という声をいただきました。
 
-第16回でそこをやってみました。フローをCopilotに読ませて直していく流れです。録画はこちらです。
+第16回は、その声をもとに、フローをCopilotに読ませて直す流れを扱いました。録画はこちらです。
 
 https://youtu.be/dVM-WF1A79g
 ```
@@ -140,9 +140,9 @@ https://youtu.be/dVM-WF1A79g
 
 【第18回・承認の催促】
 
-第8回のアンケートで「承認や連続承認が難しくて、勉強したい」という声をもらいました。
+第8回のアンケートで「承認や連続承認が難しくて、勉強したい」という声をいただきました。
 
-第18回はそこを掘って、放置された承認をフローが催促して上に上げる回にしてみました。録画はこちらです。
+第18回は、止まったままの承認をフローが催促して、上の人に回す回にしました。録画はこちらです。
 
 https://youtu.be/cghp6TOJfw8
 ```
@@ -151,9 +151,9 @@ https://youtu.be/cghp6TOJfw8
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-「45分に収まらないですね」「前編・後編でもいいかも」という声を毎回もらいます。
+「45分に収まらないですね」「前編・後編でもいいかも」という声を、毎回のようにいただきます。
 
-45分の枠は動かさない代わりに、解説スライドを全{{N}}回分そのまま置くことにしました。あとから同じ手順をたどれます。
+45分の枠は変えずに、解説スライドを全{{N}}回分置いています。当日追いつけなかったところを、あとから同じ手順でたどれます。
 
 https://haru-powerplatform.github.io/pa45/slides/
 ```
@@ -166,18 +166,18 @@ https://haru-powerplatform.github.io/pa45/slides/
 
 「英語とJSONを見ると、無理！と拒否反応が出てしまい」
 
-第11回のアンケートにあった声です。第14回はJSONの読み方だけに絞ってやりました。録画を置いています。
+第11回のアンケートにいただいた声です。そこで第14回は、JSONの読み方だけに絞りました。録画を置いています。
 
 https://youtu.be/9fkbQmOR6Fo
 ```
 
-## 11. 録画アーカイブ{{VID}}本（総時間・全部無料）
+## 11. 録画アーカイブ{{VID}}本
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45はこれまで{{N}}回、合計{{HRS}}やってきました。全部無料です。
+PA45の録画を{{VID}}本、合計{{VHRS}}ぶん公開しています。
 
-録画は{{VID}}本ぶん＝{{VHRS}}を公開中。承認・Forms・通知・JSON・Copilotなど、気になる回だけその場で再生できます。登録もログインも要りません。
+承認・Forms・通知・JSON・Copilotなど、必要な回だけ見られます。登録もログインも要りません。
 
 https://haru-powerplatform.github.io/pa45/videos/
 ```
@@ -187,11 +187,11 @@ https://haru-powerplatform.github.io/pa45/videos/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【スライド全{{N}}回公開】
+【スライド全{{N}}回】
 
-PA45で使った解説スライドを、全{{N}}回分そのまま公開しています。
+PA45で使った解説スライドを、全{{N}}回分公開しています。
 
-登録もログインも要りません。動画と合わせて使うと、その場で追いつけなかったところを埋められます。
+登録もログインも要りません。録画と一緒に見ると、当日追いつけなかったところを埋めやすくなります。
 
 https://haru-powerplatform.github.io/pa45/slides/
 ```
@@ -202,9 +202,9 @@ https://haru-powerplatform.github.io/pa45/slides/
 
 【初参加ガイド】
 
-PA45に初めて来る人向けに、必要なもの・当日の流れ・つまずいたときの逃げ道をまとめました。
+PA45に初めて参加する方向けに、用意するもの・当日の流れ・途中で迷ったときの戻り方をまとめました。
 
-カメラもマイクもオフで大丈夫。質問しなくても平気です。見るだけの参加もふつうにいるので、気軽にどうぞ。
+カメラとマイクはオフのままで参加できます。見るだけで参加している方もいます。
 
 https://haru-powerplatform.github.io/pa45/start-here/
 ```
@@ -213,11 +213,11 @@ https://haru-powerplatform.github.io/pa45/start-here/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【参加者はこんな人たち】
+【参加者のこと】
 
-PA45の参加者は、1回あたり平均{{AVGI}}名、多い回で{{MAX}}名でした。
+PA45の参加者は、1回あたり平均{{AVGI}}名、いちばん多かった回で{{MAX}}名でした。
 
-「Power Automateをさわったことがない」から来る人が中心です。{{N}}回分の推移と、テーマごとの人数を出しています。
+Power Automateをまだ触ったことがない方が中心です。{{N}}回分の推移と、テーマごとの人数を載せています。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
@@ -228,9 +228,9 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/
 
 【今週木曜・参加募集】
 
-今週木曜20:15から、PA45をやります。45分だけ、一緒に手を動かす回です。
+今週木曜20:15から、PA45を開きます。45分、一緒に手を動かす回です。
 
-初参加歓迎、見るだけでも大丈夫です。過去{{N}}回の録画とスライドも置いてあるので、よかったら。
+初めての方も、見るだけの方も参加できます。過去{{N}}回の録画とスライドも置いています。
 
 https://haru-powerplatform.github.io/pa45/sessions/
 ```
@@ -240,11 +240,11 @@ https://haru-powerplatform.github.io/pa45/sessions/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【1回1テーマにする理由】
+【1回1テーマにしている理由】
 
-PA45は1回で1つしか扱いません。45分に詰め込まないほうが、そのあと手が動くからです。
+PA45は、1回で1つのことだけを扱っています。詰め込まないほうが、終わったあとに手が動くと分かってきたためです。
 
-なぜ45分か、なぜ1回1粒か。設計の話を書いてみました。
+なぜ45分か、なぜ1回1つか。考えていることを書きました。
 
 https://haru-powerplatform.github.io/pa45/method/
 ```
@@ -255,22 +255,22 @@ https://haru-powerplatform.github.io/pa45/method/
 
 【登壇・LT資料】
 
-PA45の外でも、ときどき話しています。
+PA45のほかに、勉強会でお話しさせていただいたときの資料を置いています。
 
-なんでもCopilotや、広島のPower Platform勉強会で発表したLT資料を置いています。そのまま使ってもらってかまいません。
+なんでもCopilotや、広島のPower Platform勉強会でのLT資料です。よければ使ってください。
 
 https://haru-powerplatform.github.io/pa45/talks/
 ```
 
-## 19. 伸びた回＝AI・JSON
+## 19. 参加者が多かった回
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【人が集まった回】
+【参加者が多かった回】
 
-PA45で人が多かったのは、第22回76名、第21回59名、第17回51名でした。
+参加者が多かったのは、第22回76名、第21回59名、第17回51名でした。
 
-Excelの手作業を自動化する回と、最初の一歩をまるごと復習する回。「いま詰まっているところ」の回に、人が集まるようです。
+Excelの手作業を自動化する回と、最初の一歩を復習する回です。いま困っていることに近いテーマほど、参加が多いようです。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
@@ -281,7 +281,7 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/
 
 {{N}}回のうち、理解度がいちばん低かったのは第12回の「式」で72.7%でした。
 
-日数計算を扱った回で「難しかったです（笑）」というコメントも来ました。うまくいかなかった回も、数字のまま置いています。
+日数計算の回で「難しかったです（笑）」というコメントもいただきました。説明が足りなかった回も、数字をそのまま載せています。
 
 https://haru-powerplatform.github.io/pa45/achievements/survey.html
 ```
@@ -290,11 +290,9 @@ https://haru-powerplatform.github.io/pa45/achievements/survey.html
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45の{{N}}回で扱ってきたものを並べてみました。
+PA45の{{N}}回で扱った内容です。
 
 変数／条件分岐／Apply to each／Forms連携／SharePoint登録／承認／Teams通知／実行履歴／式／Try-Catch／JSON／スケジュール／Copilot／見える化／アダプティブカード／Officeスクリプト
-
-一覧はこちらです。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
@@ -303,9 +301,9 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45には「見るだけ参加」の人がふつうにいます。
+PA45には、見るだけで参加している方もいます。
 
-会社PCの制限で操作できない、帰宅途中で音声だけ、私物PCにライセンスがない。そのまま見てもらって大丈夫です。あとで録画とスライドで手を動かせます。
+会社PCの制限で操作できない、帰り道で音声だけ聞いている、私物PCにライセンスがない。そのまま見ていただいてかまいません。あとから録画とスライドで手を動かせます。
 
 https://haru-powerplatform.github.io/pa45/start-here/
 ```
@@ -316,7 +314,7 @@ https://haru-powerplatform.github.io/pa45/start-here/
 
 「会社の上司に進められて、視聴させて頂きました。すごく苦手意識が強かったですが、少しずつ触れる勇気がでました」
 
-自分から来た人ばかりではありません。すすめられて来た人でも続けられるといいなと思って作っています。
+自分から来た方ばかりではありません。すすめられて来た方にも、続けてもらえるように作っています。
 
 https://haru-powerplatform.github.io/pa45/start-here/
 ```
@@ -325,9 +323,9 @@ https://haru-powerplatform.github.io/pa45/start-here/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45には、社内でPower Automateを教える側の人も来てくれます。
+PA45には、社内でPower Automateを教えている方も参加してくださっています。
 
-「初心者に教えるときの参考になった」と言ってもらえたことがあって、それ以来、つまずく場所の見せ方を意識するようになりました。
+「初心者に教えるときの参考になった」という声をいただいてから、分かりにくい場所の見せ方を前より意識するようになりました。
 
 https://haru-powerplatform.github.io/pa45/method/
 ```
@@ -338,7 +336,7 @@ https://haru-powerplatform.github.io/pa45/method/
 
 「PL-900の試験勉強中なのですが、PA45のハンズオンをしているとイメージが掴みやすい」
 
-資格の勉強と手を動かすのは、セットにすると早いようです。録画が{{VID}}本あるので、出てきた用語をその場で触って確かめられます。
+資格の勉強と手を動かすことを、組み合わせている方もいます。録画が{{VID}}本あるので、出てきた用語をその場で触って確かめられます。
 
 https://haru-powerplatform.github.io/pa45/videos/
 ```
@@ -349,33 +347,33 @@ https://haru-powerplatform.github.io/pa45/videos/
 
 「職場で試したところ、送った中の一人が興味を持ってくださったので、PA45も紹介させていただきました」
 
-こういう話がいちばん嬉しいです。1人が持ち帰ってくれると、その職場でもう1人増えます。
+アンケートにいただいたコメントです。職場で試して、周りの方にも広げてくださったと知り、ありがたく読みました。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/voices.html
 ```
 
-## 27. たとえ話で押し切る回
+## 27. たとえ話で説明した回
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
 【たとえ話で覚える】
 
-条件分岐を「面接おじさん」、繰り返しを「大根の輪切り」でたとえた回があります。
+条件分岐を面接おじさん、繰り返しを大根の輪切りにたとえた回です。
 
-用語で分からないなら、絵で分かればいい。そう思って、たとえ話を多めにしています。よかったら見てみてください。
+用語だけでは伝わりにくいところを、絵で見てもらうようにしています。よければ見てください。
 
 https://youtu.be/cltHw91fYm4
 ```
 
-## 28. アクションの命名ルール
+## 28. アクションの名前の付け方
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【アクションの命名ルール】
+【アクションの名前の付け方】
 
-PA45ではアクション名を「既定名 - 一言説明」に書き換えています。既定名を消さないのがポイントです。
+PA45では、アクション名を「既定名 - 一言説明」の形に書き換えています。既定名は残します。
 
-半年後の自分が読めるようになります。地味だけど効く小ネタです。
+半年後に見返したときに、何をしているアクションか読み取れるようにするためです。
 
 https://haru-powerplatform.github.io/pa45/method/
 ```
@@ -384,35 +382,35 @@ https://haru-powerplatform.github.io/pa45/method/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【詰め込むと理解度が落ちる】
+【詰め込んだ回は理解度が下がった】
 
-{{N}}回やってみて分かったのは、詰め込んだ回ほど理解度が落ちる、ということでした。
+{{N}}回続けて分かったのは、詰め込んだ回ほど理解度が下がることでした。
 
-式を扱った第12回は72.7%。1つに絞った回は9割を超えます。だから45分で1つしか扱わないようにしています。
+式を扱った第12回は72.7%。1つに絞った回は9割を超えています。それからは、45分で1つだけ扱うようにしています。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/design.html
 ```
 
-## 30. 英語表記を併記している理由
+## 30. 英語表記も書いている理由
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【英語表記を併記する理由】
+【英語表記も書いている理由】
 
-PA45のスライドは、アクション名に英語表記も併記しています。
+スライドでは、アクション名に英語表記も書いています。
 
-「耳を慣らすトレーニングになる」と言ってもらえて、続けています。日本語UIと英語の情報がズレたときにも効きます。
+「耳を慣らすトレーニングになる」という声をいただき、続けています。日本語と英語の情報で名前が違うときも、探しやすくなります。
 
 https://haru-powerplatform.github.io/pa45/method/
 ```
 
-## 31. {{N}}回、毎週ひとりで回している
+## 31. 毎週の準備の流れ
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45は毎週木曜、スライドを作って、実機で通して、当日進行して、アンケートを集計して録画を出す、という流れでやっています。
+PA45は毎週、スライドを作る、実機で通す、当日進める、アンケートを集計する、録画を出す、の流れで準備しています。
 
-{{N}}回続けてきました。ひとりでやっているぶん、毎回ちょっとずつやり方を見直しています。
+{{N}}回続ける中で、アンケートの声をもとに、毎回少しずつやり方を直しています。
 
 https://haru-powerplatform.github.io/pa45/achievements/
 ```
@@ -421,11 +419,11 @@ https://haru-powerplatform.github.io/pa45/achievements/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【アンケートを取り続ける理由】
+【アンケートを取り続けている理由】
 
-PA45は{{N}}回すべてでアンケートを取っていて、{{RT}}件たまりました。
+PA45は{{N}}回すべてでアンケートをお願いしていて、{{RT}}件の回答をいただきました。
 
-理解度が落ちた回は、次の回の作りを変えています。声を読むためというより、次を直すために取っている感じです。
+理解度が下がった回は、次の回の作りを変えています。次の回を直す材料として、取り続けています。
 
 https://haru-powerplatform.github.io/pa45/achievements/survey.html
 ```
@@ -434,11 +432,11 @@ https://haru-powerplatform.github.io/pa45/achievements/survey.html
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-【全部無料・登録なし】
+【参加無料・登録なし】
 
-PA45は参加無料で、スライドも録画も登録なしで見られます。
+PA45は参加無料で、スライドと録画も登録なしで見られます。
 
-会社のPCでは開けない、ログインを増やしたくない、という人がいるからです。リンクを踏めばそのまま読めます。
+会社のPCでは新しいサービスに登録しにくい、という方もいるためです。リンクを開けばそのまま読めます。
 
 https://haru-powerplatform.github.io/pa45/slides/
 ```
@@ -447,9 +445,9 @@ https://haru-powerplatform.github.io/pa45/slides/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45を知ったきっかけで多いのは、Xとconnpass、それと他のコミュニティです。
+PA45を知ったきっかけは、Xとconnpass、ほかのコミュニティが多いです。
 
-「一歩をフミダセTVで知りました」「なんでもCopilot大阪で知りました」という人が実際に来てくれています。次回はこちらです。
+「一歩をフミダセTVで知りました」「なんでもCopilot大阪で知りました」という方も来てくださっています。紹介してくださった皆さんに感謝です。
 
 https://haru-powerplatform.github.io/pa45/sessions/
 ```
@@ -458,11 +456,11 @@ https://haru-powerplatform.github.io/pa45/sessions/
 ```
 【#PowerAutomate 45分ハンズオン講座＝PA45】
 
-PA45の{{N}}回は、3段階で積んできました。
+PA45の{{N}}回は、3つの段階で進めてきました。
 
-第1〜5回で変数・条件・繰り返し。第6〜10回でForms・SharePoint・承認・Teams。第11回以降は実行履歴や式など、つまずきやすいところ。
+第1〜5回は変数・条件・繰り返し。第6〜10回はForms・SharePoint・承認・Teams。第11回以降は、実行履歴や式など、声が多かったところです。
 
-録画はどこからでも見られます。
+録画はどの回からでも見られます。
 
 https://haru-powerplatform.github.io/pa45/videos/
 ```
