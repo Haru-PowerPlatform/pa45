@@ -595,29 +595,29 @@ def build_blogx():
 ANN_SLOTS = [
     {
         "n": 1, "when": "① 前回終了直後", "hint": "前回の回が終わった直後（約1週間前）に",
-        "tpl": ("【PA45 第{vol}回】{md}（{wd}）{time}〜\n"
-                "PA45＝Power Automateの45分ハンズオン講座。\n"
+        "tpl": ("【{short} 第{vol}回】{md}（{wd}）{time}〜\n"
+                "{about}\n"
                 "テーマは「{topic}」。{line}\n"
                 "見るだけ参加もOK。申込はこちら👇\n{url}"),
     },
     {
         "n": 2, "when": "② 開催週の月曜", "hint": "開催週の月曜あたりに",
-        "tpl": ("今週{wd}曜 {time}〜、PA45 第{vol}回です。\n"
-                "PA45＝Power Automateの45分ハンズオン講座。\n"
+        "tpl": ("今週{wd}曜 {time}〜、{short} 第{vol}回です。\n"
+                "{about}\n"
                 "テーマは「{topic}」。{line}\n"
-                "実際の画面を見ながら進めます。詳細は👇\n{url}"),
+                "{s2}詳細は👇\n{url}"),
     },
     {
         "n": 3, "when": "③ 当日の昼", "hint": "開催当日の昼に",
-        "tpl": ("本日 {time}〜、PA45 第{vol}回です。\n"
-                "PA45＝Power Automateの45分ハンズオン講座。\n"
+        "tpl": ("本日 {time}〜、{short} 第{vol}回です。\n"
+                "{about}\n"
                 "テーマは「{topic}」。\n"
                 "見るだけ参加もOK。申込はこちら👇\n{url}"),
     },
     {
         "n": 4, "when": "④ 開催15分前", "hint": "開催15分前（20:00ごろ）に",
-        "tpl": ("まもなく {time}〜、PA45 第{vol}回です。\n"
-                "PA45＝Power Automateの45分ハンズオン講座。\n"
+        "tpl": ("まもなく {time}〜、{short} 第{vol}回です。\n"
+                "{about}\n"
                 "テーマは「{topic}」。\n"
                 "オンライン開催、参加はこちら👇\n{url}"),
     },
@@ -631,6 +631,10 @@ def ann_bodies(ev):
         "vol": ev["vol"], "md": md, "wd": ev.get("wd", "木"),
         "time": ev.get("time", "20:15"), "topic": ev["topic"],
         "line": ev.get("line", ""), "url": ev["connpass_url"],
+        # シリーズ（PA45 以外の勉強会も同じ型で告知する）。省略時は PA45。
+        "short": ev.get("short", "PA45"),
+        "about": ev.get("about", "PA45＝Power Automateの45分ハンズオン講座。"),
+        "s2": ev.get("s2", "実際の画面を見ながら進めます。"),
     }
     return [(s, s["tpl"].format(**ctx)) for s in ANN_SLOTS]
 
@@ -700,7 +704,8 @@ def cards_announce(ev):
     for slot, body in ann_bodies(ev):
         n = c140(body)
         over = ' style="color:#b3261e"' if n > 140 else ""
-        key = f"ann-{ev['vol']}-{slot['n']}"
+        pre = f"{ev['series']}-" if ev.get("series") else ""
+        key = f"ann-{pre}{ev['vol']}-{slot['n']}"
         cards.append(f'''
 <article class="card">
   <div class="head"><span class="no">{slot['when']}</span>
@@ -722,7 +727,7 @@ def group_announce(ev):
     md = f"{int(m)}/{int(d)}"
     return f'''
 <div class="evgroup">
-  <div class="evhead"><b>第{ev['vol']}回</b>
+  <div class="evhead"><b>{html.escape(ev.get('short', 'PA45'))} 第{ev['vol']}回</b>
     <span class="th">{md}（{ev.get('wd','木')}）{ev.get('time','20:15')}〜 ／ {html.escape(ev['topic'])}</span>
     <a href="{html.escape(ev['connpass_url'])}" target="_blank" rel="noopener">connpassを開く →</a></div>
   <div class="grid">{"".join(cards_announce(ev))}</div>
@@ -1145,9 +1150,17 @@ def main():
         import datetime as _dt
         _today = _dt.date.today().isoformat()
         ahead = sorted((e for e in ann_manual if int(e.get("vol", -1)) > uv
+                        and not e.get("series")
                         and e.get("date", "9999") >= _today), key=lambda e: e["vol"])
         if ahead:
             ann = ahead
+        # PA45 の次回が過ぎていて（休止中など）、ほかのシリーズ（AB-730 など）に
+        # これからの回があれば、そちらを日付順に出す。
+        if all(e.get("date", "") < _today for e in ann):
+            other = sorted((e for e in ann_manual if e.get("series")
+                            and e.get("date", "") >= _today), key=lambda e: e["date"])
+            if other:
+                ann = other
     else:
         ann = sorted(ann_manual, key=lambda e: e["vol"])[-1:]
     n_ann = len(ann) * 4
@@ -1227,7 +1240,7 @@ def main():
 
 <section class="pane" id="pane-announce">
   <div class="note">
-    <b>PA45 各回の開催告知。</b>1回につき4本（<b>①前回終了直後 → ②開催週の月曜 → ③当日の昼 → ④開催15分前</b>）を用意しています。<br>
+    <b>勉強会の開催告知（PA45／AB-730。次の回を自動で表示）。</b>1回につき4本（<b>①前回終了直後 → ②開催週の月曜 → ③当日の昼 → ④開催15分前</b>）を用意しています。<br>
     どれも<b>connpassのイベントURL入り</b>なので、貼るとOGPカード（サムネイル）が自動で出ます。全部140字以内。<br>
     新しい回は connpass でイベントを作ったら <code>data/announce-events.json</code> に1件足して <code>python scripts/build-x-board.py</code>。
   </div>
