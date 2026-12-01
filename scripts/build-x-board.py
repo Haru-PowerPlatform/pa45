@@ -111,8 +111,10 @@ def _apply_tokens(text, tokens):
     return text
 
 
-def load_pa45():
-    src = (ROOT / "data" / "drafts" / "x-pa45-rotation.md").read_text(encoding="utf-8")
+def load_pa45(name="x-pa45-rotation.md"):
+    """切り口ローテの原稿（## 見出し＋```本文```＋OGP表）を読む。
+    AB-730 勉強会のタブも同じ形の data/drafts/x-ab730-rotation.md から読む（PA45 の集計とは混ぜない）。"""
+    src = (ROOT / "data" / "drafts" / name).read_text(encoding="utf-8")
     src = _apply_tokens(src, _insight_tokens())
     titles = re.findall(r"\n## (.+)", src)
     bodies = re.findall(r"\n```\n(.*?)```", src, re.S)
@@ -129,8 +131,11 @@ def load_pa45():
     return out
 
 
-def card_pa45(p):
-    thumb = (f'<img class="og" src="{OGP_BASE}{p["ogp"]}" alt="" loading="lazy">'
+def card_pa45(p, key="pa45", pid="p", ogp_base=None):
+    """key＝投稿済みチェックの保存キーの頭（PA45 は既存の pa45-N を保つ）／pid＝本文の要素IDの頭。
+    ogp_base を渡すと、そこから画像を読む（AB-730 はまだ公開前の画像もあるので手元の画像を見る）。"""
+    ogp_base = ogp_base or OGP_BASE
+    thumb = (f'<img class="og" src="{ogp_base}{p["ogp"]}" alt="" loading="lazy">'
              if p["ogp"].endswith(".png")
              else '<div class="og yt">▶ YouTubeのサムネイルが出ます</div>')
     return f'''
@@ -138,12 +143,12 @@ def card_pa45(p):
   <div class="head"><span class="no">{p['no']:02d}</span><h2>{html.escape(p['title'])}</h2>
     <span class="len">{x_len(p['body'])}</span></div>
   {thumb}
-  <pre class="body" id="p{p['no']}">{html.escape(p['body'])}</pre>
+  <pre class="body" id="{pid}{p['no']}">{html.escape(p['body'])}</pre>
   <div class="acts">
-    <button class="btn copy" data-t="p{p['no']}">本文をコピー</button>
+    <button class="btn copy" data-t="{pid}{p['no']}">本文をコピー</button>
     <a class="btn go" href="{html.escape(intent(p['body']))}" target="_blank" rel="noopener">Xの下書きを開く →</a>
   </div>
-  <label class="done-row"><input type="checkbox" class="donebox" data-k="pa45-{p['no']}"> 投稿済みにする</label>
+  <label class="done-row"><input type="checkbox" class="donebox" data-k="{key}-{p['no']}"> 投稿済みにする</label>
 </article>'''
 
 
@@ -972,7 +977,7 @@ function show(pane){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.pane===pane));
   document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on', x.id===pane));
 }
-const HASH={'pane-pa45':'#pa45','pane-announce':'#announce','pane-tips':'#tips','pane-cs':'#cs','pane-mc':'#mc','pane-old':'#old','pane-blog':'#blog','pane-linkedin':'#linkedin','pane-insight':'#insight'};
+const HASH={'pane-pa45':'#pa45','pane-ab730':'#ab730','pane-announce':'#announce','pane-tips':'#tips','pane-cs':'#cs','pane-mc':'#mc','pane-old':'#old','pane-blog':'#blog','pane-linkedin':'#linkedin','pane-insight':'#insight'};
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   show(t.dataset.pane);
   history.replaceState(null,'', HASH[t.dataset.pane]||'#pa45');
@@ -1068,6 +1073,7 @@ count();
 
 def main():
     pa45 = load_pa45()
+    ab730 = load_pa45("x-ab730-rotation.md")
     tips = json.loads((ROOT / "data" / "x-tips-board.json").read_text(encoding="utf-8"))["items"]
 
     tips_data = json.loads((ROOT / "data" / "x-tips-board.json").read_text(encoding="utf-8"))
@@ -1213,6 +1219,7 @@ def main():
 
 <div class="tabs">
   <button class="tab on" data-pane="pane-pa45">PA45（切り口）<span class="c">{len(pa45)}本</span></button>
+  <button class="tab" data-pane="pane-ab730">AB-730 勉強会<span class="c">{len(ab730)}本</span></button>
   <button class="tab" data-pane="pane-announce">開催告知<span class="c">{n_ann}本</span></button>
   <button class="tab" data-pane="pane-tips">X技術Tips<span class="c">{len(pa_tips)}本</span></button>
   <button class="tab" data-pane="pane-cs">コパスタ<span class="c">{len(cs)}本</span></button>
@@ -1236,6 +1243,14 @@ def main():
     リンク先は全ページ専用OGPを設定済みなので、貼るとカードが出ます。週2本くらい、同じ切り口が続かないように混ぜる。開催週は16（募集）を必ず1本。
   </div>
   <div class="grid">{"".join(card_pa45(p) for p in pa45)}</div>
+</section>
+
+<section class="pane" id="pane-ab730">
+  <div class="note">
+    <b>AB-730 勉強会</b>（M365 Copilot の資格 AB-730 の勉強会）の投稿です。PA45 の回番号・累計とは別に数えています。<br>
+    数字は data/surveys/ab730-NN.json の実測値だけ。自由記述は感想だけを使い、職場の困りごとは載せません。原稿＝data/drafts/x-ab730-rotation.md
+  </div>
+  <div class="grid">{"".join(card_pa45(p, key="ab730", pid="ab", ogp_base="pa45/assets/ogp/") for p in ab730)}</div>
 </section>
 
 <section class="pane" id="pane-announce">
@@ -1353,7 +1368,7 @@ def main():
 
     OUT.write_text(page, encoding="utf-8")
     print(f"[OK] {OUT}")
-    print(f"  PA45 {len(pa45)}本 / 開催告知 {n_ann}本（{len(ann)}回×4）"
+    print(f"  PA45 {len(pa45)}本 / AB-730 {len(ab730)}本 / 開催告知 {n_ann}本（{len(ann)}回×4）"
           f" / X技術Tips {len(pa_tips)}本 / コパスタ {len(cs)}本 / M365 Copilot {len(mc)}本"
           f" / ブログ {len(blog)}本（下書き{n_draft}｜PA {len(blog_pa)}・コパスタ {len(blog_cs)}）"
           f" / LinkedIn {len(linkedin)}本")

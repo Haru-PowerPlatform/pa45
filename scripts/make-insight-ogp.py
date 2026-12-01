@@ -13,6 +13,7 @@ PA45 サイト全体の OGP画像ジェネレーター（1200x630・2x で書き
   python scripts/build-insights.py
   python scripts/make-insight-ogp.py                 # 全部
   python scripts/make-insight-ogp.py numbers videos  # 指定した分だけ
+  python scripts/make-insight-ogp.py ab730-01        # AB-730 勉強会 第1回（data/surveys/ab730-01.json）
 """
 
 import json
@@ -113,9 +114,29 @@ def build_specs(d):
     }
 
 
+M365 = 96  # AB-730 勉強会（M365 Copilot の青緑。PA45 のオレンジと分ける）
+
+
+def build_ab730_specs():
+    """AB-730 勉強会の回別アンケート（data/surveys/ab730-NN.json）のカード。
+    PA45 の集計（insights.json）とは混ぜない。結果ページ achievements/insights/ab730-NN.html の OGP にも使う。"""
+    out = {}
+    for f in sorted((ROOT / "data" / "surveys").glob("ab730-*.json")):
+        sv = json.loads(f.read_text(encoding="utf-8"))
+        n, res = sv["round"], sv["total_responses"]
+        und, use = sv["understanding"]["pct"], sv["usefulness"]["pct"]
+        out[f"ab730-{n:02d}"] = dict(out=f"ab730-{n:02d}-survey.png", cat=M365,
+                                    pill=f"AB-730 勉強会 第{n}回 アンケート結果",
+                                    l1=f"回答{res}件、ありがとうございました",
+                                    l2=f"理解しやすかった <b>{und}%</b>",
+                                    sub=f"役立ちそう {use}%｜★5段階の平均を％にした値")
+    return out
+
+
 def main():
     d = json.loads(DATA.read_text(encoding="utf-8"))
     specs = build_specs(d)
+    specs.update(build_ab730_specs())
     wanted = sys.argv[1:] or list(specs)
     for key in wanted:
         if key not in specs:

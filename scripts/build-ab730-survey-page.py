@@ -140,6 +140,11 @@ def page(sv, head, foot):
                lambda m: m.group(1) + url + m.group(2), h, count=1)
     h = re.sub(r'(<link rel="canonical" href=")[^"]*(")',
                lambda m: m.group(1) + url + m.group(2), h, count=1)
+    # OGP 画像＝scripts/make-insight-ogp.py ab730-NN が書き出す AB-730 用のカード（無い回は既定のまま）
+    if (ROOT / "assets" / "ogp" / f"ab730-{n:02d}-survey.png").exists():
+        img = f"{SITE}/assets/ogp/ab730-{n:02d}-survey.png"
+        for pat in (r'(<meta property="og:image" content=")[^"]*(")', r'(<meta name="twitter:image" content=")[^"]*(")'):
+            h = re.sub(pat, lambda m: m.group(1) + img + m.group(2), h, count=1)
     h = h.replace("</head>", f"<style>{CSS}{EXTRA_CSS}</style>\n</head>", 1)
     return h + body + foot
 
