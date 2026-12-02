@@ -13,9 +13,9 @@
   .zone{min-height:0;display:flex;flex-direction:column;gap:6px;border-radius:14px;padding:7px 9px 8px;}
   .zone .zh{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;line-height:1.15;color:var(--navy);}
   .zone .zh .n{flex:0 0 32px;height:32px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(180deg,#14B8A6,#0F766E);box-shadow:0 2px 4px rgba(0,0,0,.22);}
-  .z1{flex:0 0 268px;background:#F8FAFC;border:2.5px solid #DCE3EE;}
+  .z1{flex:0 0 250px;background:#F8FAFC;border:2.5px solid #DCE3EE;}
   .z2{flex:1;min-width:0;background:var(--mc-bg);border:2.5px solid var(--mc-line);}
-  .z3{flex:0 0 420px;background:#FFF7ED;border:2.5px solid #FDBA74;}
+  .z3{flex:0 0 480px;background:#FFF7ED;border:2.5px solid #FDBA74;}
   .z3 .zh .n{background:linear-gradient(180deg,#FB923C,#EA580C);}
   .arrowc{flex:0 0 22px;display:flex;align-items:center;justify-content:center;color:var(--mc);}
   .arrowc svg{width:24px;height:24px;}
@@ -69,6 +69,12 @@
   .chk .cp svg{flex:0 0 32px;width:32px;height:32px;}
   .chk .cp small{display:block;font-size:15px;font-weight:700;color:#4B5563;}
   .chk .ch{position:absolute;right:0;bottom:-8px;height:116px;z-index:6;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));}
+  .rs{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:2px solid var(--mc-line);border-radius:10px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.10);}
+  .rs .rh{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:3px 9px;justify-content:flex-start;background:#0F766E;color:#fff;font-size:14.5px;font-weight:900;}
+  .rs>img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:top;display:block;}
+  .z3 .rs{border-color:#FDBA74;}
+  .z3 .rs .rh{background:#EA580C;}
+  .note1{flex:0 0 auto;background:#FEF2F2;border:2px dashed #DC2626;border-radius:9px;padding:5px 9px;font-size:15.5px;font-weight:900;color:#991B1B;line-height:1.35;}
   .warnbar{margin-top:7px;padding:6px 14px;}
 </style>
 </head>
@@ -84,50 +90,36 @@ const LOUPE=`<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle
 document.getElementById('slide').innerHTML=`
   <div class="titlebar">
     <div class="pills"><div class="vol-pill"><small>M365 Copilot</small>Vol.10-3</div><div class="lic-pill paid">M365 Copilot ライセンスが要る</div></div>
-    <div class="title-text">2ファイルから作った案内メール。<br><span class="hl">元の文書の誤りも、下書きに写る</span></div>
-    <div class="title-apps"><img class="msi" src="${A}icons/ms/word.svg" alt=""><img class="msi" src="${A}icons/ms/excel.svg" alt=""><span class="pl">→</span><img class="msi" src="${A}icons/ms/outlook.svg" alt=""></div>
+    <div class="title-text">文書から作った案内メール。<br><span class="hl">元の文書の誤りも、下書きに写る</span></div>
+    <div class="title-apps"><img class="msi" src="${A}icons/ms/word.svg" alt=""><span class="pl">→</span><img class="msi" src="${A}icons/ms/outlook.svg" alt=""></div>
     <img class="title-chara" src="${A}chara/chara_surprise.png" alt="">
   </div>
   <div class="concl">
     <div class="chip app">${CPI(34)}</div>
-    <div class="txt">「/」で Word と Excel を指定して頼むと、<b>Outlook の下書きフォルダーに保存</b>されました。<br>ただし元の文書の <b>11/5（水）</b>は、木曜の誤りのまま写っています</div>
+    <div class="txt">「/」で Word の案内文を指定して頼むと、<b>Outlook の下書きに保存</b>されました（実画面）。<br>ただし元の文書の <b>11月5日（水）</b>は、木曜の誤りのまま写っています</div>
   </div>
   <div class="stage">
     <div class="zone z1">
       <div class="zh"><span class="n">1</span>元の文書</div>
       <div class="doc">
-        <div class="fn">${MS('word.svg',26)}説明会のご案内.docx</div>
+        <div class="fn">${MS('word.svg',26)}店長会議のご案内.docx</div>
         <div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div>
-        <div class="dt">日時：<mark>11/5（水）</mark></div>
+        <div class="dt">日時：<mark>11月5日（水）</mark></div>
         <div class="er">正しくは木曜</div>
-        <div class="dt">場所：本社 3階 会議室A</div>
+        <div class="dt">会場：本社 会議室</div>
         <div class="ln" style="width:84%"></div><div class="ln" style="width:60%"></div>
       </div>
-      <div class="xl">
-        <div class="fn">${MS('excel.svg',26)}参加者一覧.xlsx</div>
-        <div class="gr"><span class="h">氏名</span><span class="h">部署</span><span>山田 太郎</span><span>総務</span><span>佐藤 花子</span><span>経理</span></div>
-      </div>
+      <div class="note1">参加者の表は渡さずに頼んだ。<br>宛先は空のまま保存された</div>
     </div>
     <div class="arrowc">${svgw(P.arrow,3)}</div>
     <div class="zone z2">
-      <div class="zh"><span class="n">2</span>Copilot Chat で頼む</div>
-      <div class="win">
-        <div class="wh">${CPI(22)}Copilot Chat<span class="repro">画面は説明用の再現</span></div>
-        <div class="wb">
-          <div class="mg"><span class="av">自</span><div class="bb"><div class="nm">自分</div><div class="tx"><span class="fc"><i>/</i>${MS('word.svg',20)}説明会のご案内</span> <span class="fc"><i>/</i>${MS('excel.svg',20)}参加者一覧</span><br>この2つをもとに、案内メールを作って</div></div></div>
-          <div class="mg bot"><span class="av">${CPI(34)}</span><div class="bb"><div class="nm">Copilot</div><div class="tx">案内メールを作成し、Outlook の下書きフォルダーに保存しました</div></div></div>
-          <div class="nt"><svg viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg"><path d="M13 2l11 20H2z" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 9v6M13 18.5v.5" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/></svg>曜日の誤りの指摘は、返事になかった</div>
-        </div>
-      </div>
+      <div class="zh"><span class="n">2</span>「/」で文書を指定して頼む</div>
+      <div class="rs"><div class="rh">${CPI(18)}実際の画面：Copilot Chat</div><img src="shot-ask.png" alt=""></div>
     </div>
     <div class="arrowc">${svgw(P.arrow,3)}</div>
     <div class="zone z3">
-      <div class="zh"><span class="n">3</span>下書きに誤りが残る</div>
-      <div class="ol">
-        <div class="oh">${MS('outlook.svg',22)}Outlook<span class="fd">下書き</span></div>
-        <div class="of"><em>件名</em>説明会のご案内</div>
-        <div class="ob">各位<br>説明会を次の日程で開きます。<br>日時：<mark>11/5（水）</mark><br>場所：本社 3階 会議室A<br>対象：山田さん、佐藤さん ほか<br>出欠は前日までにご返信ください。</div>
-      </div>
+      <div class="zh"><span class="n">3</span>下書きに誤りが写る</div>
+      <div class="rs"><div class="rh">${MS('outlook.svg',18)}実際の画面：下書きの本文</div><img src="shot-draft.png" alt=""></div>
       <div class="cal">
         <div class="cm">2026年<br>11月</div>
         <div class="wk"><span>日<b>1</b></span><span>月<b>2</b></span><span>火<b>3</b></span><span class="ng">水<b>4</b></span><span class="on">木<b>5</b></span><span>金<b>6</b></span><span>土<b>7</b></span></div>
@@ -143,7 +135,7 @@ document.getElementById('slide').innerHTML=`
     <span class="wl">使う前に確認</span>
     <div class="ws"><span>下書きは保存まで。送信は自分で行う</span><span>Copilot の応答は、確認してから使う（Microsoft Learn）</span></div>
   </div>
-  <div class="src">出典：Microsoft サポート「Microsoft Copilot で特定のファイルなどを参照する」・Microsoft Learn「アプリケーション カード: Microsoft Copilot (組織向け)」／実画面で確認（2026年10〜11月）・ファイル名、人名、文面は架空・画面は説明用の再現</div>
+  <div class="src">出典：Microsoft サポート「Microsoft Copilot で特定のファイルなどを参照する」・Microsoft Learn「アプリケーション カード: Microsoft Copilot (組織向け)」／実画面で確認（2026年10〜11月）・実画面は 2026年12月 PA45 Demo 環境で撮影・ファイル名と文面は架空</div>
 `;
 </script>
 </body>
