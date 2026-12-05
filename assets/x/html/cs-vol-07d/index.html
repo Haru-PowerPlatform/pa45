@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>コパスタ Vol.7-4 点数が信用できるテストセットの作り方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/cs-base.css">
+<style>
+  .body{gap:14px;padding-bottom:0;}
+  .left{flex:0 0 520px;display:flex;flex-direction:column;gap:8px;min-height:0;}
+  .lh{font-size:18px;font-weight:900;color:var(--navy);display:flex;align-items:center;gap:8px;}
+  .lh .rl{font-size:13.5px;font-weight:900;color:#fff;background:var(--cs);border-radius:999px;padding:2px 10px;}
+  .shot{flex:0 0 auto;background:#fff;border:2.5px solid var(--cs-line);border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(91,33,182,.15);padding:5px;}
+  .shot img{width:100%;display:block;}
+  .ents{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;}
+  .en{flex:1;min-height:0;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #E5E7EB;border-radius:10px;padding:4px 12px;}
+  .en.pick{border-color:var(--cs);background:#FBFAFF;}
+  .en svg{width:30px;height:30px;flex:0 0 30px;}
+  .en .nm{font-size:16.5px;font-weight:900;color:var(--navy);}
+  .en .ds{font-size:15.5px;font-weight:700;color:#4B5563;}
+  .right{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;}
+  .rc{min-height:0;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#FFFFFF,#F4F1FB);border:2px solid #DDD3F0;border-radius:13px;padding:8px 12px;box-shadow:0 4px 9px rgba(0,0,0,.08);}
+  .rc .fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+  .rc .fig svg{width:100%;height:100%;max-height:96px;}
+  .rc .h{font-size:18.5px;font-weight:900;color:var(--navy);line-height:1.25;}
+  .rc .h b{color:var(--cs-dark);}
+  .rc .d{font-size:15.5px;font-weight:700;color:#4B5563;line-height:1.35;}
+  .meth{flex:0 0 auto;margin:10px 18px 0;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;}
+  .meth .lb{flex:0 0 auto;font-size:16px;font-weight:900;color:var(--cs-dark);}
+  .meth .c{flex:0 0 auto;font-size:15.5px;font-weight:800;color:#374151;background:#fff;border:1.5px solid #D1D5DB;border-radius:999px;padding:3px 8px;font-family:"Segoe UI","Noto Sans JP",sans-serif;}
+  .meth .c.on{border-color:var(--cs);color:var(--cs-dark);background:#F5F3FF;}
+  .src2{position:absolute;left:20px;bottom:5px;font-size:11.5px;font-weight:500;color:#9CA3AF;}
+  .warnrow{flex:0 0 auto;margin:8px 18px 22px;display:flex;align-items:center;gap:12px;background:var(--cs-bg);border:2px solid var(--cs-line);
+    border-radius:12px;padding:8px 18px;font-size:17px;font-weight:900;color:var(--cs-dark);}
+  .warnrow .k{flex:0 0 auto;background:#F59E0B;color:#fff;border-radius:8px;padding:3px 10px;font-size:15.5px;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const A="../../pptx/_assets/";
+const bub=(x,y,w,c,t)=>`<g transform="translate(${x},${y})"><rect width="${w}" height="26" rx="8" fill="${c}"/><text x="10" y="18" font-size="13" font-weight="800" fill="#fff">${t}</text></g>`;
+const F1=`<svg viewBox="0 0 300 96"><rect x="8" y="6" width="130" height="84" rx="10" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+ ${[0,1,2,3,4].map(i=>bub(18,12+i*15,100,'#9CA3AF','')).join('')}
+ <text x="73" y="93" text-anchor="middle" font-size="12" font-weight="900" fill="#6B7280"></text>
+ <path d="M146 48h18" stroke="#7C3AED" stroke-width="3"/><path d="M160 42l8 6-8 6" fill="#7C3AED"/>
+ <rect x="176" y="6" width="54" height="84" rx="10" fill="#fff" stroke="#7C3AED" stroke-width="2"/>${bub(184,20,38,'#7C3AED','')}${bub(184,52,38,'#A78BFA','')}
+ <rect x="238" y="6" width="54" height="84" rx="10" fill="#fff" stroke="#7C3AED" stroke-width="2"/>${bub(246,20,38,'#7C3AED','')}${bub(246,52,38,'#A78BFA','')}</svg>`;
+const F2=`<svg viewBox="0 0 300 96"><rect x="10" y="10" width="130" height="76" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+ <text x="75" y="44" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">有給の申請は？</text>
+ <circle cx="75" cy="64" r="11" fill="#16A34A"/><path d="M69 64l4 4 8-8" fill="none" stroke="#fff" stroke-width="2.6"/>
+ <rect x="160" y="10" width="130" height="76" rx="10" fill="#FEF2F2" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
+ <text x="225" y="44" text-anchor="middle" font-size="14" font-weight="900" fill="#9F1239">今日の天気は？</text>
+ <path d="M215 56l20 16M235 56l-20 16" stroke="#E11D48" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+const F3=`<svg viewBox="0 0 300 96"><rect x="20" y="8" width="260" height="80" rx="10" fill="#fff" stroke="#C4B5FD" stroke-width="2"/>
+ <rect x="20" y="8" width="260" height="22" rx="10" fill="#EDE9FE"/><text x="34" y="24" font-size="13" font-weight="900" fill="#5B21B6">Preview</text>
+ <rect x="150" y="38" width="118" height="20" rx="8" fill="#E5E7EB"/><text x="160" y="52" font-size="12" font-weight="800" fill="#374151">今日の天気は？</text>
+ <rect x="32" y="62" width="170" height="20" rx="8" fill="#EDE9FE"/><text x="42" y="76" font-size="12" font-weight="800" fill="#5B21B6">講座のことだけ答えます</text>
+ <circle cx="236" cy="72" r="11" fill="#16A34A"/><path d="M230 72l4 4 8-8" fill="none" stroke="#fff" stroke-width="2.6"/></svg>`;
+const F4=`<svg viewBox="0 0 300 96"><g transform="translate(14,14)"><rect width="120" height="68" rx="10" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><text x="14" y="30" font-size="13" font-weight="800" fill="#6B7280">前回</text><text x="14" y="58" font-size="24" font-weight="900" fill="#374151">71%</text></g>
+ <path d="M144 48h20" stroke="#7C3AED" stroke-width="3"/><path d="M160 42l8 6-8 6" fill="#7C3AED"/>
+ <g transform="translate(174,14)"><rect width="112" height="68" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/><text x="14" y="30" font-size="13" font-weight="800" fill="#5B21B6">今回</text><text x="14" y="58" font-size="24" font-weight="900" fill="#5B21B6">82%</text></g></svg>`;
+const IC={csv:`<svg viewBox="0 0 30 30"><path d="M7 3h11l6 6v18H7z" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/><text x="9" y="22" font-size="8" font-weight="900" fill="#15803D">CSV</text></svg>`,
+ ai:`<svg viewBox="0 0 30 30"><path d="M15 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/></svg>`,
+ pen:`<svg viewBox="0 0 30 30"><path d="M6 24l3-8 12-12 5 5-12 12z" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/></svg>`};
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">コパスタ Vol.7</div>
+    <div class="part-pill">作り方のコツ <b>(4/4)</b></div>
+    <div class="title-text">点数が信用できる<br><span class="q">テストセット</span>の作り方</div>
+    <div class="ibadge"><img src="${A}icons/cs_logo.png" alt=""></div>
+    <img class="title-chara" src="${A}chara/chara_point_g.png" alt="">
+  </div>
+
+  <div class="concl">
+    <div class="chip">結論</div>
+    <div class="txt">1つの会話には<b>1〜2問</b>まで。<b>答えるべき質問だけ</b>を入れます。<br>
+      そうしておくと、指示文を直すたびに<em>点数の上下だけ</em>を見れば済みます。</div>
+  </div>
+
+  <div class="body">
+    <div class="left">
+      <div class="lh">Evaluate タブの入口は3つ<span class="rl">実際の画面</span></div>
+      <div class="shot"><img src="shot-start.png" alt=""></div>
+      <div class="ents">
+        <div class="en">${IC.csv}<span class="nm">CSV を読み込む</span><span class="ds">テンプレートあり</span></div>
+        <div class="en">${IC.ai}<span class="nm">Quick conversation set</span><span class="ds">AI が10件作る</span></div>
+        <div class="en pick">${IC.pen}<span class="nm">自分で書く</span><span class="ds">ふだんの質問をそのまま</span></div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="rc"><div class="fig">${F1}</div><div class="h">1会話は<b>1〜2問</b>まで</div><div class="d">5問を1つに詰めると Error。<br>試したい数だけ会話を分ける</div></div>
+      <div class="rc"><div class="fig">${F2}</div><div class="h"><b>答えるべき質問</b>だけ入れる</div><div class="d">断るのが正解の質問は、<br>正しく断っても0点になる</div></div>
+      <div class="rc"><div class="fig">${F3}</div><div class="h">断れるかは<b>Preview</b>で見る</div><div class="d">範囲外の質問は、評価に混ぜず<br>手で1回ずつ確かめる</div></div>
+      <div class="rc"><div class="fig">${F4}</div><div class="h">直す前に<b>1回流しておく</b></div><div class="d">前回の点数がないと、<br>良くなったか比べられない</div></div>
+    </div>
+  </div>
+
+  <div class="meth"><span class="lb">テスト方法は8種類</span>
+    <span class="c on">General quality</span><span class="c">Compare meaning</span><span class="c">Text similarity</span><span class="c">Exact match</span><span class="c">Keyword match</span><span class="c">Tool use</span><span class="c">Content safety</span><span class="c">Custom</span></div>
+  <div class="warnrow"><span class="k">使う前に確認</span>期待する回答と比べるのは Compare meaning など。General quality は比べません</div>
+  <div class="src2">出典：Microsoft Learn（エージェントの評価／テストセットの作成・2026年11月に確認）／入口の画面は評価がプレビューだったころの撮影・点数の図は説明用の例</div>
+`;
+</script>
+</body>
+</html>
