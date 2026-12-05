@@ -22,10 +22,64 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "insights.json"
-OUT_DIR = ROOT / "assets" / "ogp"
+# 見本だけ別の場所に出すときは 環境変数 OGP_OUT_DIR に出力先を入れる（未指定なら assets/ogp）
+OUT_DIR = Path(__import__("os").environ.get("OGP_OUT_DIR") or (ROOT / "assets" / "ogp"))
 
 sys.path.insert(0, str(ROOT / "articles"))
-from _eyecatch_kit import render as render_card  # noqa: E402
+from _eyecatch_kit import THEMES as KIT_THEMES, AVATAR, CHROME  # noqa: E402
+
+# 製品名を大きく出す（2026-12-01 はる指摘「Copilot とか Power Automate であることが分かりにくい。もっと大きく製品名を」）。
+# ブログ記事と共用の _eyecatch_kit.py は変えず、色とアバターだけ借りて、ここで製品名の帯を足した型を描く。
+ICONS = ROOT / "assets" / "x" / "pptx" / "_assets" / "icons"
+PRODUCTS = {
+    "pa":  ("Power Automate", ICONS / "pa_logo.png"),
+    "m365": ("Microsoft 365 Copilot", ICONS / "ms" / "copilot.png"),
+    "cs":  ("Copilot Studio", ICONS / "ms" / "copilotstudio.png"),
+}
+
+TPL = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box;}html,body{overflow:hidden;width:1200px;height:630px;background:%(bg)s;}
+body{font-family:'Noto Sans JP','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif;}
+.frame{position:absolute;left:18px;top:18px;width:1164px;height:594px;border-radius:30px;padding:5px;
+  background:linear-gradient(135deg,%(g1)s,%(g2)s);box-shadow:0 6px 24px rgba(40,40,80,.10);}
+.card{width:100%%;height:100%%;border-radius:25px;background:#fff;position:relative;text-align:center;overflow:hidden;}
+.prod{position:absolute;left:0;right:0;top:0;height:132px;display:flex;align-items:center;justify-content:center;gap:22px;
+  background:linear-gradient(90deg,%(g1)s,%(g2)s);}
+.prod img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:20px;padding:9px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+.prod span{color:#fff;font-weight:900;font-size:64px;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap;}
+.pill{position:absolute;left:50%%;top:158px;transform:translateX(-50%%);white-space:nowrap;padding:7px 28px;border-radius:999px;
+  background:%(badgebg)s;border:2px solid %(badgebd)s;color:%(badgec)s;font-weight:900;font-size:28px;}
+.l1{position:absolute;left:0;right:0;top:232px;color:#334155;font-weight:900;font-size:40px;}
+.l2{position:absolute;left:0;right:0;top:288px;color:#1e293b;font-weight:900;font-size:80px;line-height:1.1;white-space:nowrap;}
+.l2 b{color:%(hl)s;}
+.bar{position:absolute;left:50%%;top:404px;transform:translateX(-50%%);width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,%(g1)s,%(g2)s);}
+.sub{position:absolute;left:0;right:0;top:434px;color:#475569;font-weight:800;font-size:32px;}
+.badge{position:absolute;right:30px;bottom:18px;display:flex;align-items:center;gap:12px;}
+.badge span{background:%(badgebg)s;border:2px solid %(badgebd)s;color:%(badgec)s;font-weight:900;font-size:22px;padding:6px 16px;border-radius:999px;}
+.badge img{width:78px;height:78px;border-radius:50%%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+</style></head><body><div class="frame"><div class="card">
+<div class="prod"><img src="data:image/png;base64,%(icon)s"><span>%(pname)s</span></div>
+<div class="pill">%(p)s</div><div class="l1">%(t1)s</div><div class="l2">%(t2)s</div><div class="bar"></div><div class="sub">%(s)s</div>
+<div class="badge"><span>%(badge)s</span><img src="data:image/png;base64,%(ava)s"></div>
+</div></div></body></html>"""
+
+
+def render_card(category, pill, line1, line2, sub, out_png, product="pa"):
+    import base64, subprocess
+    th = KIT_THEMES[category]
+    pname, icon = PRODUCTS[product]
+    html = TPL % dict(th, p=pill, t1=line1, t2=line2, s=sub, pname=pname,
+                      icon=base64.b64encode(icon.read_bytes()).decode(),
+                      ava=base64.b64encode(AVATAR.read_bytes()).decode())
+    out_png = Path(out_png)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_png.with_suffix(".tmp.html")
+    tmp.write_text(html, encoding="utf-8")
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1200,630",
+                    "--force-device-scale-factor=2", f"--screenshot={out_png}", "file:///" + str(tmp).replace("\\", "/")],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tmp.unlink(missing_ok=True)
+    return out_png
 
 # ブログのカテゴリ色（_eyecatch_kit.THEMES のキー）
 ORANGE, INDIGO, BLUE, GREEN = 77, 93, 76, 78
@@ -125,7 +179,7 @@ def build_ab730_specs():
         sv = json.loads(f.read_text(encoding="utf-8"))
         n, res = sv["round"], sv["total_responses"]
         und, use = sv["understanding"]["pct"], sv["usefulness"]["pct"]
-        out[f"ab730-{n:02d}"] = dict(out=f"ab730-{n:02d}-survey.png", cat=M365,
+        out[f"ab730-{n:02d}"] = dict(out=f"ab730-{n:02d}-survey.png", cat=M365, product="m365",
                                     pill=f"AB-730 勉強会 第{n}回 アンケート結果",
                                     l1=f"回答{res}件、ありがとうございました",
                                     l2=f"理解しやすかった <b>{und}%</b>",
@@ -143,7 +197,8 @@ def main():
             print(f"[SKIP] 不明なキー: {key}（{', '.join(specs)}）")
             continue
         sp = specs[key]
-        out = render_card(sp["cat"], sp["pill"], sp["l1"], sp["l2"], sp["sub"], OUT_DIR / sp["out"])
+        out = render_card(sp["cat"], sp["pill"], sp["l1"], sp["l2"], sp["sub"], OUT_DIR / sp["out"],
+                          product=sp.get("product", "pa"))
         print(f"[OK] {out}")
 
 
