@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Vol.189-2 起動しないフローを確かめる順番</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/tips-base.css">
+<link rel="stylesheet" href="../vol-189/k189.css">
+<style>
+  .stage{gap:0;}
+  .col{flex:1;}
+  .arw{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#2563EB;}
+  .arw svg{width:24px;height:24px;}
+  .scene{height:100px;}
+  .col.c1{background:#F3F4F6;border:2.5px solid #C4C9D2;}
+  .col.c1 .ch2 .n{background:linear-gradient(180deg,#6B7280,#374151);}
+  .col.c1 .scene{background:#E5E7EB;} .col.c1 .cap{background:#E5E7EB;color:#1F2937;}
+  .col.c1 .card{border-color:#C4C9D2;}
+  .col.c2{background:#FEF2F2;border:2.5px solid #F0AEAE;}
+  .col.c2 .ch2 .n{background:linear-gradient(180deg,#EF6A6A,#DC2626);}
+  .col.c2 .scene{background:#FCE4E4;} .col.c2 .cap{background:#FBD9D9;color:#991B1B;}
+  .col.c2 .card{border-color:#F0AEAE;}
+  .col.c3{background:#F5F3FF;border:2.5px solid #C4B5FD;}
+  .col.c3 .ch2 .n{background:linear-gradient(180deg,#8B5CF6,#6D28D9);}
+  .col.c3 .scene{background:#EDE9FE;} .col.c3 .cap{background:#E4DCFD;color:#4C1D95;}
+  .col.c3 .card{border-color:#C4B5FD;}
+  .cb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:5px 10px;}
+  .stp{display:flex;gap:8px;align-items:flex-start;font-size:16px;font-weight:800;color:#1B2A44;line-height:1.38;border-bottom:1px dashed #D1D5DB;padding:4px 0;}
+  .stp:last-child{border-bottom:none;}
+  .stp .k{flex:0 0 auto;font-size:13.5px;font-weight:900;color:#fff;border-radius:5px;padding:1px 6px;margin-top:2px;}
+  .c1 .stp .k{background:#4B5563;} .c2 .stp .k{background:#DC2626;} .c3 .stp .k{background:#7C3AED;}
+  .scene .chara{height:100px;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const A="../../pptx/_assets/";
+const svgw=(p,sw)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2.4}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const P={arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'};
+const CH=(e,h)=>`<img class="chara" src="${A}chara/chara_${e}.png" alt="" style="height:${h||100}px">`;
+const F='font-family="Noto Sans JP" font-weight="900"';
+const s1=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+  <rect x="14" y="10" width="262" height="80" rx="9" fill="#fff" stroke="#9CA3AF" stroke-width="2"/>
+  <rect x="14" y="10" width="262" height="22" rx="9" fill="#F3F2F1"/>
+  <text x="26" y="27" ${F} font-size="14" fill="#1B2A44">すべての実行</text>
+  <text x="26" y="53" font-family="Roboto Mono" font-weight="700" font-size="15" fill="#374151">12/05 08:30</text>
+  <rect x="176" y="39" width="88" height="22" rx="5" fill="#E5E7EB" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="220" y="55" text-anchor="middle" ${F} font-size="14" fill="#374151">スキップ</text>
+  <text x="26" y="80" font-family="Roboto Mono" font-weight="700" font-size="15" fill="#9CA3AF">12/04 08:31</text>
+  <text x="220" y="80" text-anchor="middle" ${F} font-size="14" fill="#16A34A">成功</text>
+  <circle cx="312" cy="46" r="20" fill="none" stroke="#1F2937" stroke-width="5" opacity=".85"/>
+  <line x1="326" y1="60" x2="344" y2="78" stroke="#1F2937" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+</svg>`;
+const s2=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+  <rect x="12" y="10" width="270" height="34" rx="7" fill="#FDE7E9" stroke="#E8A5AB" stroke-width="2"/>
+  <circle cx="30" cy="27" r="10" fill="#A4262C"/><text x="30" y="32" text-anchor="middle" ${F} font-size="14" fill="#fff">!</text>
+  <text x="48" y="32" ${F} font-size="14" fill="#A4262C">フローのトリガーに問題があります</text>
+  <g transform="translate(40,54)">
+    <rect x="0" y="10" width="46" height="26" rx="6" fill="#4B5563"/><rect x="46" y="16" width="16" height="5" fill="#9CA3AF"/><rect x="46" y="26" width="16" height="5" fill="#9CA3AF"/>
+    <path d="M78 6 l8 10 -7 4 9 12" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="104" y="10" width="46" height="26" rx="6" fill="#4B5563"/><rect x="92" y="23" width="14" height="5" fill="#9CA3AF"/>
+    <text x="164" y="30" ${F} font-size="15" fill="#991B1B">接続が切れている</text>
+  </g>
+</svg>`;
+const s3=`<svg viewBox="0 0 375 100" preserveAspectRatio="xMidYMid slice">
+  <rect x="14" y="16" width="120" height="66" rx="9" fill="#fff" stroke="#A78BFA" stroke-width="2"/>
+  <text x="74" y="44" text-anchor="middle" ${F} font-size="14" fill="#1B2A44">コネクタ名</text>
+  <rect x="28" y="54" width="92" height="20" rx="5" fill="#4C1D95"/>
+  <text x="74" y="69" text-anchor="middle" font-family="Roboto Mono" font-weight="700" font-size="13.5" fill="#fff">PREMIUM</text>
+  <g transform="translate(150,6)">
+    <rect x="0" y="18" width="84" height="46" rx="6" fill="#fff" stroke="#6D28D9" stroke-width="2"/>
+    <path d="M0 22 L42 46 L84 22" fill="none" stroke="#6D28D9" stroke-width="2.5"/>
+    <rect x="58" y="30" width="34" height="30" rx="5" fill="#F59E0B" stroke="#fff" stroke-width="2"/>
+    <path d="M65 30 v-7 a10 10 0 0 1 20 0 v7" fill="none" stroke="#B45309" stroke-width="4"/>
+    <text x="0" y="78" ${F} font-size="13.5" fill="#4C1D95">共有の受信トレイ</text>
+  </g>
+</svg>`;
+
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">Vol.189-2</div>
+    <img class="vol-logo" src="${A}icons/pa_logo.png" alt="">
+    <div class="title-text">起動していないフローは、<br><span class="hl">この3か所を上から順に</span>確かめる</div>
+    <img class="title-chara" src="${A}chara/chara_point.png" alt="">
+  </div>
+  <div class="concl">
+    <div class="chip">${svgw(P.bulb,2.2)}</div>
+    <div class="txt">自分で見られる場所から先に見ます。<br>Learn の確認項目を<b>条件 → 接続 → コネクタと権限</b>の順に並べました</div>
+  </div>
+  <div class="stage">
+    <div class="col c1">
+      <div class="ch2"><span class="n">1</span>スキップされていないか</div>
+      <div class="scene">${s1}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="stp"><span class="k">開く</span><span>「28 日間の実行履歴」の<br>「すべての実行」</span></div>
+          <div class="stp"><span class="k">意味</span><span>スキップ＝トリガー条件を<br>満たさず、開始しなかった</span></div>
+          <div class="stp"><span class="k">直す</span><span>最初のカード → 構成ペインの<br>「設定」タブ →「トリガー条件」</span></div>
+          <div class="stp"><span class="k">空欄</span><span>条件は付いていない。<br>次の②へ進む</span></div>
+        </div>
+      </div>
+      <div class="cap">スキップの行は<br>「すべての実行」を選んで確かめる</div>
+    </div>
+    <div class="arw">${svgw(P.arrow,3)}</div>
+    <div class="col c2">
+      <div class="ch2"><span class="n">2</span>警告と接続を見る</div>
+      <div class="scene">${s2}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="stp"><span class="k">警告</span><span>「詳細」ページに<br>トリガーの問題の表示が出ていないか</span></div>
+          <div class="stp"><span class="k">直す</span><span>出ていたら、フローを<br>編集して保存し直す</span></div>
+          <div class="stp"><span class="k">接続</span><span>「詳細」＞「接続」で、<br>「状態」列の横のリンクを選ぶ</span></div>
+          <div class="stp"><span class="k">原因</span><span>パスワードの期限切れ、<br>組織のトークンの有効期限など</span></div>
+        </div>
+      </div>
+      <div class="cap">接続はリンクの指示どおりに直す。<br>自分で直せる範囲はここまで</div>
+    </div>
+    <div class="arw">${svgw(P.arrow,3)}</div>
+    <div class="col c3">
+      <div class="ch2"><span class="n">3</span>コネクタと権限を見る</div>
+      <div class="scene">${s3}${CH('think',100)}</div>
+      <div class="card">
+        <div class="cb">
+          <div class="stp"><span class="k">種類</span><span>コネクタの一覧で検索し、<br>「PREMIUM」表示がないか</span></div>
+          <div class="stp"><span class="k">プラン</span><span>「詳細」の「プラン」で<br>自分のライセンスを見る</span></div>
+          <div class="stp"><span class="k">権限</span><span>共有メールボックスなら、<br>Outlook から送れるか試す</span></div>
+          <div class="stp"><span class="k">組織</span><span>保存時の「フロー チェッカー」<br>にDLP違反が出たら管理者へ</span></div>
+        </div>
+      </div>
+      <div class="cap">ライセンスとDLPは自分では直せない。<br>画面の文言を控えて相談する</div>
+    </div>
+  </div>
+  <div class="warnbar">
+    <span class="na">${svgw('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',2.4)}</span>
+    <div class="ws"><span>使う前に確認</span><span>オフ→オンで直すと、ポーリング型のトリガーはたまった分をまとめて処理する</span><span>DLPと管理者モードは管理者側の設定</span></div>
+  </div>
+  <div class="src">出典：Microsoft Learn「Power Automate トリガーに関する一般的な問題のトラブルシューティング」／画面は説明用の再現</div>
+`;
+</script>
+</body>
+</html>
