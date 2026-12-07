@@ -109,7 +109,7 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-01.html
 
 第3回は12/10（木）20:15〜21:00。テーマは責任ある AI と、答えの確かめ方です。
 
-・不正確さ、プロンプト インジェクション、過度の依存を見分ける
+・不正確さや過度の依存を見分ける
 ・引用元の確認や人のレビューなど、確かめ方を選ぶ
 ・機密データのリスクを減らす
 
@@ -183,7 +183,6 @@ https://powerautomate-create.connpass.com/event/411378/
 第5回は1/14（木）20:15〜21:00。テーマは文書づくりと、アプリをまたぐ分析です。
 
 ・Word・Excel・PowerPoint をまたいで作る
-・画像やグラフをつくる
 ・コネクタで Microsoft 365 の外のデータにつなぐ
 ・Work IQ から分析情報を引き出す
 
