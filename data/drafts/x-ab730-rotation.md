@@ -1,4 +1,4 @@
-# X投稿在庫 — AB-730 勉強会（2026-12-01 作成）
+# X投稿在庫 — AB-730 勉強会（2026-12-01 作成・2026-12-07 第2回の結果と第3〜7回の事前告知を追加）
 
 M365 Copilot の資格 AB-730 の勉強会の投稿。PA45 の回番号・累計（insights.json）とは混ぜない。
 数字は data/surveys/ab730-NN.json の実測値だけを使う。自由記述は感想だけ（職場の困りごとの設問は載せない・名乗りなど個人が分かる感想も使わない）。
@@ -6,16 +6,61 @@ M365 Copilot の資格 AB-730 の勉強会の投稿。PA45 の回番号・累計
 ボード（`python scripts/build-x-board.py` → Documents\pa45-x-drafts.html の「AB-730 勉強会」タブ）に出る。投稿ボタンははる本人が押す。
 アイキャッチ＝`python scripts/make-insight-ogp.py ab730-NN`（assets/ogp/ab730-NN-survey.png・結果ページの OGP と共通）。
 
+事前告知（第3回〜）は1回につき3パターン（内容紹介／こんな方に／前回の声・演習・総復習など）。開催時刻と内容は connpass の実ページ（下書きの回は編集画面）で 12/7 に確かめた。
+見出しに【公開前】が付いている回は connpass がまだ下書き。URL は下書きのイベント番号のままで、はるが公開するまで開けない。公開したら【公開前】を外す。
+第4回（411378）は 12/7 時点で公開済み（申込88名）。
+
 | # | 切り口 | リンク先 | OGP |
 |---|---|---|---|
-| 1 | 第1回アンケート結果 | achievements/insights/ab730-01.html | ab730-01-survey.png |
-| 2 | 声を受けて第2回へ | connpass（第2回） | connpass |
-| 3 | 受験予定の内訳 | achievements/insights/ab730-01.html | ab730-01-survey.png |
-| 4 | 第1回の感想 | achievements/insights/ab730-01.html | ab730-01-survey.png |
+| 1 | 第2回アンケート結果 | achievements/insights/ab730-02.html | ab730-02-survey.png |
+| 2 | 第2回の感想 | achievements/insights/ab730-02.html | ab730-02-survey.png |
+| 3 | 第1回アンケート結果 | achievements/insights/ab730-01.html | ab730-01-survey.png |
+| 4 | 受験予定の内訳 | achievements/insights/ab730-01.html | ab730-01-survey.png |
+| 5 | 第1回の感想 | achievements/insights/ab730-01.html | ab730-01-survey.png |
+| 6 | 第3回 内容紹介 | connpass 414219 | connpass |
+| 7 | 第3回 こんな方に | connpass 414219 | connpass |
+| 8 | 第3回 前回の声から | connpass 414219 | connpass |
+| 9 | 第4回 内容紹介 | connpass 411378 | connpass |
+| 10 | 第4回 こんな方に | connpass 411378 | connpass |
+| 11 | 第4回 途中からの参加 | connpass 411378 | connpass |
+| 12 | 第5回 内容紹介 | connpass 411379 | connpass |
+| 13 | 第5回 こんな方に | connpass 411379 | connpass |
+| 14 | 第5回 演習の形 | connpass 411379 | connpass |
+| 15 | 第6回 内容紹介 | connpass 411380 | connpass |
+| 16 | 第6回 こんな方に | connpass 411380 | connpass |
+| 17 | 第6回 年明けの再開 | connpass 411380 | connpass |
+| 18 | 第7回 内容紹介 | connpass 414217 | connpass |
+| 19 | 第7回 こんな方に | connpass 414217 | connpass |
+| 20 | 第7回 総復習 | connpass 414217 | connpass |
 
 ---
 
-## 1. 第1回アンケート結果
+## 1. 第2回アンケート結果
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第2回のアンケートに、60名の方が答えてくださいました。ありがとうございます。
+
+理解しやすかった98.3%、役立ちそう98.3%でした（★5段階の平均を％にした値）。感想と受験予定を、そのまま載せています。
+
+https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-02.html
+```
+
+## 2. 第2回の感想
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第2回の感想から紹介します。
+
+「守る仕組みについて、なんとなく理解していたところがクリアになってよかったです。」
+「試験問題の想定の演習がわかりやすかったです。」
+
+感想56件は、すべて結果ページに載せています。
+
+https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-02.html
+```
+
+## 3. 第1回アンケート結果
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -26,19 +71,7 @@ M365 Copilot の資格 AB-730 の勉強会の投稿。PA45 の回番号・累計
 https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-01.html
 ```
 
-## 2. 声を受けて第2回へ
-```
-【#M365Copilot 資格 AB-730 の勉強会】
-
-第1回のアンケートで「難しい内容や問題も加えてもらえたらうれしいです」「資料とともに録画もいただけると、大変助かります」という声をいただきました。
-
-第2回は12/3（木）20:15から。いただいた声を読み返して準備しています。
-
-https://powerautomate-create.connpass.com/event/411377/
-```
-※第2回の前に出す用。第2回が終わったら次の回の connpass に差し替える。
-
-## 3. 受験予定の内訳
+## 4. 受験予定の内訳
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -55,7 +88,7 @@ https://powerautomate-create.connpass.com/event/411377/
 https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-01.html
 ```
 
-## 4. 第1回の感想
+## 5. 第1回の感想
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -67,4 +100,184 @@ https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-01.html
 感想93件は、すべて結果ページに載せています。ありがとうございます。
 
 https://haru-powerplatform.github.io/pa45/achievements/insights/ab730-01.html
+```
+
+## 6. 第3回 内容紹介
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第3回は12/10（木）20:15〜21:00。テーマは責任ある AI と、答えの確かめ方です。
+
+・不正確さ、プロンプト インジェクション、過度の依存を見分ける
+・引用元の確認や人のレビューなど、確かめ方を選ぶ
+・機密データのリスクを減らす
+
+https://powerautomate-create.connpass.com/event/414219/
+```
+
+## 7. 第3回 こんな方に
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+Copilot の答えをそのまま使ってよいか、どう確かめるか。第3回はここを扱います。
+
+AB-730 の受験を考えている方、社内で Copilot を広める立場の方に向けた45分です。
+
+12/10（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/414219/
+```
+
+## 8. 第3回 前回の声から
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第2回の感想に「試験を意識した内容で試験問題をイメージすることができました」という声をいただきました。
+
+第3回も、各パートの最後に本番に近い書き方の演習を入れます。12/10（木）20:15〜21:00。
+
+https://powerautomate-create.connpass.com/event/414219/
+```
+
+## 9. 第4回 内容紹介
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第4回は12/17（木）20:15〜21:00。テーマはプロンプトとチャットの管理です。
+
+・頼み方（モデルの選択・参照するリソース）
+・プロンプトの保存・スケジュール・共有
+・Copilot のメモリと指示
+・チャットの整理とノートブック
+
+https://powerautomate-create.connpass.com/event/411378/
+```
+
+## 10. 第4回 こんな方に
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+よく使うプロンプトを毎回打ち直している方、チャットが増えて探せなくなっている方に向けた回です。
+
+第4回はプロンプトとチャットの管理。12/17（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/411378/
+```
+
+## 11. 第4回 途中からの参加
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+全7回の勉強会ですが、各回で完結する作りにしています。前の回に出ていない方も参加できます。
+
+第4回は12/17（木）20:15〜21:00、プロンプトとチャットの管理です。カメラ・マイクはオフのままで参加できます。
+
+https://powerautomate-create.connpass.com/event/411378/
+```
+
+## 12. 【公開前】第5回 内容紹介
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第5回は12/24（木）20:15〜21:00。テーマは文書づくりと、アプリをまたぐ分析です。
+
+・Word・Excel・PowerPoint をまたいで作る
+・画像やグラフをつくる
+・コネクタで Microsoft 365 の外のデータにつなぐ
+・Work IQ から分析情報を引き出す
+
+https://powerautomate-create.connpass.com/event/411379/
+```
+
+## 13. 【公開前】第5回 こんな方に
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+Word・Excel・PowerPoint をまたいで、Copilot で資料づくりや分析をしたい方に向けた回です。
+
+第5回は12/24（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/411379/
+```
+
+## 14. 【公開前】第5回 演習の形
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+各パートの最後に、本番に近い書き方のオリジナル演習と、実際の画面での解説を入れています。問題と図はオリジナルで、公式の練習問題は扱いません。
+
+第5回は12/24（木）20:15〜21:00、文書づくりと、アプリをまたぐ分析です。
+
+https://powerautomate-create.connpass.com/event/411379/
+```
+
+## 15. 【公開前】第6回 内容紹介
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第6回は1/7（木）20:15〜21:00。テーマは会議と共同作業です。
+
+・会議の準備
+・ファシリテーター エージェント
+・リアルタイムのキャッチアップと要約
+・Copilot ページでの共同作業
+
+https://powerautomate-create.connpass.com/event/411380/
+```
+
+## 16. 【公開前】第6回 こんな方に
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+Teams の会議や共同作業で Copilot を使いこなしたい方に向けた回です。会議の準備から、終わったあとの要約までを扱います。
+
+第6回は1/7（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/411380/
+```
+
+## 17. 【公開前】第6回 年明けの再開
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+12/31 は休みにして、1/7（木）から再開します。第6回は会議と共同作業です。
+
+前の回に出ていない方も参加できます（各回で完結します）。20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/411380/
+```
+
+## 18. 【公開前】第7回 内容紹介
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第7回は1/14（木）20:15〜21:00。テーマはエージェントと Copilot Cowork、全7回の総復習です。
+
+・既製のエージェントを選ぶ
+・Copilot Cowork とスキル
+・Cowork の安全面と、進み具合の確かめ方
+
+https://powerautomate-create.connpass.com/event/414217/
+```
+
+## 19. 【公開前】第7回 こんな方に
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+エージェントや Copilot Cowork の使いどころを知りたい方に向けた回です。
+
+第7回は1/14（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/414217/
+```
+
+## 20. 【公開前】第7回 総復習
+```
+【#M365Copilot 資格 AB-730 の勉強会】
+
+第7回が最終回です。後半で、全7回の範囲を通して復習します。
+
+受験の前に範囲をひととおり見直したい方は、この回だけの参加もできます。1/14（木）20:15〜21:00・オンライン・無料。
+
+https://powerautomate-create.connpass.com/event/414217/
 ```

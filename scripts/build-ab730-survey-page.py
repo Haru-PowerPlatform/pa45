@@ -60,7 +60,7 @@ def next_cta(sv):
         f'<p class="vs-next-d">{E(nx["date"])}（オンライン・無料）</p>'
         f'<a class="vs-next-btn" href="{E(nx["url"])}" target="_blank" rel="noopener">'
         f'connpass で{E(nx["label"])}に参加登録する</a>'
-        f'<p class="vs-next-s">第1回に出ていなくても参加できます。<br>'
+        f'<p class="vs-next-s">前の回に出ていなくても参加できます。<br>'
         f'<a href="{GROUP_URL}" target="_blank" rel="noopener">connpass のグループ</a>'
         'をフォローすると、次の回のお知らせが届きます。</p>'
         '</div>')

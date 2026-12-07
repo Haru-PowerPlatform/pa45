@@ -135,9 +135,16 @@ def card_pa45(p, key="pa45", pid="p", ogp_base=None):
     """key＝投稿済みチェックの保存キーの頭（PA45 は既存の pa45-N を保つ）／pid＝本文の要素IDの頭。
     ogp_base を渡すと、そこから画像を読む（AB-730 はまだ公開前の画像もあるので手元の画像を見る）。"""
     ogp_base = ogp_base or OGP_BASE
-    thumb = (f'<img class="og" src="{ogp_base}{p["ogp"]}" alt="" loading="lazy">'
-             if p["ogp"].endswith(".png")
-             else '<div class="og yt">▶ YouTubeのサムネイルが出ます</div>')
+    if p["ogp"].endswith(".png"):
+        thumb = f'<img class="og" src="{ogp_base}{p["ogp"]}" alt="" loading="lazy">'
+    elif p["ogp"] == "connpass":
+        thumb = '<div class="og yt">connpassのOGPカードが出ます</div>'
+    else:
+        thumb = '<div class="og yt">▶ YouTubeのサムネイルが出ます</div>'
+    # 見出しに【公開前】がある投稿（connpass がまだ下書きの回）は、カードに印を付ける
+    if p["title"].startswith("【公開前】"):
+        thumb = ('<div class="sub" style="color:#b3261e;font-weight:700">connpass はまだ下書き。'
+                 'はるが公開するまで URL は開けません</div>') + thumb
     return f'''
 <article class="card">
   <div class="head"><span class="no">{p['no']:02d}</span><h2>{html.escape(p['title'])}</h2>
@@ -641,7 +648,11 @@ def ann_bodies(ev):
         "about": ev.get("about", "PA45＝Power Automateの45分ハンズオン講座。"),
         "s2": ev.get("s2", "実際の画面を見ながら進めます。"),
     }
-    return [(s, s["tpl"].format(**ctx)) for s in ANN_SLOTS]
+    out = [(s, s["tpl"].format(**ctx)) for s in ANN_SLOTS]
+    # PA45 以外の勉強会（AB-730 など）は絵文字を使わない書き方にそろえる（2026-12-07）
+    if ev.get("series"):
+        out = [(s, b.replace("👇", "")) for s, b in out]
+    return out
 
 
 _WD = ["月", "火", "水", "木", "金", "土", "日"]
@@ -732,7 +743,7 @@ def group_announce(ev):
     md = f"{int(m)}/{int(d)}"
     return f'''
 <div class="evgroup">
-  <div class="evhead"><b>{html.escape(ev.get('short', 'PA45'))} 第{ev['vol']}回</b>
+  <div class="evhead"><b>{'【公開前】' if ev.get('draft') else ''}{html.escape(ev.get('short', 'PA45'))} 第{ev['vol']}回</b>
     <span class="th">{md}（{ev.get('wd','木')}）{ev.get('time','20:15')}〜 ／ {html.escape(ev['topic'])}</span>
     <a href="{html.escape(ev['connpass_url'])}" target="_blank" rel="noopener">connpassを開く →</a></div>
   <div class="grid">{"".join(cards_announce(ev))}</div>
