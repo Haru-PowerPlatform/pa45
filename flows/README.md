@@ -10,11 +10,18 @@ Power Automate の「ソリューション」形式なので、展開せずに�
 | 35 | 「資料どこ？」と探さなくていい。会議の前にTeamsに届く | [PA45-Vol35-MeetingNotice.zip](vol-35/PA45-Vol35-MeetingNotice.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-35/) |
 | 34 | リストのステータスが変わったときだけTeamsに通知 | [PA45-Vol34-StatusNotify.zip](vol-34/PA45-Vol34-StatusNotify.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-34/) |
 | 33 | 内部名で困らない。内部名はフローが自動で調べる | [PA45-Vol33-InternalNames.zip](vol-33/PA45-Vol33-InternalNames.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-33/) |
+| 32 | 置くだけで月別フォルダに片付くファイル整理 | [PA45-Vol32-FileSort.zip](vol-32/PA45-Vol32-FileSort.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-32/) |
 | 31 | ファイルを選んで1クリックでPDFにして送る | [PA45-Vol31-PdfSend.zip](vol-31/PA45-Vol31-PdfSend.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-31/) |
+| 30 | Teamsの頼まれごとを1クリックでTo Doに入れる | [PA45-Vol30-TeamsToDo.zip](vol-30/PA45-Vol30-TeamsToDo.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-30/) |
+| 29 | 動的コンテンツに出てこない値も、Copilotと一緒に式で取り出せるようになる | [PA45-Vol29-ExpressionPick.zip](vol-29/PA45-Vol29-ExpressionPick.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-29/) |
 | 28 | Copilotと通知カード1枚でまとめて完了にする | [PA45-Vol28-CardBulk.zip](vol-28/PA45-Vol28-CardBulk.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-28/) |
 | 27 | いま動いているフローをCopilotに相談する5つの渡し方 | [PA45-Vol27-Demo.zip](vol-27/PA45-Vol27-Demo.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-27/) |
 | 26 | 毎日のカードで報連相をワンタップ | [PA45-Vol26-HourenCard.zip](vol-26/PA45-Vol26-HourenCard.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-26/) |
 | 25 | メールの添付を自動でSharePointへ保存 | [PA45-Vol25-MailAttachment.zip](vol-25/PA45-Vol25-MailAttachment.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-25/) |
+| 24 | スタンプ👍を押すだけで出欠集計 | [PA45-Vol24-StampAttendance.zip](vol-24/PA45-Vol24-StampAttendance.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-24/) |
+| 23 | Excelの「答え」でフローが分かれる | [PA45-Vol23-ExcelBranch.zip](vol-23/PA45-Vol23-ExcelBranch.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-23/) |
+| 22 | コードを書かずにExcel作業を自動化 | [PA45-Vol22-RunScript.zip](vol-22/PA45-Vol22-RunScript.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-22/) |
+| 16 | Copilotと作るPower Automate | [PA45-Vol16-CopilotFormsMail.zip](vol-16/PA45-Vol16-CopilotFormsMail.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-16/) |
 | 15 | 共有フォルダ監視 → 自動メール通知 | [PA45-Vol15-FolderWatchMail.zip](vol-15/PA45-Vol15-FolderWatchMail.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-15/) |
 | 14 | JSONの読み方 | [PA45-Vol14-JsonReading.zip](vol-14/PA45-Vol14-JsonReading.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-14/) |
 | 13 | Try-Catch でフロー運用を安心化 | [PA45-Vol13-TryCatch.zip](vol-13/PA45-Vol13-TryCatch.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-13/) |
@@ -33,6 +40,8 @@ Power Automate の「ソリューション」形式なので、展開せずに�
 
 - 一覧に無い回は、完成品のZIPをこのフォルダに置いていない回です。手順は各回の講座スライドにあります。
 - インポート後は、接続が必要と表示されたアクションに自分のアカウントで接続し直す必要があります。接続は作った人のアカウントに紐づくためです。
+- 宛先・SharePoint サイト・リスト・フォームなどは仮の値（`you@example.com`、`contoso.sharepoint.com`、`Your…`）に置き換えてあります。自分のものに変えてから動かしてください。
+- ZIPを追加・更新するときは `scripts/sanitize-flow-zip.py` で配布版にしてから置きます（作った人の環境の値を伏せるため）。
 - `PA45Handson_1_0_0_*.zip` は、複数回のフローを1つのソリューションにまとめた旧版のパックです。
 - フローZIPは [MIT License](../LICENSE) です。改変・再配布・業務での利用ができます。
 

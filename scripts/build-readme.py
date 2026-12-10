@@ -160,7 +160,8 @@ w("")
 w("> **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps "
   "business users with no IT background build their first Power Automate cloud flow. "
   "Slides, importable flow solutions (ZIP), recordings and aggregated survey results for every session "
-  "are published openly in this repository.")
+  "are published openly in this repository. "
+  "To try a flow, see [Quick start (English)](#quick-start-english).")
 w("")
 
 w("## 目次")
@@ -170,6 +171,7 @@ w("- [公開している教材](#公開している教材)")
 w("- [全回の一覧](#全回の一覧)")
 w("- [講座以外のコミュニティ活動](#講座以外のコミュニティ活動)")
 w("- [フローZIPの使い方](#フローzipの使い方)")
+w("- [Quick start (English)](#quick-start-english)")
 w("- [利用条件（ライセンス）](#利用条件ライセンス)")
 w("- [リポジトリの構成](#リポジトリの構成)")
 w("")
@@ -266,9 +268,29 @@ w("2. make.powerautomate.com の左メニュー「ソリューション」→「
 w("   - ソリューション形式にしているのは、フロー本体と接続の設定をまとめて持ち運べるため")
 w("3. インポートしたフローを開き、接続が必要と表示されたアクションに自分のアカウントで接続する")
 w("   - 接続は作った人のアカウントに紐づくため、インポートした側で付け直す必要がある")
-w("4. 保存してフローをオンにし、講座スライドの手順に沿って動かす")
+w("4. 宛先やサイトなど、仮の値になっているところを自分のものに変える")
+w("   - 配布しているZIPは、作った人の環境の値を仮の値に置き換えてある（宛先＝`you@example.com`、SharePoint サイト＝`https://contoso.sharepoint.com/sites/YourSite`、リストやフォームなど＝`Your…` で始まる値）")
+w("   - 回ごとに変える項目は、ダウンロードページの各カードに書いてある。リストや Excel など事前に用意するものは、各回の手順書の準備の章にある")
+w("5. 保存してフローをオンにし、講座スライドの手順に沿って動かす")
 w("")
 para(w, "組織の環境によっては、ソリューションのインポート権限が無いことがあります。その場合は環境の管理者への確認が要ります。")
+w("")
+
+w("## Quick start (English)")
+w("")
+para(w, "The slides and step-by-step guides are in Japanese, but every flow ZIP can be imported as-is. "
+        "Each ZIP is a Power Automate *solution* package, so import it without unzipping.")
+w("")
+w(f"1. Download a ZIP from the [flow download page]({SITE}/flows/) or the [`flows/`](flows/) folder (one folder per session, `vol-NN/`).")
+w("2. In [make.powerautomate.com](https://make.powerautomate.com/), go to **Solutions** → **Import solution** and select the ZIP.")
+w("3. Open the imported flow and sign in to each connection (Outlook, Teams, SharePoint, etc.) with your own account.")
+w("4. Replace the placeholder values with your own: `you@example.com` (recipients), "
+  "`https://contoso.sharepoint.com/sites/YourSite` (SharePoint site), and any value starting with `Your…` "
+  "(list, form, file, Teams channel, Office Script). The flow card on the download page lists what to change for each session.")
+w("5. Save, turn the flow on, and run it.")
+w("")
+para(w, "Your organization may restrict solution import; if so, ask your environment admin. "
+        "Flow ZIPs are MIT-licensed; slides and texts are CC BY-NC 4.0 (see below).")
 w("")
 
 w("## 利用条件（ライセンス）")
@@ -338,6 +360,8 @@ for v in sorted(flow_zips, reverse=True):
 f("")
 f("- 一覧に無い回は、完成品のZIPをこのフォルダに置いていない回です。手順は各回の講座スライドにあります。")
 f("- インポート後は、接続が必要と表示されたアクションに自分のアカウントで接続し直す必要があります。接続は作った人のアカウントに紐づくためです。")
+f("- 宛先・SharePoint サイト・リスト・フォームなどは仮の値（`you@example.com`、`contoso.sharepoint.com`、`Your…`）に置き換えてあります。自分のものに変えてから動かしてください。")
+f("- ZIPを追加・更新するときは `scripts/sanitize-flow-zip.py` で配布版にしてから置きます（作った人の環境の値を伏せるため）。")
 f("- `PA45Handson_1_0_0_*.zip` は、複数回のフローを1つのソリューションにまとめた旧版のパックです。")
 f("- フローZIPは [MIT License](../LICENSE) です。改変・再配布・業務での利用ができます。")
 f("")

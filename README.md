@@ -10,7 +10,7 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 - 参加申込（connpass）：https://powerautomate-create.connpass.com/
 - 運営：Haru（X [@isamu_Automate](https://x.com/isamu_Automate)／ブログ [automate136.com](https://www.automate136.com/)）
 
-> **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps business users with no IT background build their first Power Automate cloud flow. Slides, importable flow solutions (ZIP), recordings and aggregated survey results for every session are published openly in this repository.
+> **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps business users with no IT background build their first Power Automate cloud flow. Slides, importable flow solutions (ZIP), recordings and aggregated survey results for every session are published openly in this repository. To try a flow, see [Quick start (English)](#quick-start-english).
 
 ## 目次
 
@@ -19,6 +19,7 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 - [全回の一覧](#全回の一覧)
 - [講座以外のコミュニティ活動](#講座以外のコミュニティ活動)
 - [フローZIPの使い方](#フローzipの使い方)
+- [Quick start (English)](#quick-start-english)
 - [利用条件（ライセンス）](#利用条件ライセンス)
 - [リポジトリの構成](#リポジトリの構成)
 
@@ -36,7 +37,7 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 | 理解度スコア（全回平均） | 88.4% |
 | 役立ち度スコア（全回平均） | 92.2% |
 | 録画を公開した回 | 30回 |
-| 公開しているフローZIP | 24本 |
+| 公開しているフローZIP | 31本 |
 | 技術Tipsスライド | 187本 |
 
 - 参加者数は connpass の参加者数、スコアは各回のアンケートから集計しています（`data/insights.json`）。
@@ -65,23 +66,23 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 | 35 | 2026/11/12 | 「資料どこ？」と探さなくていい。会議の前にTeamsに届く | 68名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-35/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-35/PA45-Vol35-MeetingNotice.zip) | ― | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-35.html) | ― |
 | 34 | 2026/11/05 | リストのステータスが変わったときだけTeamsに通知 | 57名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-34/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-34/PA45-Vol34-StatusNotify.zip) | ― | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-34.html) | ― |
 | 33 | 2026/10/29 | 内部名で困らない。内部名はフローが自動で調べる | 71名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-33/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-33/PA45-Vol33-InternalNames.zip) | [見る](https://www.youtube.com/watch?v=eahDKL1qc98) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-33.html) | ― |
-| 32 | 2026/10/22 | 置くだけで月別フォルダに片付くファイル整理 | 67名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-32/) | ― | [見る](https://www.youtube.com/watch?v=JvyOqWzQt-U) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-32.html) | ― |
+| 32 | 2026/10/22 | 置くだけで月別フォルダに片付くファイル整理 | 67名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-32/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-32/PA45-Vol32-FileSort.zip) | [見る](https://www.youtube.com/watch?v=JvyOqWzQt-U) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-32.html) | ― |
 | 31 | 2026/10/15 | ファイルを選んで1クリックでPDFにして送る | 56名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-31/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-31/PA45-Vol31-PdfSend.zip) | [見る](https://www.youtube.com/watch?v=-BgrN1pSsyo) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-31.html) | ― |
-| 30 | 2026/10/08 | Teamsの頼まれごとを1クリックでTo Doに入れる | 76名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-30/) | ― | [見る](https://www.youtube.com/watch?v=wSEYs5TMeZY) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-30.html) | ― |
-| 29 | 2026/10/01 | 動的コンテンツに出てこない値も、Copilotと一緒に式で取り出せるようになる | 72名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-29/) | ― | [見る](https://www.youtube.com/watch?v=a7dNYZq8K7k) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-29.html) | ― |
+| 30 | 2026/10/08 | Teamsの頼まれごとを1クリックでTo Doに入れる | 76名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-30/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-30/PA45-Vol30-TeamsToDo.zip) | [見る](https://www.youtube.com/watch?v=wSEYs5TMeZY) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-30.html) | ― |
+| 29 | 2026/10/01 | 動的コンテンツに出てこない値も、Copilotと一緒に式で取り出せるようになる | 72名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-29/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-29/PA45-Vol29-ExpressionPick.zip) | [見る](https://www.youtube.com/watch?v=a7dNYZq8K7k) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-29.html) | ― |
 | 28 | 2026/09/17 | Copilotと通知カード1枚でまとめて完了にする | 61名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-28/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-28/PA45-Vol28-CardBulk.zip) | [見る](https://www.youtube.com/watch?v=aW_MSf5uvfg) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-28.html) | ― |
 | 27 | 2026/09/10 | いま動いているフローをCopilotに相談する5つの渡し方 | 52名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-27/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-27/PA45-Vol27-Demo.zip) | [見る](https://www.youtube.com/watch?v=h3L75SsbRXE) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-27.html) | ― |
 | 26 | 2026/09/03 | 毎日のカードで報連相をワンタップ | 52名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-26/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-26/PA45-Vol26-HourenCard.zip) | [見る](https://www.youtube.com/watch?v=VVGw6AUsAbk) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-26.html) | ― |
 | 25 | 2026/08/27 | メールの添付を自動でSharePointへ保存 | 51名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-25/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-25/PA45-Vol25-MailAttachment.zip) | [見る](https://www.youtube.com/watch?v=oO1aHXgcjc8) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-25.html) | ― |
-| 24 | 2026/08/22 | スタンプ👍を押すだけで出欠集計 | 71名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-24/) | ― | [見る](https://www.youtube.com/watch?v=5j4O_vkfa6c) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-24.html) | ― |
-| 23 | 2026/08/15 | Excelの「答え」でフローが分かれる | 74名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-23/) | ― | [見る](https://www.youtube.com/watch?v=UrbfQc6Iqps) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-23.html) | ― |
-| 22 | 2026/08/06 | コードを書かずにExcel作業を自動化 | 76名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-22/) | ― | [見る](https://www.youtube.com/watch?v=kNwyUHMtFt4) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-22.html) | ― |
+| 24 | 2026/08/22 | スタンプ👍を押すだけで出欠集計 | 71名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-24/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-24/PA45-Vol24-StampAttendance.zip) | [見る](https://www.youtube.com/watch?v=5j4O_vkfa6c) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-24.html) | ― |
+| 23 | 2026/08/15 | Excelの「答え」でフローが分かれる | 74名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-23/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-23/PA45-Vol23-ExcelBranch.zip) | [見る](https://www.youtube.com/watch?v=UrbfQc6Iqps) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-23.html) | ― |
+| 22 | 2026/08/06 | コードを書かずにExcel作業を自動化 | 76名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-22/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-22/PA45-Vol22-RunScript.zip) | [見る](https://www.youtube.com/watch?v=kNwyUHMtFt4) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-22.html) | ― |
 | 21 | 2026/07/30 | 原点回帰の復習回 | 59名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-21/) | ― | [見る](https://www.youtube.com/watch?v=24c58380CYg) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-21.html) | ― |
 | 20 | 2026/07/23 | アダプティブカードの作り方 | 48名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-20/) | ― | [見る](https://www.youtube.com/watch?v=wOegDNZSeHU) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-20.html) | [記事](https://www.automate136.com/pa45-vol20-adaptive-card/) |
 | 19 | 2026/07/16 | 自動化の成果を "見える化" | 48名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-19/) | ― | [見る](https://youtu.be/OT2v3aWweT0) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-19.html) | [記事](https://www.automate136.com/pa45-vol19-powerbi-dashboard/) |
 | 18 | 2026/07/09 | 承認エスカレーション | 49名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-18/) | ― | [見る](https://youtu.be/cghp6TOJfw8) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-18.html) | [記事](https://www.automate136.com/pa45-vol18-approval-escalation/) |
 | 17 | 2026/07/02 | 期限の見張り番 | 51名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-17/) | ― | [見る](https://youtu.be/jwOECxCtUPE) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-17.html) | [記事](https://www.automate136.com/pa45-vol17-deadline-reminder/) |
-| 16 | 2026/06/25 | Copilotと作るPower Automate | 48名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-16/) | ― | [見る](https://youtu.be/dVM-WF1A79g) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-16.html) | [記事](https://www.automate136.com/pa45-vol16-copilot/) |
+| 16 | 2026/06/25 | Copilotと作るPower Automate | 48名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-16/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-16/PA45-Vol16-CopilotFormsMail.zip) | [見る](https://youtu.be/dVM-WF1A79g) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-16.html) | [記事](https://www.automate136.com/pa45-vol16-copilot/) |
 | 15 | 2026/06/18 | 共有フォルダ監視 → 自動メール通知 | 35名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-15/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-15/PA45-Vol15-FolderWatchMail.zip) | [見る](https://youtu.be/yvzeXB73LFU) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-15.html) | [記事](https://www.automate136.com/pa45-vol15-folder-watch/) |
 | 14 | 2026/06/11 | JSONの読み方 | 48名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-14/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-14/PA45-Vol14-JsonReading.zip) | [見る](https://youtu.be/9fkbQmOR6Fo) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-14.html) | [記事](https://www.automate136.com/pa45-vol14-json/) |
 | 13 | 2026/06/04 | Try-Catch でフロー運用を安心化 | 28名 | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-13/) | [ZIP](https://haru-powerplatform.github.io/pa45/flows/vol-13/PA45-Vol13-TryCatch.zip) | [見る](https://youtu.be/2XjY3GWomMA) | [結果](https://haru-powerplatform.github.io/pa45/achievements/insights/vol-13.html) | [記事](https://www.automate136.com/pa45-vol13-try-catch/) |
@@ -189,10 +190,25 @@ ZIPは Power Automate の「ソリューション」形式です。\
    - ソリューション形式にしているのは、フロー本体と接続の設定をまとめて持ち運べるため
 3. インポートしたフローを開き、接続が必要と表示されたアクションに自分のアカウントで接続する
    - 接続は作った人のアカウントに紐づくため、インポートした側で付け直す必要がある
-4. 保存してフローをオンにし、講座スライドの手順に沿って動かす
+4. 宛先やサイトなど、仮の値になっているところを自分のものに変える
+   - 配布しているZIPは、作った人の環境の値を仮の値に置き換えてある（宛先＝`you@example.com`、SharePoint サイト＝`https://contoso.sharepoint.com/sites/YourSite`、リストやフォームなど＝`Your…` で始まる値）
+   - 回ごとに変える項目は、ダウンロードページの各カードに書いてある。リストや Excel など事前に用意するものは、各回の手順書の準備の章にある
+5. 保存してフローをオンにし、講座スライドの手順に沿って動かす
 
 組織の環境によっては、ソリューションのインポート権限が無いことがあります。\
 その場合は環境の管理者への確認が要ります。
+
+## Quick start (English)
+
+The slides and step-by-step guides are in Japanese, but every flow ZIP can be imported as-is. Each ZIP is a Power Automate *solution* package, so import it without unzipping.
+
+1. Download a ZIP from the [flow download page](https://haru-powerplatform.github.io/pa45/flows/) or the [`flows/`](flows/) folder (one folder per session, `vol-NN/`).
+2. In [make.powerautomate.com](https://make.powerautomate.com/), go to **Solutions** → **Import solution** and select the ZIP.
+3. Open the imported flow and sign in to each connection (Outlook, Teams, SharePoint, etc.) with your own account.
+4. Replace the placeholder values with your own: `you@example.com` (recipients), `https://contoso.sharepoint.com/sites/YourSite` (SharePoint site), and any value starting with `Your…` (list, form, file, Teams channel, Office Script). The flow card on the download page lists what to change for each session.
+5. Save, turn the flow on, and run it.
+
+Your organization may restrict solution import; if so, ask your environment admin. Flow ZIPs are MIT-licensed; slides and texts are CC BY-NC 4.0 (see below).
 
 ## 利用条件（ライセンス）
 

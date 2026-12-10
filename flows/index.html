@@ -69,6 +69,7 @@
     .flow-tag.trigger { background: #e8f1fb; color: var(--c-blue-mid); }
 
     /* ボタンエリア */
+    .flow-replace { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #856404; background: #fef3cd; border-radius: 8px; padding: 7px 10px; }
     .flow-card-footer { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
     .btn-download {
       display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -154,8 +155,8 @@
       📦 フローダウンロード
     </h1>
     <p style="font-size:14px; color:var(--c-muted); line-height:1.7; margin:0;">
-      PA45ハンズオンで作成したPower Automateフローを配布しています。<br>
-      ZIPをダウンロードして自分の環境にインポートするだけで使えます。
+      PA45ハンズオンで作成したPower Automateフローを配布しています（<span id="flowCount">全回分</span>）。<br>
+      ZIPをダウンロードして自分の環境にインポートし、宛先やサイトを自分のものに変えれば動きます。作り方は各カードの「作り方を見る」から。
     </p>
   </div>
 
@@ -163,8 +164,8 @@
   <div style="background: linear-gradient(135deg, #0b3e72 0%, #2a7dd4 100%); border-radius: var(--radius-xl); padding: 26px 28px; margin-bottom: 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
     <div>
       <div style="font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.7); margin-bottom:6px;">PA45 Solution Package</div>
-      <div style="font-size:17px; font-weight:700; color:#fff; margin-bottom:4px;">全フローまとめてダウンロード</div>
-      <div style="font-size:13px; color:rgba(255,255,255,.75);">第1〜15回のフロー全15本を収録 · ソリューション形式（.zip）</div>
+      <div style="font-size:17px; font-weight:700; color:#fff; margin-bottom:4px;">第1〜15回のまとめパック</div>
+      <div style="font-size:13px; color:rgba(255,255,255,.75);">第1〜15回のフロー15本を1つに収録 · ソリューション形式（.zip）· 第16回以降は下の一覧から1本ずつ</div>
     </div>
     <a href="PA45Handson_1_0_0_6.zip" class="btn-download" download="PA45_全フローパック.zip"
        style="background:#fff; color:#0b3e72; white-space:nowrap; flex-shrink:0;">
@@ -230,10 +231,31 @@
     </div>
   </div>
 
+  <!-- 自分の値に置き換える -->
+  <div class="how-to" style="margin-top: 16px;">
+    <div class="how-to-title">
+      <span style="font-size:18px;">✏️</span> STEP 3 ― 宛先やサイトを自分のものに変える
+    </div>
+    <div class="how-to-steps">
+      <div class="how-to-step">
+        <div class="step-num">1</div>
+        <div>配布しているZIPは、作った人の環境の値を仮の値に置き換えてあります。そのままでは動かないので、各カードの黄色い枠に書いてある項目を自分のものに変える</div>
+      </div>
+      <div class="how-to-step">
+        <div class="step-num">2</div>
+        <div>仮の値は、宛先＝<code>you@example.com</code>、SharePoint サイト＝<code>https://contoso.sharepoint.com/sites/YourSite</code>、リスト＝<code>YourList</code>、フォーム・ファイル・チャネル＝<code>YourFormId</code> などの <code>Your…</code> で始まる値。アクションを開き、一覧から自分のものを選び直す</div>
+      </div>
+      <div class="how-to-step">
+        <div class="step-num">3</div>
+        <div>リストや Excel のファイルなど、事前に用意するものは「作り方を見る」の準備の章に書いてある</div>
+      </div>
+    </div>
+  </div>
+
   <!-- 有効化手順 -->
   <div class="how-to" style="margin-top: 16px;">
     <div class="how-to-title">
-      <span style="font-size:18px;">▶️</span> STEP 3 ― フローをオンにして動かす
+      <span style="font-size:18px;">▶️</span> STEP 4 ― フローをオンにして動かす
     </div>
     <div class="how-to-steps">
       <div class="how-to-step">
@@ -302,12 +324,18 @@ document.addEventListener('click', (e) => {
   try {
     const res = await fetch('../data/flows.json');
     const flows = await res.json();
+    const cnt = document.getElementById('flowCount');
+    if (cnt) cnt.textContent = `${flows.length}回分`;
     grid.innerHTML = flows.map(f => {
       const tagsHtml = `<span class="flow-tag trigger">${f.trigger}</span>` +
         f.tags.map(t => `<span class="flow-tag">${t}</span>`).join('');
-      const btnLink = f.blog
-        ? `<a href="${f.blog}" target="_blank" class="btn-session">解説ブログを読む →</a>`
-        : `<a href="../sessions/" class="btn-session">セッション詳細を見る →</a>`;
+      const guideLink = f.guide
+        ? `<a href="${f.guide}" class="btn-session">作り方を見る →</a>` : '';
+      const blogLink = f.blog
+        ? `<a href="${f.blog}" target="_blank" class="btn-session">解説ブログを読む →</a>` : '';
+      const btnLink = (guideLink + blogLink) || `<a href="../sessions/" class="btn-session">セッション詳細を見る →</a>`;
+      const replaceHtml = (f.replace && f.replace.length)
+        ? `<div class="flow-replace">取り込んだあと自分のものに変える：${f.replace.join('・')}</div>` : '';
       const zipName = f.zip.split('/').pop();
       return `
         <div class="flow-card">
@@ -317,6 +345,7 @@ document.addEventListener('click', (e) => {
             <div class="flow-title">${f.title}</div>
             <div class="flow-desc">${f.desc}</div>
             <div class="flow-tags">${tagsHtml}</div>
+            ${replaceHtml}
           </div>
           <div class="flow-card-footer">
             <a href="${f.zip}" class="btn-download" download="${zipName}">

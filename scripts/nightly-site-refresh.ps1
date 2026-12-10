@@ -82,6 +82,8 @@ try {
   & $py "scripts\build-links-index.py"    2>&1 | ForEach-Object { Log "links: $_" }
   # リポジトリの表紙（README.md / flows\README.md / slides\README.md）を data\ から冪等再生成
   & $py "scripts\build-readme.py"         2>&1 | ForEach-Object { Log "readme: $_" }
+  # フローのダウンロードページ（flows\index.html が読む data\flows.json）を git 管理下のZIPから冪等再生成
+  & $py "scripts\build-flows-json.py"     2>&1 | ForEach-Object { Log "flows: $_" }
   # ホームの「次回講座」と「過去回の資料」直近3回を upcoming-event.json / links-index.json から冪等再生成
   & $py "scripts\sync-home-next-event.py" 2>&1 | ForEach-Object { Log "home: $_" }
   # 受注ページ（work\index.html）の登壇・運営の実績（data\activities の Event）と PA45 の数字・ブログ本数を冪等再生成
@@ -116,6 +118,7 @@ try {
       "achievements\insights\index.html",
       "README.md",
       "flows\README.md",
+      "data\flows.json",
       "slides\README.md",
       "assets\ogp\insights-*.png",
       "assets\ogp\og-*.png"
