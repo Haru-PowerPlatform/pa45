@@ -5,6 +5,7 @@ data/config/upcoming-event.json / data/config/links-index.json から冪等に�
   - ヒーロー下の「次回」タイトル＋ボタン（<!-- NEXT_EVENT_HERO:START/END -->）
   - 「次回講座（PA45）」カード（<!-- NEXT_EVENT_CARD:START/END -->）
   - 過去回の資料 直近3回＋「すべての回を見る」ボタン（<!-- BACKNUMBER:START/END -->）
+  - ヒーロー直下の「このサイトで見られる記録」の一覧（<!-- RECORDS:START/END -->）。件数はデータから数える
   - ヒーローの実績（開催回数・累計参加者・平均理解度）を data/insights.json から
   - achievements/insights/index.html の description / og / twitter の数字を data/insights.json から
 
@@ -17,6 +18,7 @@ import json
 import re
 import subprocess
 import sys
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from html import escape as html_escape
 from pathlib import Path
@@ -206,6 +208,60 @@ def sync_hero_stats(html: str) -> str:
     return html
 
 
+def blog_total(html: str) -> int | None:
+    """公開中のブログ本数。取れないときは、いま載っている数字を残す。"""
+    try:
+        req = urllib.request.Request(
+            "https://www.automate136.com/wp-json/wp/v2/posts?per_page=1&status=publish&_fields=id",
+            headers={"User-Agent": "pa45-home-records"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return int(r.headers["X-WP-Total"])
+    except Exception as e:
+        print("ブログ本数: 前の値のまま", e)
+        m = re.search(r'data-rec="blog">(\d+)本', html)
+        return int(m.group(1)) if m else None
+
+
+def records_block(html: str) -> str:
+    """トップの入口一覧。何がどこに何件あるかを、データから数えて並べる。"""
+    ins = json.loads(INSIGHTS.read_text(encoding="utf-8"))
+    s = ins["summary"]
+    comments = sum(x.get("comments") or 0 for x in ins["sessions"])
+    ab = [json.loads(f.read_text(encoding="utf-8"))
+          for f in sorted((ROOT / "data" / "surveys").glob("ab730-[0-9]*.json"))]
+    flows = len({f["vol"] for f in json.loads((ROOT / "data" / "flows.json").read_text(encoding="utf-8"))})
+    m = re.search(r"目次（全(\d+)本）", (ROOT / "slides" / "index.html").read_text(encoding="utf-8"))
+    tips = m.group(1) if m else ""
+    events = 0
+    for f in (ROOT / "data" / "activities").glob("*.json"):
+        a = json.loads(f.read_text(encoding="utf-8"))
+        if a.get("type") == "Event" and a.get("public", True) and a.get("date", "") <= today_jst().isoformat():
+            events += 1
+    blog = blog_total(html)
+    items = [
+        ("slides/links.html", "sessions", "講座の資料", f"{s['sessions']}回ぶん", "各回のスライドと配布ファイル", "Session slides and files"),
+        ("achievements/survey.html", "survey", "アンケート結果", f"{s['responses_total']}件", f"毎回の評価と、感想{comments}件", "Survey results and comments"),
+        ("videos/", "videos", "講座の録画", f"{s['archive_videos']}本", "YouTube で見られる45分の録画", "Session recordings"),
+        ("flows/", "flows", "完成フロー", f"{flows}回ぶん", "取り込んで使える ZIP ファイル", "Importable flow packages"),
+        ("https://www.automate136.com", "blog", "ブログ記事", f"{blog}本" if blog else "", "作り方とつまずきの記録", "Blog posts"),
+        ("slides/", "tips", "図解 Tips", f"{tips}本" if tips else "", "X で発信した1テーマの図解", "Illustrated tips from X"),
+        ("achievements/#ab730", "ab730", "AB-730 勉強会", f"{len(ab)}回", f"試験対策。アンケート{sum(x['total_responses'] for x in ab)}件", "Copilot certification study group"),
+        ("achievements/#log", "events", "登壇・運営", f"{events}件", "社外イベントと活動の記録", "Talks and community events"),
+    ]
+    lines = ["<!-- RECORDS:START -->", '    <div class="rec-grid">']
+    for href, key, label, n, desc, en in items:
+        ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+        lines += [
+            f'      <a href="{href}"{ext} class="rec-item">',
+            f'        <span class="rec-top"><span class="rec-label">{label}</span><span class="rec-n" data-rec="{key}">{n}</span></span>',
+            f'        <span class="rec-desc">{desc}</span>',
+            f'        <span class="rec-en" lang="en">{en}</span>',
+            '      </a>',
+        ]
+    lines += ['    </div>', '    <!-- RECORDS:END -->']
+    return "\n".join(lines)
+
+
 def replace(html: str, name: str, block: str) -> str:
     pat = re.compile(rf"<!-- {name}:START -->.*?<!-- {name}:END -->", re.S)
     if not pat.search(html):
@@ -265,6 +321,7 @@ def main():
     new = replace(html, "NEXT_EVENT_HERO", hero_block(ev))
     new = replace(new, "NEXT_EVENT_CARD", card_block(ev, past))
     new = replace(new, "BACKNUMBER", backnumber_block(past))
+    new = replace(new, "RECORDS", records_block(new))
     new = sync_hero_stats(new)
     label = f"第{ev['vol']}回" if ev else "準備中"
     if new == html:
