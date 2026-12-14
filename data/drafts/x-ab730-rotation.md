@@ -177,7 +177,7 @@ https://powerautomate-create.connpass.com/event/411378/
 https://powerautomate-create.connpass.com/event/411378/
 ```
 
-## 12. 【公開前】第5回 内容紹介
+## 12. 第5回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -190,7 +190,7 @@ https://powerautomate-create.connpass.com/event/411378/
 https://powerautomate-create.connpass.com/event/411379/
 ```
 
-## 13. 【公開前】第5回 こんな方に
+## 13. 第5回 こんな方に
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -201,7 +201,7 @@ Word・Excel・PowerPoint をまたいで、Copilot で資料づくりや分析�
 https://powerautomate-create.connpass.com/event/411379/
 ```
 
-## 14. 【公開前】第5回 年明けの再開
+## 14. 第5回 年明けの再開
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
