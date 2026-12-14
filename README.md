@@ -6,9 +6,21 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 講座で使ったスライド、完成したフローのZIP、録画、アンケートの集計は、このリポジトリと公開サイトですべて無料で公開しています。\
 参加していない人でも、同じ手順をあとから再現できる形で残しています。
 
-- 公開サイト：https://haru-powerplatform.github.io/pa45/
-- 参加申込（connpass）：https://powerautomate-create.connpass.com/
-- 運営：Haru（X [@isamu_Automate](https://x.com/isamu_Automate)／ブログ [automate136.com](https://www.automate136.com/)）
+[![第36回で作ったフローを動かした画面。Excelの表の行を読み取り、1行ずつSharePointのリストに登録している](slides/vol-36/assets/real-run.png)](https://haru-powerplatform.github.io/pa45/slides/vol-36/handson.html)
+
+第36回で作ったフローです。Excel の表を1行ずつ読み取り、SharePoint のリストに登録します。画像を押すと、この回の手順書が開きます。
+
+| やりたいこと | 開くページ |
+|---|---|
+| 手順を見ながら自分で作る | [全回のスライド・資料の目次](https://haru-powerplatform.github.io/pa45/slides/links.html) |
+| 完成したフローをもらって動かす | [フローのダウンロードページ](https://haru-powerplatform.github.io/pa45/flows/)（取り込み方も同じページにあります） |
+| 録画で見る | [動画アーカイブ](https://haru-powerplatform.github.io/pa45/videos/) |
+| 次回の講座に参加する | [connpass](https://powerautomate-create.connpass.com/) |
+
+公開サイトの名前は[専門家じゃない私たちの自動化](https://haru-powerplatform.github.io/pa45/)です。\
+PA45 は、そのサイトで毎週開いている講座の名前です。
+
+運営：Haru（X [@isamu_Automate](https://x.com/isamu_Automate)／ブログ [automate136.com](https://www.automate136.com/)）
 
 > **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps business users with no IT background build their first Power Automate cloud flow. Slides, importable flow solutions (ZIP), recordings and aggregated survey results for every session are published openly in this repository. To try a flow, see [Quick start (English)](#quick-start-english).
 
@@ -105,78 +117,97 @@ Power Automate を初めて触る人が、45分で1本のフローを作り終�
 
 PA45 の外で、Power Platform／Copilot のコミュニティに関わった記録です。
 
+### 登壇・運営
+
 | 日付 | 内容 | 役割 | 規模 | リンク |
 |---|---|---|---|---|
-| 2026/03/14 | DX推進 Power Platform MeetUp文化祭 in Hiroshima（PLUG 広島初の現地開催）を主催 | 主催（運営メンバー）/ 開会あいさつ / LT登壇 | 参加83名（現地21 / 現地運営12 / オンライン48 / LT2） | [connpass](https://plug.connpass.com/event/381240/) ／ [レポート](https://www.automate136.com/powerplatform_fes_202603/) |
-| 2026/03/19 | 「一歩踏み出せTV」第25話にゲスト出演 | ゲスト出演 | ― | [connpass](https://ippo.connpass.com/event/386774/) |
-| 2026/05/13 | なんでもCopilot #80（第3回なんコパLT大会）で登壇：会議コストBotを生み出した話 | 登壇 | ― | [connpass](https://nandemo.connpass.com/event/390633/) ／ [スライド](https://github.com/Haru-PowerPlatform/pa45/raw/main/assets/pa45/LT001_Copilot_MeetingCostBot_20260428.pptx) ／ [登壇資料](https://haru-powerplatform.github.io/pa45/talks/) |
-| 2026/05/31 | PLUG MeetUp Vol.2（広島・ハイブリッド）を運営 | 運営メンバー（PLUG 発起人） | 参加75名（現地8 / オンライン60 / 運営7） | [connpass](https://plug.connpass.com/event/392237/) |
-| 2026/06/06 | なんでもCopilot 大阪（初の出張会・現地）で登壇：学びを、成果に変える ── Copilot と Power Platform で進める社内DX | 登壇 | 現地コミュニティイベント（大阪出張会） | [スライド](https://haru-powerplatform.github.io/pa45/talks/2026-osaka-copilot/slides.html) ／ [登壇資料](https://haru-powerplatform.github.io/pa45/talks/) |
-| 2026/08/29 | PLUG MeetUp Vol.3「対話からはじまる現場の変革」（広島・ハイブリッド）を運営 | 運営メンバー（PLUG 発起人） | 参加51名（現地14 / オンライン33 / 運営4） | [connpass](https://plug.connpass.com/event/401829/) |
-| 2026/09/02 | Microsoft へ製品フィードバックを提出：Copilot Studio Evaluate で「Error（採点不能）」と「Fail（0点）」が区別できない問題の改善要望 | 報告者 | Copilot Studio Ideas（公開・投票可） | [公開ページ](https://ideas.powervirtualagents.com/d365community/idea/81439407-99a6-f111-85cd-7c1e52b98ad4) |
-| 2026/09/02 | Power Platform Community で回答（2本）：SharePointの別リストから承認先を引く／Apply to each のネストを外す | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=71e16edd-35a6-f111-b8de-6045bdff2fc0) |
-| 2026/09/05 | Power Platform Community で回答：Generative Answers が6つのナレッジのうち2つしか参照しない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=b78f3d69-ef21-f111-8341-7ced8dcd2148) |
-| 2026/09/10 | Power Platform Community で回答：フローをコピーできない（環境変数定義の読み取り権限） | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ce8d1f71-b3aa-f111-aaac-7c1e520ce0ef) |
-| 2026/09/11 | Power Platform Community で回答：SQL の server/database を環境変数で環境ごとに切り替えられるか | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c4aabdcf-c4ad-f111-aaac-7c1e520ce2de) |
-| 2026/09/12 | Power Platform Community で回答：Populate a Word Template で「doesn't contain template elements」 | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e9ad2164-e7ad-f111-aaac-7ced8d1df5e7) |
-| 2026/09/13 | Power Platform Community で回答：式の上限 131,072 文字は何に掛かるのか（実機検証） | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=987bd374-0bae-f111-aaac-00224834aaff) |
-| 2026/09/13 | Power Platform Community で回答：PAD で並んだ矢印のうち正しい1つを安定してクリックしたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=92c41d9b-e7ae-f111-aaac-00224834acc6) |
-| 2026/09/15 | Power Platform Community で回答：Excel の Delete a row が No row was found になる | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9f6690d1-0fb0-f111-aaac-000d3a54bc5d) |
-| 2026/09/17 | Power Platform Community で回答：PAD で Outlook のフォルダーの添付を OneDrive に保存したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=2e890072-fbb1-f111-aaac-70a8a58b23c2) |
-| 2026/09/18 | Power Platform Community で回答：PAD コンソールに Premium 環境のフローが出ない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=a001cb5b-dfb2-f111-aaac-00224834af37) |
-| 2026/09/18 | Power Platform Community で回答：PAD の無人実行で OneDrive の同期が進まず Excel が開けない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=daf866fc-69b2-f111-aaac-00224834cd63) |
-| 2026/09/19 | 第57回 Microsoft 365 勉強会（Japan Microsoft 365 Users Group）で登壇：エージェントに渡す前に ── Power Automate で終わる仕事の見つけ方 | 登壇者 | オンライン勉強会 414名申込（connpass）・セッション50分 | [connpass](https://jpo365ug.connpass.com/event/405603/) |
-| 2026/09/19 | Power Platform Community で回答：ファイル名の変更で拡張子がおかしくなる（substring とピリオド） | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9c3e4e6a-12b3-f111-aaac-3833c5e85f91) |
-| 2026/09/23 | Power Platform Community で回答：pac CLI で環境内の PCF コントロールを一覧したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=aaa166a8-aeb6-f111-aaac-000d3a54bc5d) |
-| 2026/09/24 | ビジュアルプログラミングIoTLT vol.24 でLT登壇：作らせる前に、使ってもらう ── 社内で非エンジニアにビジュアルプログラミングを教えた話 | 登壇 | オンラインLTイベント（YouTube配信） | [connpass](https://iotlt.connpass.com/event/400538/) ／ [レポート](https://www.automate136.com/iotlt-24-power-automate-node-red/) |
-| 2026/09/25 | Power Platform Community で回答：Copilot Studio のテストパネルの会話は課金されるか | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=dee58f7a-b1b8-f111-aaac-3833c5e8602a) |
-| 2026/09/26 | Power Platform Community で回答：pac CLI でソリューション外のアプリ・フローを移行したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ff112885-8bb8-f111-aaac-3833c5e85ffd) |
-| 2026/09/28 | Power Platform Community で回答：退職者がオーナーのフローが動かなくなった | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=169e4e11-21bb-f111-aaaf-000d3a54b202) |
-| 2026/09/29 | Power Platform Community で回答：Copilot Studio の SharePoint ナレッジに新しい文書が出てこない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c23261c0-bbbb-f111-aaaf-3833c5e85f5f) |
-| 2026/09/29 | Power Platform Community で回答：SharePoint ナレッジが所有者には返り訪問者には返らない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e9a2ee05-57bb-f111-aaaf-3833c5e85f91) |
-| 2026/10/01 | CUGJ_MEETUP Vol.22（Copilot User Group Japan）でLT登壇：答えるエージェントから、仕事を進めるエージェントへ ── エージェントフローで広がる Copilot Studio の使い道 | LT登壇 | オンラインLT 10分・参加50名（connpass） | [connpass](https://cugj.connpass.com/event/407194/) ／ [スライド](https://haru-powerplatform.github.io/pa45/talks/2026-10-01-cugj-lt/) |
-| 2026/10/01 | Power Platform Community で回答：共有メールボックスのメールに移動しても切れないリンクを付けたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=55d405ce-1ebd-f111-aaaf-00224834a8dc) |
-| 2026/10/12 | Power Platform Community で回答：作成アクションでサムネイル画像の HTML リンクが作れない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=99685483-82c3-f111-aaad-3833c5e8605a) |
-| 2026/10/12 | Power Platform Community で回答：flowlog テーブル（エラスティック）を照会できない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=2ae1ca81-fd86-f011-b4cb-7c1e527f8bbe) |
-| 2026/10/12 | Power Platform Community で回答：OneDrive の Excel でスケジュール実行した Office スクリプトが効かない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e0a4a84e-b500-f111-8407-7ced8ddcc3f3) |
-| 2026/10/12 | Power Platform Community で回答：レビュー期限まで30日超のファイルをメールで知らせたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=75b785fa-67c2-f111-aaaf-3833c5e86001) |
-| 2026/10/13 | Power Platform Community で回答：Copilot Studio の評価が24時間で20回までに制限される | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=59592d7e-2bc3-f111-aaaf-6045bdff210b) |
-| 2026/10/13 | Power Platform Community で回答：オンプレミス SQL Server を Copilot Studio のナレッジに使うときのライセンス | 回答者 | Power Platform Community（公開・日本語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=929d1930-eac2-f111-aaad-3833c5e85f91) |
-| 2026/10/13 | Power Platform Community で回答：共有メールボックスから送信すると Forbidden になる | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=de98eeb7-30c6-f111-aaaf-00224834c045) |
-| 2026/10/14 | Power Platform Community で回答：Copilot でフローを作ろうとして空の条件エラーから抜けられない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9842efad-41c7-f111-aaad-3833c5e85f91) |
-| 2026/10/14 | Power Platform Community で回答：GitHub Copilot ハーネスで Teams ユーザーの会話を自動でリセットしたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=8eb720df-a8c7-f111-aaaf-6045bdff2b76) |
-| 2026/10/14 | Power Platform Community で回答：Copilot Studio を単独で従量課金にしてエージェントを公開したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ca12d281-56c7-f111-aaad-00224834cd63) |
-| 2026/10/14 | Power Platform Community で回答：Customer Voice のフォームからフローで質問文が取れない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4d749646-5ac7-f111-aaaf-7c1e520ce2de) |
-| 2026/10/14 | Power Platform Community で回答：従量課金の環境ごとの上限と AI Builder・Copilot クレジットの扱い | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=6974ab07-42c7-f111-aaaf-3833c5e85fd8) |
-| 2026/10/14 | Power Platform Community で回答：作成元 ID でトリガー条件を書きたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=05098d12-b2c7-f111-aaaf-6045bdff210b) |
-| 2026/10/16 | Power Platform Community で回答：Copilot Studio の1回の依頼で添付付きの下書きを20件以上作りたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5dc5c1f4-f6c7-f111-aaaf-7c1e520ce2de) |
-| 2026/10/16 | Power Platform Community で回答：自動返信メールでフローが動かないようにしたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c441a7bd-9bc8-f111-aaaf-3833c5e86048) |
-| 2026/10/17 | Power Platform Community で回答：Copilot クレジットがすぐ減ってしまう | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=f669bbb5-3cc9-f111-aaad-7c1e52017561) |
-| 2026/10/17 | Power Platform Community で回答：メール本文に特定の文字列があるか判定できない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=70e26622-a7c9-f111-aaaf-6045bdff2b76) |
-| 2026/10/18 | Power Platform Community で回答：承認を開始して待機するとメールが2件目以降に送られない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5579ac53-60ca-f111-a05c-00224834c045) |
-| 2026/10/18 | Power Platform Community で回答：Teams チャネルに貼られた画像をフローで送りたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e7fe1d16-63ca-f111-a05a-6045bdd73b92) |
-| 2026/10/18 | Power Platform Community で回答：Teams のトランスクリプトを自動で取得するフローが失敗する | 回答者 | Power Platform Community（公開・日本語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=49224dad-36ca-f111-a05c-3833c5e85fd8) |
-| 2026/10/19 | RPACommunity「Power Automate スペシャル！ライトニングトーク会」でLT登壇：講座の運営をクラウドフローで自動化した話 | LT登壇 | LT 10分・申込132名（connpass） | [connpass](https://rpacommunity.connpass.com/event/407193/) ／ [レポート](https://www.automate136.com/rpacommunity-lt-power-automate-koza-ops/) |
-| 2026/10/20 | Power Platform Community で回答：AI Builder のプロンプト実行が CrossGeoFlagDisabled で失敗する | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9be27d6d-a7ca-f111-a05c-7c1e520ce2de) |
-| 2026/10/20 | Power Platform Community で回答：画面表示時にコレクションを作るときの注意 | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4788ff99-71cc-f111-a05c-3833c5e86048) |
-| 2026/10/20 | Power Platform Community で回答：Power Apps で2,000件超の関連レコードを欠けずに読み込みたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c610facb-8dcb-f111-a05a-3833c5e85c0e) |
-| 2026/10/20 | Power Platform Community で回答：コピーを送信の機能が動かない | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=80a2de81-decb-f111-a05c-7c1e520ce2de) |
-| 2026/10/21 | Power Platform Community で回答：去年のフォームとリスト用のフローを今年も使いたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=0eefaa21-98cc-f111-a05a-3833c5e86001) |
-| 2026/10/21 | Power Platform Community で回答：フローのエラー「dynamic conditions not met」 | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4b22ebb9-ddcc-f111-a05c-6045bdff2b76) |
-| 2026/10/21 | Power Platform Community で回答：ギャラリーの変更を SharePoint リストに書き戻したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4440323b-2ccd-f111-a05c-3833c5e859ac) |
-| 2026/10/21 | Power Platform Community で回答：モデル駆動型アプリのビューのフィルターで結果が空になる | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=60ec3e7f-16cd-f111-a05c-3833c5e8602a) |
-| 2026/10/21 | Power Platform Community で回答：Power Automate for desktop でフィルター後の最初の行を参照したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=37308124-89cc-f111-a05a-3833c5e86001) |
-| 2026/10/21 | Power Platform Community で回答：Power Apps で100を掛けると小数がずれる | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=69b0ab86-00cd-f111-a05a-3833c5e85ed9) |
-| 2026/10/23 | Power Platform Community で回答：キャンバスアプリへの閲覧権限をまとめて付けたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5ceda7e7-3fce-f111-a05c-00224834c045) |
-| 2026/10/24 | Power Platform Community で回答：送信済みアイテムから最新のメールを取りたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=a95b21c7-cbce-f111-a05c-6045bdff2b76) |
-| 2026/10/25 | Power Platform Community で回答：マルチセッション VM をマシングループで使いたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=28e1f2cf-adcf-f111-a059-3833c5e8605a) |
+| 2026/10/31 | 気ままに勉強会 #151 で登壇：SharePoint リストを Power Automate フローが動き出す操作盤にしよう | 登壇 | オンライン登壇・申込110名（connpass） | [connpass](https://kimamani.connpass.com/event/410972/) |
 | 2026/10/26 | Happy Low-Code【ゲスト回】で登壇：AIが画面を操作する時代に、PADが活躍できる場所 | ゲスト登壇 | オンライン登壇・申込81名（connpass） | [connpass](https://happylowcode.connpass.com/event/406298/) ／ [スライド](https://haru-powerplatform.github.io/pa45/talks/2026-10-26-happy-lowcode/) ／ [レポート](https://www.automate136.com/happy-lowcode-pad-vs-computer-use/) |
-| 2026/10/27 | Power Platform Community で回答：埋め込んだ Copilot Studio エージェントの前に同意画面を出したい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ff4db8b2-82d1-f111-a059-3833c5e85f91) |
-| 2026/10/27 | Power Platform Community で回答：FlowRun テーブルで使われていないフローを見つけたい | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=23006b69-b2d1-f111-a05b-7c1e520ce0ef) |
-| 2026/10/28 | Power Platform Community で回答：テナントをまたいでソリューションをインポートすると接続エラーになる | 回答者 | Power Platform Community（公開・英語） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=84bd5ce1-bad1-f111-a05b-00224834c045) |
+| 2026/10/19 | RPACommunity「Power Automate スペシャル！ライトニングトーク会」でLT登壇：講座の運営をクラウドフローで自動化した話 | LT登壇 | LT 10分・申込132名（connpass） | [connpass](https://rpacommunity.connpass.com/event/407193/) ／ [レポート](https://www.automate136.com/rpacommunity-lt-power-automate-koza-ops/) |
+| 2026/10/01 | CUGJ_MEETUP Vol.22（Copilot User Group Japan）でLT登壇：答えるエージェントから、仕事を進めるエージェントへ ── エージェントフローで広がる Copilot Studio の使い道 | LT登壇 | オンラインLT 10分・参加50名（connpass） | [connpass](https://cugj.connpass.com/event/407194/) ／ [スライド](https://haru-powerplatform.github.io/pa45/talks/2026-10-01-cugj-lt/) |
+| 2026/09/24 | ビジュアルプログラミングIoTLT vol.24 でLT登壇：作らせる前に、使ってもらう ── 社内で非エンジニアにビジュアルプログラミングを教えた話 | 登壇 | オンラインLTイベント（YouTube配信） | [connpass](https://iotlt.connpass.com/event/400538/) ／ [レポート](https://www.automate136.com/iotlt-24-power-automate-node-red/) |
+| 2026/09/19 | 第57回 Microsoft 365 勉強会（Japan Microsoft 365 Users Group）で登壇：エージェントに渡す前に ── Power Automate で終わる仕事の見つけ方 | 登壇者 | オンライン勉強会 414名申込（connpass）・セッション50分 | [connpass](https://jpo365ug.connpass.com/event/405603/) |
+| 2026/08/29 | PLUG MeetUp Vol.3「対話からはじまる現場の変革」（広島・ハイブリッド）を運営 | 運営メンバー（PLUG 発起人） | 参加51名（現地14 / オンライン33 / 運営4） | [connpass](https://plug.connpass.com/event/401829/) |
+| 2026/06/06 | なんでもCopilot 大阪（初の出張会・現地）で登壇：学びを、成果に変える ── Copilot と Power Platform で進める社内DX | 登壇 | 現地コミュニティイベント（大阪出張会） | [スライド](https://haru-powerplatform.github.io/pa45/talks/2026-osaka-copilot/slides.html) ／ [登壇資料](https://haru-powerplatform.github.io/pa45/talks/) |
+| 2026/05/31 | PLUG MeetUp Vol.2（広島・ハイブリッド）を運営 | 運営メンバー（PLUG 発起人） | 参加75名（現地8 / オンライン60 / 運営7） | [connpass](https://plug.connpass.com/event/392237/) |
+| 2026/05/13 | なんでもCopilot #80（第3回なんコパLT大会）で登壇：会議コストBotを生み出した話 | 登壇 | ― | [connpass](https://nandemo.connpass.com/event/390633/) ／ [スライド](https://github.com/Haru-PowerPlatform/pa45/raw/main/assets/pa45/LT001_Copilot_MeetingCostBot_20260428.pptx) ／ [登壇資料](https://haru-powerplatform.github.io/pa45/talks/) |
+| 2026/03/19 | 「一歩踏み出せTV」第25話にゲスト出演 | ゲスト出演 | ― | [connpass](https://ippo.connpass.com/event/386774/) |
+| 2026/03/14 | DX推進 Power Platform MeetUp文化祭 in Hiroshima（PLUG 広島初の現地開催）を主催 | 主催（運営メンバー）/ 開会あいさつ / LT登壇 | 参加83名（現地21 / 現地運営12 / オンライン48 / LT2） | [connpass](https://plug.connpass.com/event/381240/) ／ [レポート](https://www.automate136.com/powerplatform_fes_202603/) |
+
+### Microsoft への製品フィードバック
+
+| 日付 | 内容 | 役割 | 規模 | リンク |
+|---|---|---|---|---|
 | 2026/10/29 | Microsoft へ製品フィードバックを提出：Power Automate の実行履歴で、入力・出力の項目名をデザイナーと同じラベルにする改善要望 | 報告者 | Power Automate Ideas（公開・投票可） | [公開ページ](https://ideas.powerautomate.com/d365community/idea/fe3d5e56-58d3-f111-aad1-7c1e52b8b616) |
 | 2026/10/29 | Microsoft へ製品フィードバック：Copilot Studio Evaluate で、範囲外の質問を正しく断っても 0%・失敗になる問題を既存アイデアに再現つきで追加 | 報告者 | Copilot Studio Ideas（公開・投票可） | [公開ページ](https://ideas.powervirtualagents.com/d365community/idea/98037dab-9da5-f111-85cd-6045bd856ac7) |
-| 2026/10/31 | 気ままに勉強会 #151 で登壇：SharePoint リストを Power Automate フローが動き出す操作盤にしよう | 登壇 | オンライン登壇・申込110名（connpass） | [connpass](https://kimamani.connpass.com/event/410972/) |
+| 2026/09/02 | Microsoft へ製品フィードバックを提出：Copilot Studio Evaluate で「Error（採点不能）」と「Fail（0点）」が区別できない問題の改善要望 | 報告者 | Copilot Studio Ideas（公開・投票可） | [公開ページ](https://ideas.powervirtualagents.com/d365community/idea/81439407-99a6-f111-85cd-7c1e52b98ad4) |
+
+### Power Platform Community での回答
+
+Microsoft のコミュニティフォーラムで、Power Automate や Copilot Studio の質問に答えた記録です。
+
+<details>
+<summary>回答の一覧を開く（55件）</summary>
+
+| 日付 | 質問の内容 | リンク |
+|---|---|---|
+| 2026/10/28 | テナントをまたいでソリューションをインポートすると接続エラーになる | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=84bd5ce1-bad1-f111-a05b-00224834c045) |
+| 2026/10/27 | 埋め込んだ Copilot Studio エージェントの前に同意画面を出したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ff4db8b2-82d1-f111-a059-3833c5e85f91) |
+| 2026/10/27 | FlowRun テーブルで使われていないフローを見つけたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=23006b69-b2d1-f111-a05b-7c1e520ce0ef) |
+| 2026/10/25 | マルチセッション VM をマシングループで使いたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=28e1f2cf-adcf-f111-a059-3833c5e8605a) |
+| 2026/10/24 | 送信済みアイテムから最新のメールを取りたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=a95b21c7-cbce-f111-a05c-6045bdff2b76) |
+| 2026/10/23 | キャンバスアプリへの閲覧権限をまとめて付けたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5ceda7e7-3fce-f111-a05c-00224834c045) |
+| 2026/10/21 | 去年のフォームとリスト用のフローを今年も使いたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=0eefaa21-98cc-f111-a05a-3833c5e86001) |
+| 2026/10/21 | フローのエラー「dynamic conditions not met」 | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4b22ebb9-ddcc-f111-a05c-6045bdff2b76) |
+| 2026/10/21 | ギャラリーの変更を SharePoint リストに書き戻したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4440323b-2ccd-f111-a05c-3833c5e859ac) |
+| 2026/10/21 | モデル駆動型アプリのビューのフィルターで結果が空になる | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=60ec3e7f-16cd-f111-a05c-3833c5e8602a) |
+| 2026/10/21 | Power Automate for desktop でフィルター後の最初の行を参照したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=37308124-89cc-f111-a05a-3833c5e86001) |
+| 2026/10/21 | Power Apps で100を掛けると小数がずれる | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=69b0ab86-00cd-f111-a05a-3833c5e85ed9) |
+| 2026/10/20 | AI Builder のプロンプト実行が CrossGeoFlagDisabled で失敗する | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9be27d6d-a7ca-f111-a05c-7c1e520ce2de) |
+| 2026/10/20 | 画面表示時にコレクションを作るときの注意 | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4788ff99-71cc-f111-a05c-3833c5e86048) |
+| 2026/10/20 | Power Apps で2,000件超の関連レコードを欠けずに読み込みたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c610facb-8dcb-f111-a05a-3833c5e85c0e) |
+| 2026/10/20 | コピーを送信の機能が動かない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=80a2de81-decb-f111-a05c-7c1e520ce2de) |
+| 2026/10/18 | 承認を開始して待機するとメールが2件目以降に送られない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5579ac53-60ca-f111-a05c-00224834c045) |
+| 2026/10/18 | Teams チャネルに貼られた画像をフローで送りたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e7fe1d16-63ca-f111-a05a-6045bdd73b92) |
+| 2026/10/18 | Teams のトランスクリプトを自動で取得するフローが失敗する | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=49224dad-36ca-f111-a05c-3833c5e85fd8) |
+| 2026/10/17 | Copilot クレジットがすぐ減ってしまう | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=f669bbb5-3cc9-f111-aaad-7c1e52017561) |
+| 2026/10/17 | メール本文に特定の文字列があるか判定できない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=70e26622-a7c9-f111-aaaf-6045bdff2b76) |
+| 2026/10/16 | Copilot Studio の1回の依頼で添付付きの下書きを20件以上作りたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=5dc5c1f4-f6c7-f111-aaaf-7c1e520ce2de) |
+| 2026/10/16 | 自動返信メールでフローが動かないようにしたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c441a7bd-9bc8-f111-aaaf-3833c5e86048) |
+| 2026/10/14 | Copilot でフローを作ろうとして空の条件エラーから抜けられない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9842efad-41c7-f111-aaad-3833c5e85f91) |
+| 2026/10/14 | GitHub Copilot ハーネスで Teams ユーザーの会話を自動でリセットしたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=8eb720df-a8c7-f111-aaaf-6045bdff2b76) |
+| 2026/10/14 | Copilot Studio を単独で従量課金にしてエージェントを公開したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ca12d281-56c7-f111-aaad-00224834cd63) |
+| 2026/10/14 | Customer Voice のフォームからフローで質問文が取れない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=4d749646-5ac7-f111-aaaf-7c1e520ce2de) |
+| 2026/10/14 | 従量課金の環境ごとの上限と AI Builder・Copilot クレジットの扱い | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=6974ab07-42c7-f111-aaaf-3833c5e85fd8) |
+| 2026/10/14 | 作成元 ID でトリガー条件を書きたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=05098d12-b2c7-f111-aaaf-6045bdff210b) |
+| 2026/10/13 | Copilot Studio の評価が24時間で20回までに制限される | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=59592d7e-2bc3-f111-aaaf-6045bdff210b) |
+| 2026/10/13 | オンプレミス SQL Server を Copilot Studio のナレッジに使うときのライセンス | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=929d1930-eac2-f111-aaad-3833c5e85f91) |
+| 2026/10/13 | 共有メールボックスから送信すると Forbidden になる | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=de98eeb7-30c6-f111-aaaf-00224834c045) |
+| 2026/10/12 | 作成アクションでサムネイル画像の HTML リンクが作れない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=99685483-82c3-f111-aaad-3833c5e8605a) |
+| 2026/10/12 | flowlog テーブル（エラスティック）を照会できない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=2ae1ca81-fd86-f011-b4cb-7c1e527f8bbe) |
+| 2026/10/12 | OneDrive の Excel でスケジュール実行した Office スクリプトが効かない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e0a4a84e-b500-f111-8407-7ced8ddcc3f3) |
+| 2026/10/12 | レビュー期限まで30日超のファイルをメールで知らせたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=75b785fa-67c2-f111-aaaf-3833c5e86001) |
+| 2026/10/01 | 共有メールボックスのメールに移動しても切れないリンクを付けたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=55d405ce-1ebd-f111-aaaf-00224834a8dc) |
+| 2026/09/29 | Copilot Studio の SharePoint ナレッジに新しい文書が出てこない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c23261c0-bbbb-f111-aaaf-3833c5e85f5f) |
+| 2026/09/29 | SharePoint ナレッジが所有者には返り訪問者には返らない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e9a2ee05-57bb-f111-aaaf-3833c5e85f91) |
+| 2026/09/28 | 退職者がオーナーのフローが動かなくなった | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=169e4e11-21bb-f111-aaaf-000d3a54b202) |
+| 2026/09/26 | pac CLI でソリューション外のアプリ・フローを移行したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ff112885-8bb8-f111-aaac-3833c5e85ffd) |
+| 2026/09/25 | Copilot Studio のテストパネルの会話は課金されるか | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=dee58f7a-b1b8-f111-aaac-3833c5e8602a) |
+| 2026/09/23 | pac CLI で環境内の PCF コントロールを一覧したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=aaa166a8-aeb6-f111-aaac-000d3a54bc5d) |
+| 2026/09/19 | ファイル名の変更で拡張子がおかしくなる（substring とピリオド） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9c3e4e6a-12b3-f111-aaac-3833c5e85f91) |
+| 2026/09/18 | PAD コンソールに Premium 環境のフローが出ない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=a001cb5b-dfb2-f111-aaac-00224834af37) |
+| 2026/09/18 | PAD の無人実行で OneDrive の同期が進まず Excel が開けない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=daf866fc-69b2-f111-aaac-00224834cd63) |
+| 2026/09/17 | PAD で Outlook のフォルダーの添付を OneDrive に保存したい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=2e890072-fbb1-f111-aaac-70a8a58b23c2) |
+| 2026/09/15 | Excel の Delete a row が No row was found になる | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=9f6690d1-0fb0-f111-aaac-000d3a54bc5d) |
+| 2026/09/13 | 式の上限 131,072 文字は何に掛かるのか（実機検証） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=987bd374-0bae-f111-aaac-00224834aaff) |
+| 2026/09/13 | PAD で並んだ矢印のうち正しい1つを安定してクリックしたい | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=92c41d9b-e7ae-f111-aaac-00224834acc6) |
+| 2026/09/12 | Populate a Word Template で「doesn't contain template elements」 | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=e9ad2164-e7ad-f111-aaac-7ced8d1df5e7) |
+| 2026/09/11 | SQL の server/database を環境変数で環境ごとに切り替えられるか | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=c4aabdcf-c4ad-f111-aaac-7c1e520ce2de) |
+| 2026/09/10 | フローをコピーできない（環境変数定義の読み取り権限） | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=ce8d1f71-b3aa-f111-aaac-7c1e520ce0ef) |
+| 2026/09/05 | Generative Answers が6つのナレッジのうち2つしか参照しない | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=b78f3d69-ef21-f111-8341-7ced8dcd2148) |
+| 2026/09/02 | SharePointの別リストから承認先を引く／Apply to each のネストを外す | [スレッド](https://community.powerplatform.com/forums/thread/details/?threadid=71e16edd-35a6-f111-b8de-6045bdff2fc0) |
+
+</details>
 
 すべての記録は [`data/activities/`](data/activities/) に1件1ファイルで置いています。サイト上では [活動の記録](https://haru-powerplatform.github.io/pa45/achievements/) で見られます。
 

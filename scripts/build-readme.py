@@ -153,9 +153,20 @@ para(w, "Power Automate を初めて触る人が、45分で1本のフローを�
 w("")
 para(w, "講座で使ったスライド、完成したフローのZIP、録画、アンケートの集計は、このリポジトリと公開サイトですべて無料で公開しています。参加していない人でも、同じ手順をあとから再現できる形で残しています。")
 w("")
-w(f"- 公開サイト：{SITE}/")
-w(f"- 参加申込（connpass）：{CONNPASS_GROUP}")
-w(f"- 運営：Haru（X [@isamu_Automate]({X_URL})／ブログ [automate136.com]({BLOG})）")
+w(f"[![第36回で作ったフローを動かした画面。Excelの表の行を読み取り、1行ずつSharePointのリストに登録している](slides/vol-36/assets/real-run.png)]({SITE}/slides/vol-36/handson.html)")
+w("")
+w("第36回で作ったフローです。Excel の表を1行ずつ読み取り、SharePoint のリストに登録します。画像を押すと、この回の手順書が開きます。")
+w("")
+w("| やりたいこと | 開くページ |")
+w("|---|---|")
+w(f"| 手順を見ながら自分で作る | [全回のスライド・資料の目次]({SITE}/slides/links.html) |")
+w(f"| 完成したフローをもらって動かす | [フローのダウンロードページ]({SITE}/flows/)（取り込み方も同じページにあります） |")
+w(f"| 録画で見る | [動画アーカイブ]({SITE}/videos/) |")
+w(f"| 次回の講座に参加する | [connpass]({CONNPASS_GROUP}) |")
+w("")
+para(w, f"公開サイトの名前は[専門家じゃない私たちの自動化]({SITE}/)です。PA45 は、そのサイトで毎週開いている講座の名前です。")
+w("")
+w(f"運営：Haru（X [@isamu_Automate]({X_URL})／ブログ [automate136.com]({BLOG})）")
 w("")
 w("> **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps "
   "business users with no IT background build their first Power Automate cloud flow. "
@@ -240,20 +251,48 @@ w("## 講座以外のコミュニティ活動")
 w("")
 w("PA45 の外で、Power Platform／Copilot のコミュニティに関わった記録です。")
 w("")
-w("| 日付 | 内容 | 役割 | 規模 | リンク |")
-w("|---|---|---|---|---|")
 EV_LABEL = {"connpass": "connpass", "event": "connpass", "blog": "レポート", "slide": "スライド",
             "talks": "登壇資料", "idea": "公開ページ", "thread": "スレッド"}
-for j in external:
-    ev = j.get("evidence") or {}
-    links = " ／ ".join(f"[{EV_LABEL.get(k, k)}]({u})" for k, u in ev.items() if u and u not in DEAD_LINKS)
-    impact = j.get("impact") or {}
-    scale = md_escape(impact.get("scale", "")) or "―"
-    role = j.get("role") or {"Support": "回答者", "Feedback": "報告者"}.get(j["type"])
-    if not role:
-        role = "ゲスト出演" if "ゲスト出演" in j["title"] else "登壇"
-    role = md_escape(role)
-    w(f"| {fmt_date(j['date'])} | {md_escape(j['title'])} | {role} | {scale} | {links} |")
+
+
+def activity_table(rows) -> None:
+    w("| 日付 | 内容 | 役割 | 規模 | リンク |")
+    w("|---|---|---|---|---|")
+    for j in sorted(rows, key=lambda j: j["date"], reverse=True):
+        ev = j.get("evidence") or {}
+        links = " ／ ".join(f"[{EV_LABEL.get(k, k)}]({u})" for k, u in ev.items() if u and u not in DEAD_LINKS)
+        impact = j.get("impact") or {}
+        scale = md_escape(impact.get("scale", "")) or "―"
+        role = j.get("role") or {"Support": "回答者", "Feedback": "報告者"}.get(j["type"])
+        if not role:
+            role = "ゲスト出演" if "ゲスト出演" in j["title"] else "登壇"
+        role = md_escape(role)
+        w(f"| {fmt_date(j['date'])} | {md_escape(j['title'])} | {role} | {scale} | {links} |")
+    w("")
+
+
+w("### 登壇・運営")
+w("")
+activity_table([j for j in external if j["type"] == "Event"])
+w("### Microsoft への製品フィードバック")
+w("")
+activity_table([j for j in external if j["type"] == "Feedback"])
+support = [j for j in external if j["type"] == "Support"]
+w("### Power Platform Community での回答")
+w("")
+w("Microsoft のコミュニティフォーラムで、Power Automate や Copilot Studio の質問に答えた記録です。")
+w("")
+w("<details>")
+w(f"<summary>回答の一覧を開く（{len(support)}件）</summary>")
+w("")
+w("| 日付 | 質問の内容 | リンク |")
+w("|---|---|---|")
+for j in sorted(support, key=lambda j: j["date"], reverse=True):
+    # 見出しと同じ「Power Platform Community で回答：」を行ごとに繰り返さない
+    q = re.sub(r"^Power Platform Community で回答(?:（\d+本）)?：", "", j["title"])
+    w(f"| {fmt_date(j['date'])} | {md_escape(q)} | [スレッド]({j['evidence']['thread']}) |")
+w("")
+w("</details>")
 w("")
 w(f"すべての記録は [`data/activities/`](data/activities/) に1件1ファイルで置いています。"
   f"サイト上では [活動の記録]({SITE}/achievements/) で見られます。")
