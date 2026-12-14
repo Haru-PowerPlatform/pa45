@@ -66,15 +66,48 @@ def load(path: str, default=None):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def params_to_fill(node) -> list[str]:
+    """空欄のままの値と、名前が入ったままの SharePoint リストも「自分のものに変える項目」として拾う"""
+    found: list[str] = []
+    if isinstance(node, list):
+        for x in node:
+            found += params_to_fill(x)
+    if not isinstance(node, dict):
+        return found
+    inputs = node.get("inputs")
+    pr = inputs.get("parameters") if isinstance(inputs, dict) else None
+    if isinstance(pr, dict):
+        op = (inputs.get("host") or {}).get("operationId") or ""
+        if any(pr.get(k) == "" for k in ("body/recipient", "emailMessage/To")):
+            found.append("宛先のメールアドレス")
+        if "dataset" in pr and "table" in pr:
+            if pr["dataset"] == "":
+                found.append("SharePoint サイト")
+            is_library = "File" in op or node.get("type") == "Request"
+            if not str(pr["table"]).startswith("@"):
+                found.append("SharePoint ライブラリ" if is_library else "SharePoint リスト")
+        if pr.get("form_id") == "":
+            found.append("フォーム")
+        if pr.get("file") == "":
+            found.append("ファイル")
+        if pr.get("folderId") == "" and "ToDo" in op:
+            found.append("To Do のリスト")
+    for x in node.values():
+        found += params_to_fill(x)
+    return found
+
+
 def read_zip(path: Path) -> dict:
     """ZIPからトリガー名・使っているサービス・置き換える値を読む"""
     trigger, tags, text = "", [], ""
+    fill: list[str] = []
     with zipfile.ZipFile(path) as z:
         for n in z.namelist():
             t = z.read(n).decode("utf-8-sig", "ignore")
             text += t
             if n.startswith("Workflows/") and n.endswith(".json"):
                 props = json.loads(t)["properties"]
+                fill += params_to_fill(props["definition"])
                 trig = list(props["definition"].get("triggers", {}))
                 if trig and not trigger:
                     trigger = re.split(r"\s+-\s+", trig[0])[0].replace("_", " ")
@@ -85,7 +118,9 @@ def read_zip(path: Path) -> dict:
                     name = CONNECTORS.get(api, api.replace("shared_", ""))
                     if name and name not in tags:
                         tags.append(name)
-    replace = [label for key, label in REPLACE if key in text]
+    replace = [label for key, label in REPLACE if key in text] + fill
+    order = [label for _, label in REPLACE]
+    replace.sort(key=lambda x: order.index(x) if x in order else len(order))
     return {"trigger": trigger, "tags": tags, "replace": list(dict.fromkeys(replace))}
 
 
