@@ -7,9 +7,11 @@ data/config/upcoming-event.json / data/config/links-index.json から冪等に�
   - 過去回の資料 直近3回＋「すべての回を見る」ボタン（<!-- BACKNUMBER:START/END -->）
   - ヒーロー直下の「このサイトで見られる記録」の一覧（<!-- RECORDS:START/END -->）。件数はデータから数える
   - ヒーローの実績（開催回数・累計参加者・平均理解度）を data/insights.json から
+  - 参加する（sessions/index.html）の「次回講座」カード（<div class="next-event">）
   - achievements/insights/index.html の description / og / twitter の数字を data/insights.json から
 
 upcoming-event.json を次回へ進めればホームも追従する。
+PA45 以外の講座は data/config/other-events.json に足すと、開催日が近いほうが「次回」に出る。
 空（{}）・開催日が過ぎている・キーが欠けている場合も落ちずに「準備中」表示にする。
 夜間ジョブ（nightly-site-refresh.ps1）と GitHub Actions（post-event-auto.yml）から呼ばれる。
 使い方: python scripts/sync-home-next-event.py
@@ -28,6 +30,8 @@ INDEX = ROOT / "index.html"
 UPCOMING = ROOT / "data" / "config" / "upcoming-event.json"
 LINKS_INDEX = ROOT / "data" / "config" / "links-index.json"
 INSIGHTS = ROOT / "data" / "insights.json"
+OTHER_EVENTS = ROOT / "data" / "config" / "other-events.json"
+SESSIONS_PAGE = ROOT / "sessions" / "index.html"
 INSIGHTS_PAGE = ROOT / "achievements" / "insights" / "index.html"
 CONNPASS_GROUP = "https://powerautomate-create.connpass.com/"
 WEEKDAYS = "月火水木金土日"
@@ -44,8 +48,8 @@ def tracked(path: str) -> bool:
     return r.returncode == 0
 
 
-def load_upcoming() -> dict | None:
-    """表示に使える次回イベントを返す。無い・終わっている場合は None。"""
+def load_pa45() -> dict | None:
+    """表示に使える次回の PA45 を返す。無い・終わっている場合は None。"""
     try:
         ev = json.loads(UPCOMING.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
@@ -69,6 +73,7 @@ def load_upcoming() -> dict | None:
         "url": url,
         "time": time,
         "time_range": ev.get("time_range", f"{time}〜21:00"),
+        "description": ev.get("description") or ev.get("theme", ""),
         "title": ev.get("title") or f"PA45 第{vol}回：{ev.get('theme', '')}".rstrip("："),
     }
     if d:
@@ -79,11 +84,34 @@ def load_upcoming() -> dict | None:
     return out
 
 
+def load_other() -> dict | None:
+    """PA45 以外の講座（data/config/other-events.json）のうち、これから開く一番近いもの。"""
+    try:
+        rows = json.loads(OTHER_EVENTS.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    rows = sorted((r for r in rows if r.get("date_iso", "") >= today_jst().isoformat()), key=lambda r: r["date_iso"])
+    if not rows:
+        return None
+    r = rows[0]
+    d = date.fromisoformat(r["date_iso"])
+    w = WEEKDAYS[d.weekday()]
+    return {"vol": None, "date": d, "url": r["connpass_url"], "time": r["time"], "time_range": r["time_range"],
+            "title": r["title"], "description": r.get("description", ""), "label": r.get("label", ""),
+            "date_label": f"{d.month}月{d.day}日（{w}）", "weekday": w}
+
+
+def load_upcoming() -> dict | None:
+    """PA45 とそれ以外の講座のうち、開催日が近いほう。日付が決まっていない PA45 は後に回す。"""
+    evs = [e for e in (load_pa45(), load_other()) if e]
+    return min(evs, key=lambda e: e["date"] or date.max) if evs else None
+
+
 def past_sessions(ev: dict | None) -> list:
     rows = json.loads(LINKS_INDEX.read_text(encoding="utf-8"))
     today = today_jst().isoformat()
     return sorted((r for r in rows
-                   if r.get("date", "9999") <= today and (ev is None or r["vol"] < ev["vol"])),
+                   if r.get("date", "9999") <= today and (not (ev and ev["vol"]) or r["vol"] < ev["vol"])),
                   key=lambda r: r["vol"], reverse=True)
 
 
@@ -96,7 +124,7 @@ def hero_block(ev: dict | None) -> str:
             '          <div class="hero-next-actions">',
             f'            <a href="{ev["url"]}" target="_blank" rel="noopener" class="btn-small">connpass で参加登録する →</a>',
         ]
-        if tracked(f"slides/vol-{vol}/index.html"):
+        if vol and tracked(f"slides/vol-{vol}/index.html"):
             lines.append(
                 f'            <a href="https://haru-powerplatform.github.io/pa45/slides/vol-{vol}/" target="_blank" rel="noopener" class="btn-small btn-small-ghost">📄 第{vol}回の解説スライドを開く →</a>')
     else:
@@ -244,7 +272,7 @@ def records_block(html: str) -> str:
         ("videos/", "videos", "講座の録画", f"{s['archive_videos']}本", "YouTube で見られる45分の録画", "Session recordings"),
         ("flows/", "flows", "完成フロー", f"{flows}回ぶん", "取り込んで使える ZIP ファイル", "Importable flow packages"),
         ("https://www.automate136.com", "blog", "ブログ記事", f"{blog}本" if blog else "", "作り方とつまずきの記録", "Blog posts"),
-        ("slides/", "tips", "図解 Tips", f"{tips}本" if tips else "", "X で発信した1テーマの図解", "Illustrated tips from X"),
+        ("slides/", "tips", "図解 Tips", f"{tips}本" if tips else "", "1テーマずつ図解にまとめた一覧", "Illustrated tips"),
         ("achievements/#ab730", "ab730", "AB-730 勉強会", f"{len(ab)}回", f"試験対策。アンケート{sum(x['total_responses'] for x in ab)}件", "Copilot certification study group"),
         ("achievements/#log", "events", "登壇・運営", f"{events}件", "社外イベントと活動の記録", "Talks and community events"),
     ]
@@ -310,10 +338,40 @@ def sync_about_meta() -> None:
         print(f"About meta: {s['sessions']}回・のべ{s['participants_total']:,}名 に更新")
 
 
+def sync_sessions_next(ev: dict | None) -> None:
+    """参加するページの「次回講座」。開催日を過ぎたら、ホームと同じ「準備中」にする。"""
+    if ev:
+        label, when, title = "Next Session", f'{ev["date_label"].strip()} {ev["time"]} 開催', ev["title"]
+        desc, url, btn = ev["description"], ev["url"], "connpassで参加登録する →"
+    else:
+        label, when, title = "Next Session — 準備中", "次回の日程は準備中です", "毎週木曜 20:15〜21:00 に開催しています"
+        desc, url, btn = "日程が決まったら、connpass とこのページでお知らせします。", CONNPASS_GROUP, "connpassグループをフォローする →"
+    block = f"""<div class="next-event">
+  <div class="next-label">{label}</div>
+  <div class="next-date">{when}</div>
+  <div class="next-title">{html_escape(title)}</div>
+  <div class="next-meta">オンライン（Microsoft Teams）· 約45分 · 無料</div>
+  <p>{html_escape(desc)}</p>
+  <a href="{url}" class="btn-connpass">
+    {btn}
+  </a>
+</div>"""
+    raw = SESSIONS_PAGE.read_bytes().decode("utf-8")
+    html = raw.replace("\r\n", "\n")
+    new, n = re.subn(r'<div class="next-event">.*?</a>\s*</div>', lambda _: block, html, count=1, flags=re.S)
+    if not n:
+        print("参加するページ: 次回講座のカードが見つからない")
+        return
+    if new != html:
+        SESSIONS_PAGE.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+        print(f"参加するページ 次回講座: {when} に更新")
+
+
 def main():
     sync_insights_meta()
     sync_about_meta()
     ev = load_upcoming()
+    sync_sessions_next(ev)
     past = past_sessions(ev)
     raw = INDEX.read_bytes()
     crlf = b"\r\n" in raw
@@ -323,7 +381,7 @@ def main():
     new = replace(new, "BACKNUMBER", backnumber_block(past))
     new = replace(new, "RECORDS", records_block(new))
     new = sync_hero_stats(new)
-    label = f"第{ev['vol']}回" if ev else "準備中"
+    label = ev["title"] if ev else "準備中"
     if new == html:
         print(f"ホーム次回欄: 変更なし（{label}）")
         return

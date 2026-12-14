@@ -179,7 +179,7 @@
         <span style="font-size:18px;">📂</span><span><b style="font-size:13px;color:var(--c-text);">講座アーカイブ</b><br><span style="font-size:11px;color:var(--c-muted);">第1〜<span class="n-sessions">26</span>回の資料</span><span style="font-size:11px;color:var(--c-muted);display:block;margin-top:6px;line-height:1.65;">各回で使ったスライドを全公開。出られなかった回も、同じ手順を自分で追える。</span></span>
       </a>
       <a href="https://www.youtube.com/@hu3663" target="_blank" rel="noopener" style="display:flex;gap:11px;align-items:flex-start;padding:14px;background:var(--c-surface);border-radius:12px;box-shadow:var(--shadow-card);text-decoration:none;">
-        <span style="font-size:18px;">▶️</span><span><b style="font-size:13px;color:var(--c-text);">YouTube</b><br><span style="font-size:11px;color:var(--c-muted);">各回のハンズオン録画</span><span style="font-size:11px;color:var(--c-muted);display:block;margin-top:6px;line-height:1.65;">講座の全編を録画で公開（16回分）。動画を見ながら同じフローを作れる。</span></span>
+        <span style="font-size:18px;">▶️</span><span><b style="font-size:13px;color:var(--c-text);">YouTube</b><br><span style="font-size:11px;color:var(--c-muted);">各回のハンズオン録画</span><span style="font-size:11px;color:var(--c-muted);display:block;margin-top:6px;line-height:1.65;">講座の全編を録画で公開（<span class="n-videos">30</span>回分）。動画を見ながら同じフローを作れる。</span></span>
       </a>
       <a href="https://x.com/isamu_Automate" target="_blank" rel="noopener" style="display:flex;gap:11px;align-items:flex-start;padding:14px;background:var(--c-surface);border-radius:12px;box-shadow:var(--shadow-card);text-decoration:none;">
         <span style="font-size:18px;">𝕏</span><span><b style="font-size:13px;color:var(--c-text);">X（技術Tips）</b><br><span style="font-size:11px;color:var(--c-muted);">@isamu_Automate</span><span style="font-size:11px;color:var(--c-muted);display:block;margin-top:6px;line-height:1.65;">Power Automate と Copilot Studio の使い方を、1テーマ2枚の図解にして発信。</span></span>
@@ -365,7 +365,12 @@ document.addEventListener('click', function(e) {
   const pa45Sessions     = [...pa45Map.values()].sort((a,b) => a.date.localeCompare(b.date));
   const totalParticipants = pa45Sessions.reduce((s,a) => s + (a.participants||0), 0);
   const sessionCount      = pa45Sessions.length;
-  const xPosts            = activities.filter(a => a.type === 'X').length;
+  // 図解 Tips はサイトに載せている本数。トップの一覧（夜間ジョブが数え直す）と同じ値を使う
+  let tipCount = 188; // フォールバック値
+  try {
+    const m = (await (await fetch(BASE + 'index.html')).text()).match(/data-rec="tips">(\d+)本/);
+    if (m) tipCount = parseInt(m[1]);
+  } catch {}
   const eventCount        = activities.filter(a => a.type === 'Event').length;
   const videoCount        = activities.filter(a => a.type === 'Video').length;
 
@@ -380,7 +385,7 @@ document.addEventListener('click', function(e) {
   // ----- 4. 活動サマリ -----
   document.getElementById('summary-grid').innerHTML = `
     <div class="summary-card"><div class="sum-n">${sessionCount + eventCount}件</div><div class="sum-l">登壇・運営参加（PA45 ${sessionCount}回 ＋ 外部 ${eventCount}件）</div></div>
-    <div class="summary-card"><div class="sum-n">${xPosts}枚</div><div class="sum-l">Xスライド投稿</div></div>
+    <div class="summary-card"><div class="sum-n">${tipCount}本</div><div class="sum-l">図解 Tips（サイト掲載）</div></div>
     <div class="summary-card"><div class="sum-n">${blogCount}本</div><div class="sum-l">ブログ記事（WordPress）</div></div>
     <div class="summary-card"><div class="sum-n">${videoCount}本</div><div class="sum-l">YouTube ハンズオン録画</div></div>
   `;
@@ -395,10 +400,10 @@ document.addEventListener('click', function(e) {
       <a href="../sessions/" class="cat5-link">Sessions →</a>
     </div>
     <div class="cat5-card">
-      <div class="cat5-title">Xスライド</div>
-      <div class="cat5-row"><span class="cat5-key">投稿</span><span class="cat5-val">${xPosts}枚</span></div>
+      <div class="cat5-title">図解 Tips</div>
+      <div class="cat5-row"><span class="cat5-key">掲載</span><span class="cat5-val">${tipCount}本</span></div>
       <div class="cat5-row"><span class="cat5-key">分類</span><span class="cat5-val">9カテゴリ</span></div>
-      <div class="cat5-row"><span class="cat5-key">形式</span><span class="cat5-val">1枚・図解</span></div>
+      <div class="cat5-row"><span class="cat5-key">形式</span><span class="cat5-val">1テーマごと</span></div>
       <a href="../slides/" class="cat5-link">Slides →</a>
     </div>
     <div class="cat5-card">
@@ -460,7 +465,7 @@ document.addEventListener('click', function(e) {
     logRows.push(`<tr>
       <td>${xDates[0]}〜</td>
       <td><span class="log-pill">X</span></td>
-      <td>技術チップス投稿（累計${xPosts}枚）。VAR・DBG・COND・ATE・EXP・DATEカテゴリなど</td>
+      <td>図解 Tips をXで発信。サイトには${tipCount}本を掲載</td>
       <td><a href="https://x.com/isamu_Automate" target="_blank" rel="noopener" class="log-link">X →</a></td>
     </tr>`);
   }
@@ -504,6 +509,7 @@ document.addEventListener('click', function(e) {
 
   // 本文中の「N回・のべM名」も集計値で自動反映（直書きが古くならないように）
   document.querySelectorAll('.n-sessions').forEach(e => e.textContent = sessionCount);
+  document.querySelectorAll('.n-videos').forEach(e => e.textContent = videoCount);
   document.querySelectorAll('.n-participants').forEach(e => e.textContent = totalParticipants.toLocaleString());
 
   // ----- 9. セグメントバー（多色）-----

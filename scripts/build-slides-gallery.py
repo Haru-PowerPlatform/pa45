@@ -7,7 +7,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PA45がXで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜95をVol順に一覧。目次と検索で目的の回にすぐたどり着けます。スライド画像はそのまま大きく表示。">
+  <meta name="description" content="PA45がXで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜__MAXVOL__をVol順に一覧。目次と検索で目的の回にすぐたどり着けます。スライド画像はそのまま大きく表示。">
   <title>Xスライド一覧（Vol順・目次つき）｜PA45 Power Automate 技術チップス</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,12 +102,12 @@ TEMPLATE = r"""<!DOCTYPE html>
   <meta property="og:locale" content="ja_JP">
   <meta property="og:url" content="https://haru-powerplatform.github.io/pa45/slides/">
   <meta property="og:title" content="Xスライド一覧（Vol順・目次つき）— Power Automate 技術チップス">
-  <meta property="og:description" content="Xで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜95をVol順に一覧。目次と検索ですぐ見つかります。">
+  <meta property="og:description" content="Xで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜__MAXVOL__をVol順に一覧。目次と検索ですぐ見つかります。">
   <meta property="og:image" content="https://haru-powerplatform.github.io/pa45/assets/ogp/og-slides.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@isamu_Automate">
   <meta name="twitter:title" content="Xスライド一覧（Vol順・目次つき）— Power Automate 技術チップス">
-  <meta name="twitter:description" content="Xで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜95をVol順に一覧。目次と検索ですぐ見つかります。">
+  <meta name="twitter:description" content="Xで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜__MAXVOL__をVol順に一覧。目次と検索ですぐ見つかります。">
   <meta name="twitter:image" content="https://haru-powerplatform.github.io/pa45/assets/ogp/og-slides.png">
   <link rel="canonical" href="https://haru-powerplatform.github.io/pa45/slides/">
 </head>
@@ -152,7 +152,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="13" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="17" x2="12" y2="20"/></svg>
       <div style="flex:1;min-width:0;">
         <div style="font-size:12px;letter-spacing:.06em;opacity:.85;font-weight:700;">📚 各回の講座スライド（復習用）はこちら</div>
-        <div style="font-size:17px;font-weight:700;margin-top:3px;line-height:1.4;">第1〜23回の解説スライド・サンプルフロー・アンケート結果をまとめています</div>
+        <div style="font-size:17px;font-weight:700;margin-top:3px;line-height:1.4;">第1〜__SESSIONS__回の解説スライド・サンプルフロー・アンケート結果をまとめています</div>
       </div>
       <div style="flex-shrink:0;font-weight:700;background:rgba(255,255,255,.18);padding:9px 18px;border-radius:24px;white-space:nowrap;">Sessionsで見る →</div>
     </a>
@@ -371,7 +371,7 @@ applyFilter();
 </html>
 """
 
-import os, re, glob, io, html as H
+import json, os, re, glob, io, html as H
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(REPO, "assets", "x", "html")
 OUT  = os.path.join(REPO, "slides", "index.html")
@@ -519,6 +519,9 @@ COUNT=str(len(items))
 
 tpl = TEMPLATE
 out = tpl.replace("__CARDS__", CARDS).replace("__TOC__", TOC).replace("__COUNT__", COUNT)
+out = out.replace("__MAXVOL__", str(max(i[0] for i in items)))
+with io.open(os.path.join(REPO, "data", "insights.json"), encoding="utf-8") as f:
+    out = out.replace("__SESSIONS__", str(json.load(f)["summary"]["sessions"]))
 io.open(OUT, "w", encoding="utf-8").write(out)
 print("total items:", len(items))
 vols=[i[0] for i in items]
