@@ -9,7 +9,11 @@
   - Forms のフォームID                             → YourFormId
   - Teams のチームID・チャネルID                   → YourTeamId ／ 19:YourChannelId@thread.tacv2
   - Office スクリプトのID                          → YourScriptId
-フローの組み立て（アクション・式・接続参照）はそのまま。ZIP内のファイル名と順番も変えない。
+フローの組み立て（アクション・式）はそのまま。ZIP内のファイル名と順番も変えない。
+
+あわせて、作った人の環境以外でも取り込めるようにする：
+  - 接続参照の定義がZIPに入っていなければ足す（無いと、ほかの環境では依存関係の不足で取り込めない）
+  - アンマネージドにする（取り込んだ人が編集できるように）
 
 使い方：
   python scripts/sanitize-flow-zip.py 元.zip 出力.zip
@@ -83,8 +87,55 @@ def clean(o, key: str = ""):
     return o
 
 
+API_NAMES = {
+    "shared_office365": "Outlook", "shared_teams": "Teams", "shared_sharepointonline": "SharePoint",
+    "shared_excelonlinebusiness": "Excel", "shared_microsoftforms": "Forms",
+    "shared_onedriveforbusiness": "OneDrive", "shared_approvals": "承認",
+}
+RE_REF_DEF = re.compile(r'<connectionreference connectionreferencelogicalname="([^"]+)"')
+RE_MISSING_REF = re.compile(
+    r'\s*<MissingDependency>\s*<Required type="connectionreference".*?</MissingDependency>', re.S)
+
+
+def complete_refs(files: dict[str, bytes]) -> None:
+    """ZIPに定義が無い接続参照を足し、アンマネージドにする（files を書き換える）"""
+    sol = files["solution.xml"].decode("utf-8-sig")
+    cus = files["customizations.xml"].decode("utf-8-sig")
+    unique = re.search(r"<UniqueName>([^<]+)</UniqueName>", sol).group(1).lower()
+    defined = set(RE_REF_DEF.findall(cus))
+    added: dict[str, str] = {}
+    for name in [n for n in files if n.startswith("Workflows/") and n.endswith(".json")]:
+        j = json.loads(files[name].decode("utf-8-sig"))
+        for ref in (j["properties"].get("connectionReferences") or {}).values():
+            conn = ref.get("connection") or {}
+            logical = conn.get("connectionReferenceLogicalName")
+            if not logical or logical in defined:
+                continue
+            api = ref["api"]["name"]
+            # 作った人の環境の名前を引きずらず、ソリューションごとの名前にする
+            conn["connectionReferenceLogicalName"] = f"pa45_{unique}_{api}"
+            added[f"pa45_{unique}_{api}"] = api
+        files[name] = json.dumps(j, ensure_ascii=False, indent=2).encode("utf-8")
+    if added:
+        defs = "".join(
+            f'    <connectionreference connectionreferencelogicalname="{n}">\n'
+            f"      <connectionreferencedisplayname>{API_NAMES.get(a, a)} - PA45</connectionreferencedisplayname>\n"
+            f"      <connectorid>/providers/Microsoft.PowerApps/apis/{a}</connectorid>\n"
+            "      <iscustomizable>1</iscustomizable><promptingbehavior>0</promptingbehavior>"
+            "<statecode>0</statecode><statuscode>1</statuscode>\n"
+            "    </connectionreference>\n" for n, a in sorted(added.items()))
+        if "</connectionreferences>" in cus:
+            cus = cus.replace("</connectionreferences>", defs + "  </connectionreferences>", 1)
+        else:
+            cus = cus.replace("<Languages>", f"<connectionreferences>\n{defs}  </connectionreferences>\n  <Languages>", 1)
+        files["customizations.xml"] = cus.encode("utf-8")
+    sol = RE_MISSING_REF.sub("", sol).replace("<Managed>1</Managed>", "<Managed>0</Managed>")
+    files["solution.xml"] = sol.encode("utf-8")
+
+
 def sanitize(src: str, dst: str) -> None:
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+    files: dict[str, bytes] = {}
+    with zipfile.ZipFile(src) as zin:
         for info in zin.infolist():
             data = zin.read(info.filename)
             if info.filename.startswith("Workflows/") and info.filename.endswith(".json"):
@@ -97,8 +148,12 @@ def sanitize(src: str, dst: str) -> None:
                 t2 = RE_MAIL.sub(MAIL, RE_SITE.sub(SITE, RE_THREAD.sub("19:YourChannelId@thread.tacv2", t)))
                 if t2 != t:
                     data = (b"\xef\xbb\xbf" if data.startswith(b"\xef\xbb\xbf") else b"") + t2.encode("utf-8")
+            files[info.filename] = data
+    complete_refs(files)
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+        for name, data in files.items():
             # 日時を固定し、中身が同じなら毎回同じZIPになるようにする
-            zi = zipfile.ZipInfo(info.filename, (1980, 1, 1, 0, 0, 0))
+            zi = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zout.writestr(zi, data)
 
@@ -109,6 +164,18 @@ def leaks(path: str) -> list[str]:
         for n in z.namelist():
             t = z.read(n).decode("utf-8", "ignore")
             found += [f"{n}: {m.group(0)[:60]}" for m in RE_LEAK.finditer(t)]
+        # ほかの環境で取り込めない形も通さない
+        cus = z.read("customizations.xml").decode("utf-8-sig")
+        defined = set(RE_REF_DEF.findall(cus))
+        for n in z.namelist():
+            if n.startswith("Workflows/") and n.endswith(".json"):
+                j = json.loads(z.read(n).decode("utf-8-sig"))
+                for ref in (j["properties"].get("connectionReferences") or {}).values():
+                    logical = (ref.get("connection") or {}).get("connectionReferenceLogicalName")
+                    if logical and logical not in defined:
+                        found.append(f"{n}: 接続参照の定義が無い {logical}")
+        if "<MissingDependency>" in z.read("solution.xml").decode("utf-8-sig"):
+            found.append("solution.xml: 足りない依存関係が残っている")
     return found
 
 
