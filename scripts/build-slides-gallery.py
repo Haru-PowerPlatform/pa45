@@ -8,11 +8,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="PA45がXで投稿しているPower Automate / Copilot Studioの技術チップスVol.1〜__MAXVOL__をVol順に一覧。目次と検索で目的の回にすぐたどり着けます。スライド画像はそのまま大きく表示。">
-  <title>Xスライド一覧（Vol順・目次つき）｜PA45 Power Automate 技術チップス</title>
+  <title>図解 Tips 一覧（Vol順・目次つき）｜専門家じゃない私たちの自動化</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20260718">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261214">
   <style>
     /* ===== レイアウト（PCはサイドバー＋本文） ===== */
     .x-layout { display: flex; align-items: flex-start; gap: 30px; }
@@ -98,7 +98,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </style>
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="PA45 — Power Automate 45">
+  <meta property="og:site_name" content="専門家じゃない私たちの自動化｜Power Automate &amp; Copilot">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:url" content="https://haru-powerplatform.github.io/pa45/slides/">
   <meta property="og:title" content="Xスライド一覧（Vol順・目次つき）— Power Automate 技術チップス">
@@ -115,7 +115,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="../" class="site-logo">PA45<span>Power Automate 45</span></a>
+    <a href="../" class="site-logo">専門家じゃない私たちの自動化<span>Power Automate &amp; Copilot</span></a>
     <nav class="header-nav">
       <a href="../sessions/">参加する</a>
       <a href="../sessions/#archive">講座アーカイブ</a>
@@ -124,7 +124,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <a href="../achievements/survey.html">アンケート</a>
       <a href="../about/">About</a>
     </nav>
-    <a href="../sessions/" class="header-cta">次回PA45に参加する →</a>
+    <a href="../sessions/" class="header-cta">次回の講座に参加する →</a>
     <button class="hamburger" aria-label="メニュー" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   </div>
   <nav class="mobile-nav" id="mobileNav">
@@ -134,7 +134,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <a href="../achievements/">活動（Activity）</a>
     <a href="../method/">PA45とは（Method）</a>
     <a href="../about/">About</a>
-    <a href="../sessions/" style="color:#0b3e72;font-weight:600;margin-top:4px;">→ 次回PA45に参加する</a>
+    <a href="../sessions/" style="color:#0b3e72;font-weight:600;margin-top:4px;">→ 次回の講座に参加する</a>
   </nav>
 </header>
 
@@ -227,7 +227,7 @@ __CARDS__
       </div>
     </div>
     <div class="footer-bottom">
-      <span>PA45 — Power Automate 45</span>
+      <span>専門家じゃない私たちの自動化｜Power Automate &amp; Copilot</span>
       <span>GitHub Pages で公開 · 静的サイト</span>
     </div>
   </div>

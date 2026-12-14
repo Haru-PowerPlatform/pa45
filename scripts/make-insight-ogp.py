@@ -33,6 +33,7 @@ from _eyecatch_kit import THEMES as KIT_THEMES, AVATAR, CHROME  # noqa: E402
 ICONS = ROOT / "assets" / "x" / "pptx" / "_assets" / "icons"
 PRODUCTS = {
     "pa":  ("Power Automate", ICONS / "pa_logo.png"),
+    "both": ("Power Automate &amp; Copilot", ICONS / "pa_logo.png"),
     "m365": ("Microsoft 365 Copilot", ICONS / "ms" / "copilot.png"),
     "cs":  ("Copilot Studio", ICONS / "ms" / "copilotstudio.png"),
 }
@@ -120,11 +121,11 @@ def build_specs(d):
                        sub="開催の時間は、アンケートをもとに決めています"),
 
         # ───── サイト各ページのカード ─────
-        "top": dict(out="og-top.png", cat=ORANGE,
-                    pill="毎週木曜 20:15｜オンライン・無料",
-                    l1="Power Automateを、さわったことがない方へ",
-                    l2="<b>45分</b>ずつ、最初の一歩",
-                    sub=f"これまで{n}回・のべ{pt}名の方に参加いただきました"),
+        "top": dict(out="og-top.png", cat=ORANGE, product="both",
+                    pill="講座・資料・録画・参加した方の声",
+                    l1="専門家じゃない",
+                    l2="私たちの<b>自動化</b>",
+                    sub="45分で、ひとつできる。ひとりも置いていかない"),
         "survey": dict(out="og-survey.png", cat=INDIGO,
                        pill="参加者アンケート",
                        l1="理解度・役立ち度と、コメントの原文",
