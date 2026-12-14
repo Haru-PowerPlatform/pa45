@@ -8,11 +8,17 @@ pac CLI でエクスポートしたZIPを取り込んで flows/vol-XX/ に配置
     → sessions/index.html の DLボタンURL更新
 """
 import argparse
+import importlib.util
+import os
 import re
-import shutil
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+
+# 公開リポジトリに置くので、環境の値（宛先・サイト・フォームIDなど）を伏せてから配置する
+_spec = importlib.util.spec_from_file_location('sanitize_flow_zip', Path(__file__).with_name('sanitize-flow-zip.py'))
+sanitizer = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sanitizer)
 
 # Solution UniqueName から Vol番号 を取り出す regex
 # 実ファイル名パターン:
@@ -66,7 +72,16 @@ def import_zip(zip_path: Path) -> tuple[int, Path]:
 
     dest_name = f'PA45-Vol{vol:02d}-{topic}.zip'
     dest = vol_dir / dest_name
-    shutil.copy2(zip_path, dest)
+    # 書き出したZIPをそのまま置かない。伏せ漏れがあれば置かずに止める（2026-12-11 に生のZIPで上書きされた）
+    tmp = dest.with_suffix('.tmp')
+    try:
+        sanitizer.sanitize(str(zip_path), str(tmp))
+        left = sanitizer.leaks(str(tmp))
+        if left:
+            raise RuntimeError(f'環境の値が残っているので配置しない: {zip_path.name} / {left}')
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(f'  OK {zip_path.name} -> {dest.relative_to(REPO)}')
     return vol, dest
 

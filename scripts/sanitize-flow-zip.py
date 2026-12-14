@@ -97,7 +97,10 @@ def sanitize(src: str, dst: str) -> None:
                 t2 = RE_MAIL.sub(MAIL, RE_SITE.sub(SITE, RE_THREAD.sub("19:YourChannelId@thread.tacv2", t)))
                 if t2 != t:
                     data = (b"\xef\xbb\xbf" if data.startswith(b"\xef\xbb\xbf") else b"") + t2.encode("utf-8")
-            zout.writestr(info.filename, data)
+            # 日時を固定し、中身が同じなら毎回同じZIPになるようにする
+            zi = zipfile.ZipInfo(info.filename, (1980, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zout.writestr(zi, data)
 
 
 def leaks(path: str) -> list[str]:
