@@ -212,7 +212,7 @@ https://powerautomate-create.connpass.com/event/411379/
 https://powerautomate-create.connpass.com/event/411379/
 ```
 
-## 15. 【公開前】第6回 内容紹介
+## 15. 第6回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -226,7 +226,7 @@ https://powerautomate-create.connpass.com/event/411379/
 https://powerautomate-create.connpass.com/event/411380/
 ```
 
-## 16. 【公開前】第6回 こんな方に
+## 16. 第6回 こんな方に
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -237,7 +237,7 @@ Teams の会議や共同作業で Copilot を使いこなしたい方に向け�
 https://powerautomate-create.connpass.com/event/411380/
 ```
 
-## 17. 【公開前】第6回 演習の形
+## 17. 第6回 演習の形
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -248,7 +248,7 @@ https://powerautomate-create.connpass.com/event/411380/
 https://powerautomate-create.connpass.com/event/411380/
 ```
 
-## 18. 【公開前】第7回 内容紹介
+## 18. 第7回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -261,7 +261,7 @@ https://powerautomate-create.connpass.com/event/411380/
 https://powerautomate-create.connpass.com/event/414217/
 ```
 
-## 19. 【公開前】第7回 こんな方に
+## 19. 第7回 こんな方に
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
@@ -272,7 +272,7 @@ https://powerautomate-create.connpass.com/event/414217/
 https://powerautomate-create.connpass.com/event/414217/
 ```
 
-## 20. 【公開前】第7回 総復習
+## 20. 第7回 総復習
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
