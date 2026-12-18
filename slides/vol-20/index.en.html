@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 20 Slides | Making adaptive cards — turn a plain alert into a "rich card"</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;--teal:#0f7b8a;--purple:#7c3aed;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:#2a7dd4;}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#2a7dd4;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;
+    font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  .title-slide .slide-head,.anchor .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow,.anchor .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .anchor .slide-eyebrow{color:#92400e;}
+  .title-slide .slide-title,.anchor .slide-title{color:var(--text);}
+  .anchor .slide-title{color:#78350f;}
+  .title-slide .slide-title small,.anchor .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;
+    border-radius:20px;font-weight:600;font-size:14px;}
+  .slide-footer .src{color:#b6becb;font-size:12px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--blue-mid);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .code-block{background:#0f172a;color:#e2e8f0;padding:14px 18px;border-radius:10px;
+    font-family:"DM Mono","Consolas",monospace;font-size:18px;line-height:1.6;margin:12px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+  .code-block .hl{color:#fbbf24;}.code-block .key{color:#7dd3fc;}.code-block .str{color:#86efac;}
+  .code-block .br{color:#fca5a5;font-weight:700;}.code-block .cm{color:#64748b;font-size:14px;}
+  .title-slide{background:linear-gradient(135deg,#eaf2fc 0%,#d4e6f7 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;}
+  .title-slide .pill{background:rgba(255,255,255,.85);color:var(--blue-text);padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--blue-mid);border:2px solid var(--blue-mid);}
+  .title-slide h1{font-size:42px;font-weight:800;line-height:1.18;color:var(--blue-text);margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.7);border-left:5px solid var(--blue-mid);padding:16px 26px;border-radius:8px;max-width:1040px;}
+  .meta-table dt{display:inline-block;width:110px;color:var(--blue-mid);font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  ul.cross li::before{content:'✕';color:var(--red);}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;
+    font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.green{background:var(--green-bg);border-left-color:#059669;color:#065f46;}
+  .callout.green strong{color:#065f46;}
+  .callout.red{background:#fff1f2;border-left-color:#e11d48;color:#9f1239;}
+  .callout.red strong{color:#9f1239;}
+  .anchor{background:linear-gradient(135deg,#fde68a 0%,#fcd34d 100%);}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .opening-bar{background:var(--blue-mid);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .pull-quote{font-size:22px;font-weight:700;color:var(--blue-text);text-align:center;background:var(--blue-bg);padding:14px;border-radius:12px;margin:12px 0;}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;}
+  .stepflow{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:stretch;gap:6px;margin-top:16px;}
+  .stepflow .arr{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--hint);}
+  .stepbox{border-radius:14px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;border:2px solid;}
+  .stepbox .badge{font-size:15px;font-weight:800;letter-spacing:.04em;padding:3px 14px;border-radius:12px;margin-bottom:10px;}
+  .stepbox h3{margin:0 0 8px;font-size:23px;line-height:1.3;}
+  .stepbox p{margin:0;font-size:17px;line-height:1.55;color:var(--muted);}
+  .stepbox .act{font-family:"DM Mono","Consolas",monospace;font-size:14px;background:#0f172a;color:#7dd3fc;padding:4px 11px;border-radius:6px;margin-top:10px;}
+  .ba{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:8px;margin-top:14px;}
+  .ba .arrow{text-align:center;font-size:28px;color:var(--blue-mid);font-weight:800;}
+  .ba .box{border-radius:12px;padding:16px 20px;font-size:19px;line-height:1.65;}
+  .ba .bad{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  .ba .good{background:var(--green-bg);border:1px solid #86efac;color:#065f46;}
+  .ba .lab{font-weight:800;font-size:16px;display:block;margin-bottom:5px;}
+  .maillink{color:#1d4ed8;text-decoration:underline;font-weight:700;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:17px;line-height:1.55;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;
+    background:var(--blue-mid);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .steplist li:last-child{border-bottom:none;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  /* ===== Power Automate アクションカード風 ===== */
+  .paact{background:#fff;border:1px solid #d7dde3;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);overflow:hidden;}
+  .paact .pahdr{display:flex;align-items:center;gap:10px;padding:11px 16px;background:#faf9f8;border-bottom:1px solid #e5e7eb;}
+  .paact .paicon{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#0b5cab,#3b82c4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 30px;}
+  .paact .paicon.sp{background:linear-gradient(135deg,#036c70,#12908a);}
+  .paact .paicon.var{background:linear-gradient(135deg,#7719aa,#9b30c9);}
+  .paact .paicon.sch{background:linear-gradient(135deg,#b25a00,#e0851d);}
+  .paact .patitle{font-size:18px;font-weight:700;color:#242424;}
+  .paact .pabody{padding:12px 16px 16px;}
+  .pafield{margin-bottom:11px;}
+  .pafield .lbl{font-size:14px;font-weight:600;color:#3b3a39;margin-bottom:4px;display:block;}
+  .pafield .lbl b{color:#a4262c;font-weight:700;}
+  .pafield .inp{border:1px solid #b3b0ad;border-bottom:2px solid #0f6cbd;border-radius:2px;padding:8px 12px;font-size:16px;color:#242424;background:#fff;min-height:20px;}
+  .pafield .inp.ph{color:#8a8886;}
+  .pafield .inp.dd{display:flex;justify-content:space-between;align-items:center;}
+  .pafield .inp.dd::after{content:'⌄';color:#605e5c;font-size:20px;line-height:.6;}
+  .pafield .tok{display:inline-block;background:#eef6fc;border:1px solid #b6d7f2;color:#0f6cbd;border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600;}
+  .pafield .tok.fx{background:#fdf2e9;border-color:#f3c99a;color:#b25a00;}
+  .padrop{border:1px solid #b3b0ad;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);overflow:hidden;background:#fff;}
+  .padrop div{padding:9px 14px;font-size:15px;color:#242424;border-bottom:1px solid #f0f0f0;}
+  .padrop div.sel{background:#eef6fc;font-weight:700;color:#0f6cbd;}
+  .padrop div:last-child{border-bottom:none;}
+  /* ===== SharePoint リスト風テーブル ===== */
+  .sptable{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border:1px solid #e1dfdd;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .sptable th{background:#f3f2f1;color:#323130;font-weight:700;text-align:left;padding:10px 16px;border-bottom:1px solid #e1dfdd;font-size:15px;}
+  .sptable td{padding:10px 16px;border-bottom:1px solid #f0f0f0;color:#242424;}
+  .sptable tr:last-child td{border-bottom:none;}
+  .sptable .new td{background:#eef6fc;font-weight:700;}
+  .sptable .num{text-align:right;font-variant-numeric:tabular-nums;}
+  /* ===== KPI 帯（ダッシュボードの作られ方） ===== */
+  .kpirow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px;}
+  .kpibox{border-radius:12px;padding:14px 18px;color:#fff;}
+  .kpibox .kl{font-size:15px;font-weight:700;opacity:.92;}
+  .kpibox .kf{font-family:"DM Mono","Consolas",monospace;font-size:16px;margin-top:8px;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:6px;line-height:1.4;}
+  /* 密なスライド微調整 */
+  #s2 .introrow{margin:2px 0 8px;}
+  #s2 .introrow .illus{max-height:114px;}
+  #s2 .introrow p{font-size:20px;line-height:1.7;}
+  #s2 .cards-2{margin-top:12px;}
+  #s2 .card{padding:15px 24px;}
+  #s2 .callout{margin-top:10px;padding:13px 22px;}
+  #s7 .cards-3{margin-top:14px;}
+  #s7 .card{padding:16px 22px;}
+  #s7 .card p{font-size:18px;line-height:1.65;}
+  #s7 .card .ico{font-size:38px;margin-bottom:6px;}
+  #s7 .callout{margin-top:auto;}
+  #s8 .stepbox{padding:14px 12px;}
+  #s8 .callout{padding:12px 18px;}
+  #s12 .cards-2{margin-top:12px;}
+  #s12 .card{padding:16px 22px;}
+  #s13 .card{padding:16px 22px;}
+  #s13 .code-block{font-size:15px;margin:8px 0;}
+  #s14 .cards-2{margin-top:8px;}
+  #s14 .paact .pabody{padding:9px 14px 10px;}
+  #s14 .pafield{margin-bottom:7px;}
+  #s14 .pafield .inp{padding:6px 12px;}
+  #s14 .sptable th{padding:7px 14px;}
+  #s14 .sptable td{padding:7px 14px;}
+  #s14 .callout{margin-top:8px;padding:10px 18px;font-size:18px;line-height:1.6;}
+  #s14 .callout.green{margin-top:10px;padding:9px 14px;}
+  #s15 .kpirow{gap:7px;}
+  #s15 .kpibox{padding:9px 16px;}
+  #s15 .kpibox .kl{font-size:14px;}
+  #s15 .kpibox .kf{margin-top:5px;padding:5px 9px;font-size:15px;}
+  #s15 h3{font-size:20px !important;margin-bottom:6px !important;}
+  #s15 img{max-height:408px;object-fit:contain;}
+  #s15 .callout{margin-top:9px;padding:9px 18px;font-size:17px;line-height:1.55;}
+  #s16 .cards-2{margin-top:12px;}
+  #s16 .card{padding:16px 22px;}
+  #s18 .cards-3{margin-top:10px;gap:16px;}
+  #s18 .card{padding:13px 18px;}
+  #s18 .card .ico{font-size:32px;margin-bottom:4px;}
+  #s18 .card h3{margin-bottom:6px;}
+  #s18 .card p{font-size:16px;line-height:1.5;}
+  #s18 .callout{margin-top:12px;padding:13px 22px;}
+  /* ===== 実機フローノード（デザイナー風） ===== */
+  .flowmap{display:flex;flex-direction:column;align-items:stretch;}
+  .flownode{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #d7dde3;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 18px;position:relative;overflow:hidden;}
+  .flownode .fnbar{position:absolute;left:0;top:0;bottom:0;width:6px;}
+  .flownode .fnico{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex:0 0 36px;margin-left:4px;}
+  .flownode .fntitle{font-size:20px;font-weight:700;color:#242424;}
+  .flownode.sel{border:2px solid #2563EB;}
+  .flowarrow{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;color:#9aa4b2;}
+  .flowarrow .plus{width:28px;height:28px;border-radius:50%;border:1px solid #c7ccd3;display:flex;align-items:center;justify-content:center;font-size:18px;color:#5b6472;background:#fff;}
+  #s11 .cards-2{margin-top:14px;}
+  #s11 .flownode{padding:11px 16px;}
+  #s11 .flownode .fnico{width:32px;height:32px;flex:0 0 32px;font-size:18px;}
+  #s11 .flownode .fntitle{font-size:18px;}
+  #s11 .flowarrow{height:28px;}
+  #s11 .paact .pabody{padding:9px 14px 11px;}
+  #s11 .pafield{margin-bottom:8px;}
+  #s11 .callout.blue{margin-top:12px;padding:11px 16px;font-size:16px;}
+  #s11 .slide-body>.callout{margin-top:auto;padding:11px 18px;font-size:18px;}
+  /* ===== Vol.20 アダプティブカード用モック ===== */
+  .teamsbot{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .teamsbot .av{width:34px;height:34px;border-radius:7px;background:#5b5fc7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;}
+  .teamsbot .nm{font-size:15px;font-weight:700;color:#242424;}
+  .teamsbot .tm{font-size:12px;color:#616161;}
+  .acard{background:#fff;border:1px solid #e1dfdd;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);width:440px;font-family:"Segoe UI","Meiryo UI",sans-serif;}
+  .acard .ah{background:#e3ebf9;padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .acard .ah .pl{font-size:24px;}
+  .acard .ah .ti{font-size:21px;font-weight:700;color:#1b1b1b;}
+  .acard .ab{padding:16px 20px 18px;}
+  .acard .atop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+  .acard .atop .l{font-size:14px;color:#616161;}
+  .acard .atop .nm{font-size:19px;font-weight:700;color:#1b1b1b;line-height:1.3;}
+  .acard .atop .sub{font-size:13.5px;color:#616161;}
+  .acard .atop .bdg{font-size:15px;font-weight:700;color:#b7791f;white-space:nowrap;padding-top:2px;}
+  .acard table{width:100%;border-collapse:collapse;font-size:16px;}
+  .acard td{padding:4px 0;vertical-align:top;color:#242424;}
+  .acard .ft{font-weight:700;color:#1b1b1b;width:108px;white-space:nowrap;}
+  .acard .an{margin-top:12px;font-size:14px;color:#616161;line-height:1.6;}
+  .acard .abtn{margin-top:16px;display:inline-block;border:1px solid #c7c7c7;border-radius:4px;padding:9px 22px;font-size:16px;font-weight:600;color:#242424;background:#fff;}
+  .cop{background:#1f1f24;border-radius:14px;padding:18px 20px;color:#e6e6e6;font-family:"Segoe UI","Meiryo UI",sans-serif;}
+  .cop .cu{background:#2d2d33;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.6;margin:0 0 14px auto;max-width:90%;}
+  .cop .cw{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:9px;color:#f3f3f3;}
+  .cop .cw .ci{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 210deg,#7c5cff,#43b6ff,#25d0ab,#7c5cff);}
+  .copcode{background:#141417;border:1px solid #2c2c33;border-radius:10px;overflow:hidden;}
+  .copcode .bar{display:flex;justify-content:space-between;align-items:center;background:#26262c;padding:7px 14px;font-size:12px;color:#a9a9b3;}
+  .copcode .bar .tag{background:#34343c;color:#c9c9d4;border-radius:5px;padding:2px 10px;font-weight:700;font-size:11px;}
+  .copcode pre{margin:0;padding:12px 16px;font-family:"DM Mono","Consolas",monospace;font-size:13px;line-height:1.5;color:#dcdcdc;overflow:auto;}
+  .copcode .k{color:#9cdcfe;}.copcode .s{color:#ce9178;}
+  .copchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
+  .copchips span{background:#2b2b31;border:1px solid #3a3a42;color:#d5d5dd;border-radius:16px;padding:6px 14px;font-size:13px;}
+  .dz{background:#fff;border:1px solid #d6dbe1;border-radius:8px;overflow:hidden;font-family:"Segoe UI","Meiryo UI",sans-serif;}
+  .dz .dtl{display:flex;gap:16px;background:#faf9f8;border-bottom:1px solid #e6e4e2;padding:9px 14px;font-size:13px;color:#333;}
+  .dz .dtl .sel{background:#fff;border:1px solid #c7c7c7;border-radius:4px;padding:3px 10px;}
+  .dz .cols{display:grid;grid-template-columns:150px 1fr 170px;}
+  .dz .cols>div{padding:12px 14px;}
+  .dz .el{border-right:1px solid #eee;}
+  .dz .el .h,.dz .tr .h{font-size:11px;font-weight:800;color:#8a8886;letter-spacing:.04em;margin-bottom:8px;}
+  .dz .el ul{list-style:none;padding:0;margin:0;}
+  .dz .el li{padding:6px 8px;border-radius:4px;color:#333;font-size:13px;}
+  .dz .el li.on{background:#eef4fc;color:#14528f;font-weight:700;}
+  .dz .pv{background:#f3f2f1;display:flex;align-items:center;justify-content:center;}
+  .dz .tr{border-left:1px solid #eee;font-size:12px;color:#444;}
+  .dz .tr .t{padding:2px 0;white-space:nowrap;}
+  .dz .json{background:#1e1e1e;color:#dcdcdc;border-top:1px solid #333;padding:10px 16px;font-family:"Consolas",monospace;font-size:12px;line-height:1.5;}
+  .dz .json .k{color:#9cdcfe;}.dz .json .s{color:#ce9178;}.dz .json .c{color:#6a9955;}
+  .diffrow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px;}
+  .diffcol{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+  .diffcol .h{padding:9px 16px;font-size:15px;font-weight:800;color:#fff;}
+  .diffcol.plain .h{background:#94a3b8;}
+  .diffcol.rich .h{background:#2a7dd4;}
+  .diffcol .b{padding:12px 14px;background:#fff;}
+  .diffcol pre{margin:0;font-family:"Consolas",monospace;font-size:14px;line-height:1.6;background:#f1f5f9;border-radius:8px;padding:12px;color:#0f172a;}
+  .diffcol .cap{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.5;}
+  .emh{background:#fde68a;border-radius:3px;padding:0 3px;font-weight:700;}
+  .ach{background:#bfdbfe;border-radius:3px;padding:0 3px;font-weight:700;}
+  .partgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin:0;list-style:none;padding:0;}
+  .partgrid li{font-size:19px;color:var(--muted);padding-left:26px;position:relative;line-height:1.5;}
+  .partgrid li::before{content:'●';position:absolute;left:0;color:var(--blue-mid);font-size:12px;top:5px;}
+  .partgrid b{color:var(--text);}
+  .badge-todo{font-size:12px;font-weight:800;padding:3px 10px;border-radius:10px;background:#fef3c7;color:#92400e;vertical-align:middle;margin-left:8px;}
+  /* 見切れ微調整 */
+  #s9 .cards-3{margin-top:14px;}
+  #s9 .cards-2{margin-top:12px;}
+  #s9 .card{padding:15px 22px;}
+  #s9 .card p{font-size:18px;line-height:1.6;}
+  #s9 .card h3{margin-bottom:8px;}
+  #s9 .callout{margin-top:12px;padding:12px 22px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 20</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before you start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Ground rules</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 20 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Hook: notice → clickable button</a></li>
+    <li><a href="#s8"><span class="n">08</span>What's an adaptive card (finished)</a></li>
+    <li><a href="#s9"><span class="n">09</span>What makes it "rich" (5 parts)</a></li>
+    <li><a href="#s10"><span class="n">10</span>Don't write JSON → ask Copilot</a></li>
+    <li><a href="#s11"><span class="n">11</span>Real Copilot output (JSON)</a></li>
+    <li><a href="#s12"><span class="n">12</span>★ Check: emphasis→accent</a></li>
+    <li><a href="#s13"><span class="n">13</span>Today's flow (3 steps)</a></li>
+    <li><a href="#s14"><span class="n">14</span>★ (1) Add the post action</a></li>
+    <li><a href="#s15"><span class="n">15</span>★ (2) Paste the JSON (edit 1 spot)</a></li>
+    <li><a href="#s16"><span class="n">16</span>★ Run → it arrives in Teams 🎉</a></li>
+    <li><a href="#s17"><span class="n">17</span>Ideas + next time</a></li>
+    <li><a href="#s18"><span class="n">18</span>⚠️ Things to watch</a></li>
+    <li><a href="#s19"><span class="n">19</span>Closing &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 20 Slides</h1>
+  <div>Making adaptive cards — turn a plain alert into a "rich card" (build a business-trip request card with a ready-made JSON, plus a live demo of making it with Copilot)</div>
+</div>
+
+<!-- ===== S1: 20:15 START ===== -->
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 19</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 20 / Vol.20</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--blue-mid);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:var(--blue-text);font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:36px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 20 | Making adaptive cards ✈💬</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">We'll start in just a moment ☕</p>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<!-- ===== S2: 事前準備 ===== -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20</div><h1 class="slide-title">Before we start <small>(just sign in)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_programming.png" alt="">
+      <p style="font-size:23px;color:var(--text);margin:0;line-height:1.8;">Today we <strong>send a "rich card" to Teams</strong>.<br>We <strong>hand out the JSON — just paste it</strong>.<br><span style="font-size:17px;color:var(--muted);">We also demo making it with Copilot. No premium needed</span></p>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num">1</div><h3>Sign in to Power Automate</h3><p>Open <span class="pathpill">make.powerautomate.com</span> and sign in. Today we build <strong>one flow from scratch</strong>.</p></div>
+      <div class="card green"><div class="num">2</div><h3>Teams access is enough</h3><p>We post to <strong>your own team / channel</strong>. A test channel is safest (if you don't have one, we'll make it together).</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px;text-align:center;font-size:23px;">📥 Goal: <strong>send one rich card to your own Teams</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S3: PA45とは？ ===== -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45?</h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">A 45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p>No long training. <strong>Just the essentials</strong>, so you learn fast. You can use one flow the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Practical hands-on</h3><p>Not just lectures. <strong>Build on the spot</strong> and learn skills you can use. Watching only is welcome too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Build together</h3><p>Building <strong>from scratch together</strong> helps you understand how it works. Once you see why it works, you can adapt it yourself.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No Power Automate experience needed! Take home one "I did it!" today.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S4: 講師自己紹介（Haru） ===== -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA / Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG" and speaks at other communities</li>
+          <li style="margin-bottom:16px;">📱 Regularly posts beginner Power Automate tips on X</li>
+          <li>🕐 Hosts PA45 (45-minute "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's make more "I did it!" moments together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S5: ご参加にあたって ===== -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Before we start <small>(rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn comfortably</h3><ul><li>No insults or inappropriate remarks</li><li>Respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>Recording</h3><ul><li>To be posted on YouTube later</li><li>Join anonymously to hide your display name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Chat freely</h3><ul><li>"Done!" is very welcome</li><li>Small questions are OK</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output makes it stick</h3><p>Post with <strong>#PA45</strong>! Anything you noticed or found handy is OK.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners welcome</h3><p>🚫 No hard jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S6: 第19回タイトル ===== -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Power Automate intro course</div><h1 class="slide-title">Vol.20 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Adaptive cards</span><span class="pill alt">Post to Teams</span><span class="pill alt">Make with Copilot</span><span class="pill alt">No premium</span></div>
+    <h1>Session 20: Making adaptive cards<br>Turn a plain alert into a "rich card"</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Using a business-trip request card, paste a finished JSON and post it to Teams. Making it with Copilot is demoed too</dd></dl>
+      <dl><dt>Target</dt><dd>For people who can build flows but find their alerts plain (no knowledge needed; just paste if you can't build)</dd></dl>
+      <dl><dt>Time</dt><dd>Explanation + building together, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:46px;bottom:20px;height:190px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S7: 掴み（張り紙→受付ボタン） ===== -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / Hook</div><h1 class="slide-title">From a plain "notice" to a clickable "reception button" <small>— alerts transformed</small></h1><div class="concept-dot">Hook</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:8px;margin-top:6px;">
+      <!-- BEFORE：壁の張り紙 -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 300 230" style="width:100%;max-width:320px;margin:0 auto;display:block;">
+          <rect x="20" y="14" width="260" height="200" rx="6" fill="#f3f4f6"/>
+          <rect x="78" y="40" width="144" height="150" rx="3" fill="#fffdf5" stroke="#d1d5db" stroke-width="2" transform="rotate(-2 150 115)"/>
+          <circle cx="150" cy="52" r="6" fill="#ef4444"/>
+          <rect x="94" y="70" width="112" height="8" rx="4" fill="#9ca3af"/>
+          <rect x="94" y="88" width="112" height="6" rx="3" fill="#d1d5db"/>
+          <rect x="94" y="102" width="112" height="6" rx="3" fill="#d1d5db"/>
+          <rect x="94" y="116" width="112" height="6" rx="3" fill="#d1d5db"/>
+          <rect x="94" y="130" width="80" height="6" rx="3" fill="#d1d5db"/>
+          <rect x="94" y="152" width="112" height="6" rx="3" fill="#e5e7eb"/>
+          <rect x="94" y="166" width="64" height="6" rx="3" fill="#e5e7eb"/>
+          <text x="252" y="200" font-size="24">😪</text>
+        </svg>
+        <div style="font-size:22px;font-weight:800;color:#6b7280;margin-top:6px;">A text-only notice<br><span style="font-size:16px;font-weight:600;">Skimmed over, no action</span></div>
+      </div>
+      <!-- 化ける -->
+      <div style="text-align:center;">
+        <div style="font-size:38px;font-weight:900;color:var(--blue-mid);">→</div>
+        <div style="font-size:14px;font-weight:800;color:#b25a00;">✨ Transform</div>
+      </div>
+      <!-- AFTER：押せる受付パネル -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 300 230" style="width:100%;max-width:320px;margin:0 auto;display:block;">
+          <rect x="34" y="16" width="232" height="198" rx="14" fill="#fff" stroke="#2a7dd4" stroke-width="3.5"/>
+          <rect x="34" y="16" width="232" height="42" rx="14" fill="#2a7dd4"/>
+          <rect x="34" y="44" width="232" height="14" fill="#2a7dd4"/>
+          <text x="54" y="45" font-size="20" fill="#fff">✈</text>
+          <rect x="84" y="32" width="140" height="10" rx="5" fill="#fff" opacity=".9"/>
+          <rect x="52" y="74" width="120" height="9" rx="4.5" fill="#334155"/>
+          <rect x="196" y="70" width="56" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="52" y="96" width="196" height="8" rx="4" fill="#e2e8f0"/>
+          <rect x="52" y="112" width="196" height="8" rx="4" fill="#e2e8f0"/>
+          <rect x="52" y="128" width="150" height="8" rx="4" fill="#e2e8f0"/>
+          <rect x="52" y="156" width="196" height="34" rx="10" fill="#2a7dd4"/>
+          <text x="150" y="178" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">Open request ▸</text>
+          <text x="262" y="212" font-size="24">👆</text>
+        </svg>
+        <div style="font-size:22px;font-weight:800;color:var(--blue-text);margin-top:6px;">A clickable panel<br><span style="font-size:16px;font-weight:600;">Clear at a glance, act right there</span></div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;text-align:center;font-size:23px;">Today's goal: <strong>paste JSON and send this card to your own Teams</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S8: アダプティブカードとは（完成形を見せる） ===== -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / Finished result</div><h1 class="slide-title">We'll send this to everyone's Teams <small>— what's an adaptive card</small></h1><div class="concept-dot">Goal</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:30px;align-items:center;">
+      <div>
+        <p style="font-size:24px;color:var(--text);line-height:1.8;margin:0 0 14px;font-weight:700;">Adaptive card =<br><span style="color:var(--blue-mid);">a card built from parts</span></p>
+        <ul class="check" style="font-size:20px;">
+          <li>Can hold color bands, tables and buttons</li>
+          <li><strong>Adapts automatically</strong> to light/dark theme</li>
+          <li>Topic: a <strong>business-trip request</strong> (fictional; leads into next time's approval buttons)</li>
+        </ul>
+      </div>
+      <div style="display:flex;justify-content:center;">
+        <div class="acard">
+          <div class="ah"><span class="pl">✈</span><span class="ti">New business-trip request</span></div>
+          <div class="ab">
+            <div class="atop"><div><div class="l">Requester</div><div class="nm">Taro Yamada</div><div class="sub">Engineering · Request #A-1042</div></div><div class="bdg">Pending</div></div>
+            <table><tr><td class="ft">Destination</td><td>Nagoya, Aichi (head office)</td></tr><tr><td class="ft">Dates</td><td>Wed 7/22 – Thu 7/23 · 2 days, 1 night</td></tr><tr><td class="ft">Purpose</td><td>Attend new line launch, technical meeting</td></tr><tr><td class="ft">Transport</td><td>Shinkansen (round trip)</td></tr><tr><td class="ft">Est. cost</td><td>¥42,800</td></tr></table>
+            <div class="an">The client moved the dates earlier. Please review.</div>
+            <span class="abtn">Open request</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn / Screen recreated from the real one; names and numbers are fictional</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S9: リッチの正体（5部品） ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / How it works</div><h1 class="slide-title">What makes it look "rich": these 5 parts <small>— not hard</small></h1><div class="concept-dot">Parts</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🎨</div><h3 style="font-size:23px;">① Color band + icon</h3><p>Color the heading with <code>Container</code> <code>accent</code>. Instantly looks like a real product.</p></div>
+      <div class="card yellow"><div class="ico">🏷️</div><h3 style="font-size:23px;">② Status badge</h3><p>"Pending" with <code>color:Warning</code>. Status is clear at a glance.</p></div>
+      <div class="card green"><div class="ico">📋</div><h3 style="font-size:23px;">③ FactSet</h3><p>"Label: value" lines neatly aligned. <strong>That's what makes it feel like a business system</strong>.</p></div>
+    </div>
+    <div class="cards-2" style="margin-top:16px;">
+      <div class="card"><h3 style="font-size:23px;color:var(--blue-text);">④ Text with emphasis</h3><p>Requester name large and bold. Key info catches the eye first.</p></div>
+      <div class="card"><h3 style="font-size:23px;color:var(--green-text);">⑤ Clickable button</h3><p>"Open request" with <code>Action.OpenUrl</code>. This time it <strong>only opens</strong> (getting a result back from a click is next time).</p></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Just these 5</strong> make people go "wow" compared with plain text. Text alone gets no wow.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S10: JSONは書かない→Copilotに頼む ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / With AI</div><h1 class="slide-title">Don't "write" JSON. Ask Copilot <small>— there's a trick to asking</small></h1><div class="concept-dot">Copilot</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;">
+      <svg viewBox="0 0 460 210" style="width:100%;max-width:500px;margin:0 auto;display:block;">
+        <!-- 人が頼む（いらすとや） -->
+        <image href="assets/irasutoya_order_man.png" x="8" y="28" width="108" height="118" preserveAspectRatio="xMidYMid meet"/>
+        <ellipse cx="150" cy="52" rx="66" ry="30" fill="#eaf2fc" stroke="#2a7dd4" stroke-width="3"/>
+        <path d="M110 74 L96 92 L124 78 Z" fill="#eaf2fc" stroke="#2a7dd4" stroke-width="3"/>
+        <text x="150" y="47" text-anchor="middle" font-size="15" font-weight="800" fill="#14528f">A card like this,</text>
+        <text x="150" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#14528f">please!</text>
+        <text x="60" y="170" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">You</text>
+        <!-- 矢印 -->
+        <path d="M222 110 L268 110 M258 100 L272 110 L258 120" stroke="#94a3b8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Copilot -->
+        <rect x="288" y="42" width="64" height="64" rx="16" fill="#7c3aed"/>
+        <text x="320" y="84" text-anchor="middle" font-size="30" fill="#fff">✨</text>
+        <text x="320" y="128" text-anchor="middle" font-size="15" font-weight="800" fill="#5b21b6">Copilot</text>
+        <!-- JSONが返る -->
+        <rect x="382" y="34" width="66" height="88" rx="9" fill="#0f172a"/>
+        <text x="415" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#7dd3fc">{ }</text>
+        <rect x="392" y="68" width="46" height="5" rx="2.5" fill="#86efac"/>
+        <rect x="392" y="80" width="46" height="5" rx="2.5" fill="#fbbf24"/>
+        <rect x="392" y="92" width="34" height="5" rx="2.5" fill="#86efac"/>
+        <text x="415" y="146" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Paste-ready JSON</text>
+        <path d="M368 150 q-40 36 -230 24" stroke="#0e9f6e" stroke-width="4" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--hint);letter-spacing:.05em;margin-bottom:8px;">Just 3 tips for asking</div>
+        <ul class="check" style="font-size:21px;">
+          <li>Specify the version: <strong>"Adaptive Card 1.5"</strong></li>
+          <li>List the parts you want as <strong>bullets</strong></li>
+          <li>Limit it: <strong>"JSON only"</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>Example request:</strong> "Create Adaptive Card 1.5 JSON for a business-trip request alert in Teams. (1) Blue heading bar (2) Requester name (3) FactSet (destination/dates/purpose/transport/cost) (4) 'Open request' button. No explanation, JSON only."</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S11: Copilotの実機出力 ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / Demo</div><h1 class="slide-title">Ask Copilot for real and you get this <small>— JSON that works as is</small></h1><div class="concept-dot">Live</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;align-items:start;">
+      <div class="cop">
+        <div class="cu">Create Adaptive Card 1.5 JSON. Business-trip request alert to Teams. (1) Blue heading bar (2) Requester name (3) FactSet (destination/dates/purpose/transport/cost) (4) "Open request" button. No explanation, JSON only.</div>
+        <div class="cw"><span class="ci"></span>Copilot</div>
+        <div class="copcode">
+          <div class="bar"><span>Adaptive card JSON</span><span class="tag">JSON</span></div>
+<pre>{
+  <span class="k">"$schema"</span>: <span class="s">"http://adaptivecards.io/..."</span>,
+  <span class="k">"type"</span>: <span class="s">"AdaptiveCard"</span>, <span class="k">"version"</span>: <span class="s">"1.5"</span>,
+  <span class="k">"body"</span>: [
+    { <span class="k">"type"</span>: <span class="s">"Container"</span>, <span class="k">"style"</span>: <span class="s">"emphasis"</span>,
+      <span class="k">"items"</span>: [ { <span class="k">"type"</span>: <span class="s">"TextBlock"</span>,
+        <span class="k">"text"</span>: <span class="s">"出張申請が届きました"</span>,
+        <span class="k">"color"</span>: <span class="s">"Accent"</span> } ] },
+    { <span class="k">"type"</span>: <span class="s">"FactSet"</span>, <span class="k">"facts"</span>: [ … ] } ],
+  <span class="k">"actions"</span>: [ { <span class="k">"type"</span>: <span class="s">"Action.OpenUrl"</span>, … } ]
+}</pre>
+        </div>
+        <div class="copchips"><span>Change destination to Osaka</span><span>Let me enter the requester name</span></div>
+      </div>
+      <div>
+        <div class="callout green" style="margin-top:0;text-align:center;font-size:22px;">✅ <strong>Paste-ready JSON, instantly</strong></div>
+        <div class="callout" style="margin-top:14px;text-align:center;font-size:20px;">⚠️ But the heading is <strong>gray</strong>…<br><span style="font-size:17px;">→ Next: check it in the Designer</span></div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: recreated real M365 Copilot output / fictional data</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S12: 検品（emphasis→accent） ===== -->
+<section class="slide" id="s12">
+  <span class="slide-num">12 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Check / FINISH</div><h1 class="slide-title">Finish the AI's "draft" in the Designer <small>— the key part</small></h1><div class="concept-dot">Review</div></div>
+  <div class="slide-body">
+    <p style="font-size:21px;color:var(--text);margin:0 0 10px;line-height:1.6;font-weight:700;">Paste into the Designer and change <span style="color:var(--blue-mid);">emphasis → accent</span> to get a "blue band". <span style="font-size:16px;color:var(--muted);font-weight:500;">(no hand-written JSON, just click to edit; the screen is in English)</span></p>
+    <div style="display:grid;grid-template-columns:0.82fr 1.18fr;gap:22px;align-items:start;">
+      <div class="diffrow" style="grid-template-columns:1fr;gap:12px;">
+        <div class="diffcol plain"><div class="h">Copilot output</div><div class="b"><pre>"style": <span class="emh">"emphasis"</span></pre><p class="cap">Gray heading. A bit plain.</p></div></div>
+        <div class="diffcol rich"><div class="h">Handout version (checked)</div><div class="b"><pre>"style": <span class="ach">"accent"</span>,
+"bleed": true</pre><p class="cap">Blue band + icon + badge = "wow".</p></div></div>
+      </div>
+      <div class="dz">
+        <div class="dtl"><span>Select host app: <span class="sel">Microsoft Teams</span></span><span>Target version: <span class="sel">1.5</span></span></div>
+        <div class="cols">
+          <div class="el"><div class="h">CARD ELEMENTS</div><ul><li>Container</li><li class="on">FactSet</li><li>ColumnSet</li><li>TextBlock</li><li>ActionSet</li></ul></div>
+          <div class="pv"><div class="acard" style="width:210px;transform:scale(.92);transform-origin:top center;"><div class="ah" style="padding:8px 12px;"><span class="pl" style="font-size:15px;">✈</span><span class="ti" style="font-size:13px;">New business-trip request</span></div><div class="ab" style="padding:9px 12px;"><div class="atop" style="margin-bottom:7px;"><div><div class="nm" style="font-size:12px;">Taro Yamada</div><div class="sub" style="font-size:10px;">#A-1042</div></div><div class="bdg" style="font-size:10px;">Pending</div></div><table style="font-size:10px;"><tr><td class="ft" style="width:48px;">Destination</td><td>Nagoya</td></tr><tr><td class="ft">Cost</td><td>¥42,800</td></tr></table><span class="abtn" style="padding:5px 12px;font-size:11px;margin-top:8px;">Open request</span></div></div></div>
+          <div class="tr"><div class="h">CARD STRUCTURE</div><div class="t">▾ AdaptiveCard</div><div class="t">&nbsp;▾ Container [accent]</div><div class="t">&nbsp;&nbsp;TextBlock</div><div class="t">&nbsp;FactSet</div><div class="t">&nbsp;ActionSet</div></div>
+        </div>
+        <div class="json"><span class="c">CARD PAYLOAD EDITOR / build on screen and the JSON appears automatically</span> <span class="k">"type"</span>:<span class="s">"AdaptiveCard"</span>, <span class="k">"version"</span>:<span class="s">"1.5"</span> …</div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn (Adaptive Cards Designer)</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S13: 今日つくる全体像 ===== -->
+<section class="slide" id="s13">
+  <span class="slide-num">13 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / Hands-on setup</div><h1 class="slide-title">Today's flow is just 3 steps <small>— the big picture</small></h1><div class="concept-dot">Overview</div></div>
+  <div class="slide-body">
+    <div class="stepflow">
+      <div class="stepbox" style="border-color:#2a7dd4;background:var(--blue-bg);"><div class="badge" style="background:#2a7dd4;color:#fff;">STEP 1</div><h3>🖱️ Start with a button</h3><p>「手動でトリガー」 (Manually trigger a flow). Runs when you press the button.</p></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#6264a7;background:#f1f1fa;"><div class="badge" style="background:#6264a7;color:#fff;">STEP 2</div><h3>💬 Post the card</h3><p><strong>Paste the handout JSON</strong> into the Teams action.</p></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#0f7b8a;background:#e6f4f6;"><div class="badge" style="background:#0f7b8a;color:#fff;">STEP 3</div><h3>🎉 It arrives in Teams</h3><p>Run it and the card appears in your team.</p></div>
+    </div>
+    <div class="cards-2" style="margin-top:18px;">
+      <div class="card blue"><h3 style="color:var(--blue-text);">🔑 You change only 1 spot</h3><p>In the handout JSON, just change <strong>"申請者: 山田 太郎" to your name</strong>. Everything else stays fixed — "get it running" first.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">📋 Action we use</h3><p><strong>「アダプティブ カードを投稿して応答を待機する」 (Post adaptive card and wait for a response)</strong>. This is an info card, so <strong>it's done once posted</strong> (responses are next time).</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S14: ①投稿アクションを置く ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ STEP 2 / HANDS-ON</div><h1 class="slide-title">Add the action that posts to Teams <small>— just pick where</small></h1><div class="concept-dot">Build</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:0.9fr 1.1fr;gap:26px;align-items:start;">
+      <div class="flowmap">
+        <div class="flownode"><span class="fnbar" style="background:#2563EB;"></span><span class="fnico" style="background:#2563EB;">▶</span><span class="fntitle">Manually trigger a flow</span></div>
+        <div class="flowarrow"><span class="plus">+</span></div>
+        <div class="flownode sel"><span class="fnbar" style="background:#6264a7;"></span><span class="fnico" style="background:#6264a7;">▦</span><span class="fntitle">Post adaptive card and wait for a response</span></div>
+      </div>
+      <div class="paact">
+        <div class="pahdr"><span class="paicon" style="background:linear-gradient(135deg,#5559c9,#7b83eb);">▦</span><span class="patitle">Post adaptive card…</span></div>
+        <div class="pabody">
+          <div class="pafield"><span class="lbl">投稿者 (Post as) <b>*</b></span><div class="inp dd">Flow bot</div></div>
+          <div class="pafield"><span class="lbl">投稿先 (Post in) <b>*</b></span><div class="inp dd">Channel</div></div>
+          <div class="pafield"><span class="lbl">チーム (Team) <b>*</b></span><div class="inp dd">PA45 Demo</div></div>
+          <div class="pafield"><span class="lbl">チャネル (Channel) <b>*</b></span><div class="inp dd">一般 (General)</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:16px;"><strong>So far, just choose.</strong> Post as = Flow bot, Post in = Channel, then pick <strong>your team and the channel to post in</strong>. Next, paste the main part: the card itself.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn (Teams connector)</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S15: ②配布JSONを貼る ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">15 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ STEP 2 / HANDS-ON</div><h1 class="slide-title">Paste the handout JSON into 「メッセージ」 (Message) <small>— only change the name</small></h1><div class="concept-dot">Paste</div></div>
+  <div class="slide-body">
+    <div class="paact">
+      <div class="pahdr"><span class="paicon" style="background:linear-gradient(135deg,#5559c9,#7b83eb);">▦</span><span class="patitle">Post adaptive card and wait for a response</span></div>
+      <div class="pabody">
+        <div class="pafield"><span class="lbl">メッセージ (Message) <b>*</b> (adaptive card JSON)</span>
+          <div class="inp" style="font-family:'Consolas',monospace;font-size:14px;line-height:1.5;color:#0f172a;white-space:pre-wrap;word-break:break-all;">{ "type": "AdaptiveCard", "version": "1.5", "body": [ { "type":"Container", "style":"accent", … business-trip card … }, { "type":"FactSet", "facts":[ … ] } ], "actions":[ { "type":"Action.OpenUrl", "title":<span class="tok">"申請内容を開く"</span> } ] }</div>
+        </div>
+      </div>
+    </div>
+    <div class="ba" style="margin-top:16px;">
+      <div class="good" style="background:var(--green-bg);border-color:#86efac;"><span class="lab" style="color:#065f46;">✔ The only spot you change</span>Replace <code>"text": "申請者: 山田 太郎"</code> with <strong>your name</strong>.</div>
+      <div class="arrow">▶</div>
+      <div class="good" style="background:var(--blue-bg);border-color:var(--blue-line);"><span class="lab" style="color:#14528f;">Leave the rest</span>Keep the cost and destination. <strong>"It works!" comes first</strong>.</div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:22px;">Tip: <strong>copy and paste the whole JSON</strong> to be safe</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S16: 実行→Teamsに届く ===== -->
+<section class="slide" id="s16">
+  <span class="slide-num">16 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ STEP 3 / The big moment</div><h1 class="slide-title">Test run → the card arrives in your Teams 🎉</h1><div class="concept-dot">Ta-da!</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:30px;align-items:center;">
+      <div>
+        <ul class="check" style="font-size:21px;">
+          <li>Click <strong>「テスト」 (Test)</strong> → Manually → <strong>「フローの実行」 (Run flow)</strong></li>
+          <li><strong>The card appears in the channel</strong> of the team you chose</li>
+          <li>Posted by <strong>"(name) via Workflows"</strong></li>
+        </ul>
+        <div class="callout green" style="margin-top:14px;"><strong>Colors follow the viewer's theme.</strong> Light Teams shows a <strong>light blue band</strong>, dark Teams a <strong>navy band</strong>. Both look rich, as intended.</div>
+        <div class="callout" style="margin-top:12px;font-size:18px;"><strong>Tip:</strong> this action "waits for a response", so the flow stays "Running" after posting. <strong>If the card arrived, it worked</strong>. You can cancel the run.</div>
+      </div>
+      <div style="display:flex;justify-content:center;">
+        <div style="background:#201f2b;border-radius:12px;padding:16px;">
+          <div class="acard" style="width:360px;background:#2b2a33;border-color:#3b3a44;">
+            <div class="ah" style="background:#0b1b3a;"><span class="pl">✈</span><span class="ti" style="color:#fff;">New business-trip request</span></div>
+            <div class="ab">
+              <div class="atop"><div><div class="l" style="color:#a9a9b3;">Requester</div><div class="nm" style="color:#fff;">Taro Yamada</div><div class="sub" style="color:#a9a9b3;">Engineering · #A-1042</div></div><div class="bdg" style="color:#f0b429;">Pending</div></div>
+              <table style="color:#e6e6e6;"><tr><td class="ft" style="color:#fff;">Destination</td><td>Nagoya, Aichi</td></tr><tr><td class="ft" style="color:#fff;">Dates</td><td>7/22–7/23</td></tr><tr><td class="ft" style="color:#fff;">Est. cost</td><td>¥42,800</td></tr></table>
+              <span class="abtn" style="background:transparent;color:#fff;border-color:#5b5b66;">Open request</span>
+            </div>
+          </div>
+          <div style="text-align:center;color:#9aa0aa;font-size:12px;margin-top:8px;">▲ The real card delivered to Teams (dark theme)</div>
+        </div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Posted and checked on a real tenant / fictional data</span><span class="chat-reminder">💬 Post "Done!" to #PA45!</span></div>
+</section>
+<!-- ===== S17: 応用＋次回への引き ===== -->
+<section class="slide" id="s17">
+  <span class="slide-num">17 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">NEXT STEP</div><h1 class="slide-title">Next, we add "clickable buttons" to this card <small>— Session 21 preview</small></h1><div class="concept-dot">To be continued</div></div>
+  <div class="slide-body">
+    <div class="next">
+      <div class="box this"><span class="l">Session 20 (today)</span>Up to <strong>posting</strong> an info card.<br>The button only "opens" (view and act).</div>
+      <div class="arrow">→</div>
+      <div class="box n21"><span class="l">Session 21 (next)</span>Add approve/reject <strong>Submit buttons</strong>, and <strong>the flow receives the click</strong> and moves on.</div>
+    </div>
+    <div class="cards-3" style="margin-top:18px;">
+      <div class="card blue"><div class="ico">🧾</div><h3 style="font-size:20px;">Request and approval flows</h3><p>Add approve buttons to today's card → it runs when the manager clicks.</p></div>
+      <div class="card green"><div class="ico">📅</div><h3 style="font-size:20px;">Attendance and surveys</h3><p>Collect answers with buttons. All in Teams.</p></div>
+      <div class="card yellow"><div class="ico">🔔</div><h3 style="font-size:20px;">Upgrade your alerts</h3><p>Replace your usual alerts with this rich pattern.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;">Learn <strong>today's pattern (ask → check → paste)</strong> and you can make <strong>all kinds of cards</strong> just by swapping the content. Getting one card delivered is a big win.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S18: 使うときの注意 ===== -->
+<section class="slide" id="s18">
+  <span class="slide-num">18 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 20 / Important</div><h1 class="slide-title">Things to watch <small>— just these</small></h1><div class="concept-dot">Cautions</div></div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:10px;">
+      <div class="card" style="text-align:center;padding:24px 16px;"><div class="ico" style="font-size:56px;margin-bottom:8px;">🔐</div><h3 style="font-size:24px;color:#92400e;margin-bottom:4px;">No personal info</h3><p style="font-size:18px;">Everyone can see it. Practice with <strong>fictional data</strong></p></div>
+      <div class="card" style="text-align:center;padding:24px 16px;"><div class="ico" style="font-size:56px;margin-bottom:8px;">🎯</div><h3 style="font-size:24px;color:#1d4ed8;margin-bottom:4px;">Use a test channel first</h3><p style="font-size:18px;">Company-wide channels only after checking the look</p></div>
+      <div class="card green" style="text-align:center;padding:24px 16px;"><div class="ico" style="font-size:56px;margin-bottom:8px;">🧪</div><h3 style="font-size:24px;color:#15803d;margin-bottom:4px;">"Waiting" is supposed to stop</h3><p style="font-size:18px;"><strong>If it posted, it worked</strong>; canceling is OK</p></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Disclaimer:</strong> This reflects information as of the publication date. These are steps the author learned and tried on a real environment; <strong>Microsoft's specs and screens may change</strong>. Check the official docs (Microsoft Learn) for the latest.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S19: クロージング＆アンケート ===== -->
+<section class="slide anchor" id="s19">
+  <span class="slide-num">19 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Great work! <small>— please fill in the survey</small></h1></div>
+  <div class="slide-body">
+    <div class="pull-quote" style="background:rgba(255,255,255,.6);font-size:26px;padding:18px;">✈💬 From plain alerts to rich cards — start automating that "shows and gets understood" today!</div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3>📝 Please fill in the survey</h3>
+        <p style="margin:0 0 12px;">Takes 2 minutes. Respondents get a <strong>participation badge</strong>🏅 "This part was confusing" is very welcome too. It helps make the next session better.</p>
+        <p style="margin:0;font-size:22px;">▶ <a class="maillink" href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank">Answer the survey</a></p>
+      </div>
+      <div class="card blue"><h3>📚 Review &amp; book the next one</h3>
+        <p style="margin:0 0 10px;font-size:20px;">📚 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/" target="_blank">Participant site (all slides)</a></p>
+        <p style="margin:0 0 10px;font-size:20px;">🌐 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/slides/vol-20/" target="_blank">Today's slides (for review)</a></p>
+        <p style="margin:0;font-size:20px;">📅 <a class="maillink" href="https://powerautomate-create.connpass.com/" target="_blank">Check the next session (Session 21: approval buttons)</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;color:#78350f;font-weight:700;margin-top:auto;line-height:1.5;">
+      <div style="font-size:25px;">Next time, we add "clickable buttons" to this card 🔘</div>
+      <div style="font-size:22px;margin-top:6px;">Let's make more "I did it!" moments together 😊</div>
+    </div>
+  </div>
+  <img class="deco" src="assets/irasutoya_businessman.png" alt="" style="left:34px;bottom:24px;height:150px;">
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<script>
+  var toc=document.getElementById('toc');
+  var toggle=document.getElementById('tocToggle');
+  toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var slides=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){var y=window.scrollY+140;var idx=0;
+    for(var i=0;i<slides.length;i++){if(slides[i]&&slides[i].offsetTop<=y)idx=i;}
+    links.forEach(function(a){a.classList.remove('active');});
+    if(links[idx])links[idx].classList.add('active');}
+  window.addEventListener('scroll',onScroll);onScroll();
+  var cur=0;
+  function go(n){cur=Math.max(0,Math.min(slides.length-1,n));
+    if(slides[cur])slides[cur].scrollIntoView({behavior:'smooth'});}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(cur+1);}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(cur-1);}});
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

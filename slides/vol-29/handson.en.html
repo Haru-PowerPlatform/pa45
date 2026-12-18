@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 29 Hands-on guide | Extract values not in dynamic content, with expressions and Copilot</title>
+<meta name="description" content="PA45 Session 29 hands-on guide. Build a flow that runs at 8 every morning, gets emails with PA45 in the subject, extracts the count and newest subject with expressions, and sends them in one Teams message. You learn to extract values not in the dynamic content list yourself.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+  .chap{display:inline-block;font-size:12px;font-weight:900;background:#fbbf24;color:#1e293b;border-radius:6px;padding:2px 8px;margin-right:8px;white-space:nowrap;}
+  .whyline{margin:4px 0 10px;font-size:15px;font-weight:800;color:#9a3412;background:#fff7ed;border-left:5px solid #ea580c;border-radius:6px;padding:6px 12px;}
+</style>
+<style>.shot img{max-width:640px;margin:0 auto;}</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 29 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 home</a><span class="sep">›</span>
+    <a href="links.html">Session 29 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 29 | Hands-on guide</span>
+    <h1>Extract values not in dynamic content, with expressions and Copilot<small>Each morning, get the 3 practice emails you sent, extract the count and the newest subject, and send them in one Teams message. You learn to extract values not in the dynamic content list with your own hands.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow that runs at 8 every morning, gets emails with <b>PA45</b> in the subject <b>newest first</b>, and sends <b>one message</b> with <b>the count and the newest subject</b> to your own Teams.
+    <div class="flowpath">
+      <span class="st">⏰ Recurrence (8:00 daily)</span><span class="ar">→</span>
+      <span class="st">📥 Get PA45 emails</span><span class="ar">→</span>
+      <span class="st hot">🔍 Read outputs, write expressions</span><span class="ar">→</span>
+      <span class="st end">📨 One Teams message</span>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 New here?</b> You can start right here. <b>Nothing to prepare</b> (no lists or forms). We start by <b>sending yourself 3 practice emails</b>. If you missed Session 14 "Reading JSON", we review it in STEP 3.</div>
+
+  <nav class="toc" aria-label="Steps">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Send yourself 3 emails</a>
+    <a href="#p1">1. Start with Recurrence</a>
+    <a href="#p2">2. Get 5 emails</a>
+    <a href="#p3">3. Run once</a>
+    <a href="#p4">4. Send subjects to Teams</a>
+    <a href="#p5">5. Find the count → ask Copilot</a>
+    <a href="#p6">6. Read outputs</a>
+    <a href="#p7">7. Remove the loop, count</a>
+    <a href="#p8">8. Add the 1st subject</a>
+        <a href="#pt">9. Finish and test</a>
+    <a href="#pc">+ 3 ways to ask Copilot</a>
+  </nav>
+
+  <!-- ===== 0 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge sp">STEP 0</span><span class="chap">Chapter 1 Run it</span><h2>Send yourself 3 practice emails (3 min)</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": if everyone tests with the same 3 emails, we can compare results</p>
+    <p class="part-note">If you read your inbox as is, <b>the count and contents differ for each person</b>. When sharing your screen, <b>real emails</b> show too. So we read <b>only the 3 you sent yourself</b>.</p>
+    <ol class="steps sp">
+      <li>In Outlook, send 3 emails <b>to yourself</b>. <b>Start the subject with <span class="k">PA45</span></b>.</li>
+      <li>Example subjects: <span class="k">PA45 見積の件</span> / <span class="k">PA45 議事録の共有</span> / <span class="k">PA45 来週の打ち合わせ</span></li>
+      <li>The body can be empty. All 3 take about 30 seconds.</li>
+      <li><b>Check with your own eyes that all 3 arrived in your inbox</b> before going on.<ul class="sub"><li>It may take tens of seconds to arrive. If you run the flow with 0 emails, the count is 0 and nothing shows.</li></ul></li>
+    </ol>
+    <div class="callout warn"><b>⚠️ If they haven't arrived:</b> don't panic; send one more and wait a bit. <b>How it looks when the count is 0</b> is also one of today's checks (<span class="k">length()</span> is 0, <span class="k">first()</span> is empty). The flow is not broken.</div>
+    <div class="callout tip"><b>💡 This makes the rest easier.</b> Everyone gets the same results, so <b>we can check expression answers together</b>. Count and subjects match on your screen and mine.</div>
+    <div class="callout info"><b>■ If you can't send email to yourself:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Option A (recommended)</b>: send yourself 3 emails with <span class="k">PA45</span> in the subject. Everyone gets the same result.</li>
+        <li><b>Option B</b>: if you can't send, filter by <b>a word already in your inbox</b> (e.g. <span class="k">お知らせ</span> in the subject filter). Counts will differ, but <b>the expressions are exactly the same</b>.</li>
+        <li><b>Option C</b>: if neither works, <b>just watch without building</b>. You can follow how to read expressions in the output on the host's screen.</li>
+      </ul>
+    </div>
+    <div class="callout warn"><b>⚠️ When sharing work email on screen:</b> opening the inbox as is shows client names and subjects. Today we use the <b>subject filter</b> to narrow it to your 3 emails, so no other emails appear in the run results either.</div>
+  </section>
+
+  <!-- ===== 1 ===== -->
+  <section class="part" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><h2>Start with Recurrence (8:00 every morning)</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the manager wants to know at 8 every morning. "Recurrence" runs on time without anyone pressing</p>
+    <p class="part-note">In Power Automate, choose <b>「作成」 (Create) → 「スケジュール済みクラウド フロー」 (Scheduled cloud flow)</b>. It starts automatically at set times. While building, you can run it anytime with <b>Test → Manually</b>.</p>
+    <ol class="steps">
+      <li>Give the flow a clear name, such as <span class="k">毎朝のメールをまとめて知らせる</span>.</li>
+      <li>Start date is today, repeat every <b>1 day</b>. Press Create.</li>
+      <li>Open the 「繰り返し」 (Recurrence) trigger and set <b>Time Zone</b> to <span class="k">(UTC+09:00) 大阪、札幌、東京</span> (Osaka, Sapporo, Tokyo) and <b>At These Hours</b> to <span class="k">8</span>.</li>
+    </ol>
+    <div class="callout tip"><b>💡 Forget the time zone and it's 9 hours off.</b> The default is UTC, so for 8 a.m. Japan time always change it to Tokyo.</div>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section class="part" id="p2">
+    <div class="part-h"><span class="part-badge sp">STEP 2</span><h2>Get only PA45 emails, newest first</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": "Get emails (V3)" gets many emails at once. The subject filter narrows it to the 3 PA45 emails</p>
+    <p class="part-note">Add Office 365 Outlook <b>「メールを取得する (V3)」 (Get emails (V3))</b>. This action <b>returns many items at once</b>.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → <b>Office 365 Outlook</b> → add <b>「メールを取得する (V3)」 (Get emails (V3))</b>.</li>
+      <li>Fill in the fields. Open <b>「詳細パラメーター」 (Advanced parameters)</b> to see the fields below.<div class="setrow"><span class="kv"><span class="kk">Folder</span><span class="vv">Inbox</span></span><span class="kv"><span class="kk">Subject Filter</span><span class="vv">PA45</span></span><span class="kv"><span class="kk">Fetch Only Unread Messages</span><span class="vv">No</span></span><span class="kv"><span class="kk">Include Attachments</span><span class="vv">No</span></span><span class="kv"><span class="kk">Top</span><span class="vv">5</span></span></div></li>
+    </ol>
+    <div class="callout warn"><b>⚠️ Don't make "Top" too large.</b> With 100, the output holds 100 emails (including all the body HTML, so it gets very big). <b>Start with 5</b>, and raise it once it works.</div>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section class="part" id="p3">
+    <div class="part-h"><span class="part-badge">STEP 3</span><h2>First run it once and see it turn green</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": before writing expressions, check that the emails are retrieved</p>
+    <ol class="steps">
+      <li>Run it: top right <b>「保存」 (Save)</b> → <b>「テスト」 (Test)</b> → <b>「手動」 (Manually)</b> → <b>「テスト」 (Test)</b> → <b>「フローの実行」 (Run flow)</b> → <b>「完了」 (Done)</b>.</li>
+      <li>Success if both actions get a <b>green ✓</b>. We open what it got in STEP 6.</li>
+    </ol>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section class="part" id="p4">
+    <div class="part-h"><span class="part-badge tm">STEP 4</span><span class="chap">Chapter 2 Get stuck</span><h2>Try sending the subjects to Teams</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the manager reads Teams on his phone on the move, so we deliver to Teams. First, send the subjects (we get stuck here)</p>
+    <p class="part-note">Do the same as Auto. In this step, <b>it's supposed to go wrong</b>.</p>
+    <ol class="steps tm">
+      <li>Under 「メールを取得する (V3)」, <b>+</b> → <b>Microsoft Teams</b> → add <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.</li>
+      <li>Fill in the fields.<div class="setrow"><span class="kv"><span class="kk">Post as</span><span class="vv">Flow bot</span></span><span class="kv"><span class="kk">Post in</span><span class="vv">Chat with Flow bot</span></span><span class="kv"><span class="kk">Recipient</span><span class="vv">Your address</span></span></div></li>
+      <li>In the <b>Message</b> field, pick <b>"Subject" from dynamic content</b>.</li>
+      <li>The Teams action <b>goes into a "For each" box by itself</b>.</li>
+      <li>Run it: <b>Save → Test → Manually → Test → Run flow → Done</b>. You get <b>3 separate messages</b> (newest first).</li>
+    </ol>
+    <div class="callout info"><b>■ Why it splits into 3</b> becomes clear when we look at the outputs in STEP 6. We remove the For each in STEP 7.</div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section class="part" id="p5">
+    <div class="part-h"><span class="part-badge tm">STEP 5</span><span class="chap">Chapter 2 Get stuck</span><h2>Look for the "count" in the dynamic content list</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the manager first wants "how many came". We want the count on line 1, so look in the list</p>
+    <ol class="steps tm">
+      <li>In the Teams message field, open the dynamic content list.</li>
+      <li>Look for <b>"count"</b>. <b>It's nowhere.</b></li>
+    </ol>
+    <div class="callout tip"><b>💡 This is where today's real topic begins.</b> Values not in the list are <b>extracted with expressions</b> by reading the outputs.</div>
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:20px 0 6px;">Next: ask Copilot for a count expression and paste it</h3>
+    <p class="whyline">🧑‍💼 Auto's "why": values not in the list need an expression. I don't know how to write it, so I ask Copilot as usual</p>
+    <ol class="steps tm">
+      <li>Open Microsoft 365 Copilot Chat in <b>another browser tab</b> (<span class="k">m365.cloud.microsoft/chat</span>).</li>
+      <li>Paste the line below as is and send it.</li>
+      <li>Copy only the expression part of the reply.</li>
+      <li>Go back to the Power Automate tab, open the Teams action, and click after "subject" in the message field.</li>
+      <li>Type a half-width <span class="k">/</span>, choose <b>「式を挿入する」 (Insert expression)</b>, paste the expression, and press the blue <b>「追加」 (Add)</b> at the bottom left of the box.</li>
+      <li><b>Save</b> and see what happens. It often errors (Copilot can't see your flow, so the action name doesn't match).</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">One line to send Copilot (on purpose, asking without showing anything)</span>
+      <button class="copybtn" data-code="ex5p">Copy</button>
+<pre id="ex5p">In Power Automate, give me an expression that counts the emails</pre>
+    </div>
+    <div class="callout tip"><b>💡 Inserting expressions with "/" is reliable.</b> The ⚡ (dynamic content) and fx (expression) buttons to the right of the message field also work, but in fields like the message, <b>the cursor position can get lost and the expression doesn't go in</b>. From here on, insert every expression with <span class="k">/</span> → "Insert expression".</div>
+    <div class="callout info"><b>■ Next, in STEP 6:</b> see with your own eyes what came back (the outputs). How to ask again while showing the output is under STEP 9, "3 ways to ask Copilot".</div>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section class="part" id="p6">
+    <div class="part-h"><span class="part-badge">STEP 6</span><span class="chap">Chapter 3 Read outputs</span><h2>Open the outputs and find where the subjects are</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": to get a value not in the list, you first need to see what came back</p>
+    <p class="part-note">This is today's most important step. <b>Look at the outputs, then write the expression.</b> The other way round, you guess the names and almost always miss.</p>
+    <ol class="steps">
+      <li>On the screen after the STEP 4 test, <b>click 「メールを取得する (V3)」 (Get emails (V3))</b> on the canvas (it has a green ✓ and seconds).</li>
+      <li>The run result appears on the left. Click <b>「未加工の出力を表示する」 (Show raw outputs)</b> to the right of <b>「出力」 (Outputs)</b>.</li>
+      <li>The full output appears on the right. The heading is <span class="k">メールを取得する_(V3)</span>, the same as the name used in expressions (spaces → _ ).</li>
+      <li>Look at <b>Outputs</b>. Inside the <span class="k">[ ]</span> of <span class="k">value</span>, <b>3 subjects are lined up</b>. <b>That's why picking "Subject" made a loop, one at a time.</b></li>
+    </ol>
+    <div class="callout info"><b>■ Shape of the output (checked by actually running it):</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>The outermost is <span class="k">body</span>. Inside is an <b>array ([ ])</b> named <span class="k">value</span>, with <b>the emails lined up newest first</b> (3 items for today's 3 emails).</li>
+        <li>Each item holds <span class="k">subject</span>, <span class="k">from</span> (sender), <span class="k">receivedDateTime</span> (received time), and more.</li>
+        <li><b>The sender is the address text as is</b> (this connector returns the contents flattened).</li>
+      </ul>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">Shape of the output (unneeded parts removed)</span>
+      <button class="copybtn" data-code="ex0">Copy</button>
+<pre id="ex0">{
+  "value": [
+    { "subject": "PA45 来週の打ち合わせ",
+      "from": "(your address)",
+      "receivedDateTime": "2026-09-25T09:02:53+00:00" },
+    { "subject": "PA45 議事録の共有" },
+    { "subject": "PA45 見積の件" }
+  ]
+}</pre>
+    </div>
+    <div class="callout warn"><b>⚠️ Don't copy the output as is.</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Even with today's 3 practice emails, the output is <b>19,069 bytes</b> (the part we want is about 300 characters). Most of it is delivery records (internetMessageHeaders), and with normal email the <b>body HTML</b> gets big too.</li>
+        <li>It contains <b>sender, recipients and body</b>. Before pasting into Copilot, cut it down to <b>1 item and only the names you need</b> (the copy version above is that shape).</li>
+      </ul>
+    </div>
+    <div class="callout tip"><b>💡 How to read brackets (review of Session 14):</b> <b>{ } is taken by name</b> (a lunch box), <b>[ ] is taken by number</b> (a shelf). <b>Item 1 on the shelf is [0]</b>, one off from how people count.</div>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section class="part" id="p7">
+    <div class="part-h"><span class="part-badge tm">STEP 7</span><span class="chap">Chapter 4 Extract</span><h2>Remove the For each that splits it into 3, and show the count</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the cause of 3 messages is For each (a box that sends Teams once per email). Put Teams outside it: one run = one message. Count with length()</p>
+    <ol class="steps tm">
+      <li>Select <b>「For each」</b>, then <b>"⋮" → 「削除」 (Delete)</b> at top right. The Teams inside is deleted too.</li>
+      <li>Under 「メールを取得する (V3)」, add Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b> <b>again</b> (same fields as STEP 4).</li>
+      <li>In the message field type <span class="k">PA45のメール：</span>, then <span class="k">/</span> → <b>「式を挿入する」 (Insert expression)</b> to insert the "Count" below, then type <span class="k">件</span>.</li>
+      <li><b>Test</b>. Success if <b>just one message</b> arrives: "PA45のメール：3 件".</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Count</span>
+      <button class="copybtn" data-code="ex4">Copy</button>
+<pre id="ex4">length(body('メールを取得する_(V3)')?['value'])</pre>
+    </div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section class="part" id="p8">
+    <div class="part-h"><span class="part-badge">STEP 8</span><span class="chap">Chapter 4 Extract</span><h2>Add a line with the newest subject (item 1)</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the manager wants the "newest subject". Newest first, so the front = first(). Not in the list, so use an expression</p>
+    <ol class="steps">
+      <li>Click at the very end of the message field (after "件") and press <b>Enter</b> for a new line.</li>
+      <li>Type "<span class="k">1件目の件名：</span>".</li>
+      <li>Half-width <span class="k">/</span> → <b>「式を挿入する」 (Insert expression)</b> → paste 1 below → blue <b>「追加」 (Add)</b> at bottom left.</li>
+      <li><b>Save → Test → Manually → Test → Run flow → Done</b>. Success if Teams now has the line "1件目の件名：PA45 来週の打ち合わせ".</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">1 Subject of item 1 (this one is enough)</span>
+      <button class="copybtn" data-code="ex1">Copy</button>
+<pre id="ex1">first(body('メールを取得する_(V3)')?['value'])?['subject']</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">(If you have time) Subject of item 2: take it by number</span>
+      <button class="copybtn" data-code="ex2">Copy</button>
+<pre id="ex2">body('メールを取得する_(V3)')?['value']?[1]?['subject']</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">(If you have time) Subject of the last item</span>
+      <button class="copybtn" data-code="ex3">Copy</button>
+<pre id="ex3">last(body('メールを取得する_(V3)')?['value'])?['subject']</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">(If you have time) Sender of item 1</span>
+      <button class="copybtn" data-code="ex4b">Copy</button>
+<pre id="ex4b">first(body('メールを取得する_(V3)')?['value'])?['from']</pre>
+    </div>
+    <div class="callout info"><b>■ How to read the expression (left to right):</b> <span class="k">body(action name)</span> = box of that action's results → <span class="k">?['value']</span> = the box named value inside it → <span class="k">?[1]</span> = item 2 inside it → <span class="k">?['subject']</span> = the subject inside it. <b>? is the mark for "if it's missing, stop and return empty"</b>.</div>
+    <div class="callout warn"><b>⚠️ In expressions, spaces in the action name become "_" (underscore).</b> If the name on screen is "メールを取得する (V3)", write <span class="k">メールを取得する_(V3)</span> in the expression. Don't rename the action; use it as is. If unsure, check the internal name on the action's <b>「コード ビュー」 (Code view)</b> tab.</div>
+    <div class="callout tip"><b>💡 If it goes red, the line you just added is the cause.</b> That's why we don't paste everything at once.</div>
+    <div class="callout tip"><b>💡 first() and ?[0] mean the same.</b> first() is less likely to stop red when there are 0 items.</div>
+  </section>
+
+
+  <!-- ===== 7 ===== -->
+  <section class="part" id="pt">
+    <div class="part-h"><span class="part-badge">STEP 9</span><span class="chap">Chapter 5 Deliver</span><h2>Tidy the message and test again (done)</h2></div>
+    <p class="whyline">🧑‍💼 Auto's "why": the manager's 2 items (count and newest subject) are ready. Check once more at the end</p>
+    <div class="codewrap">
+      <span class="lbl">Sample of the finished message (add any missing line)</span>
+      <button class="copybtn" data-code="ex7">Copy</button>
+<pre id="ex7">PA45のメール：@{length(body('メールを取得する_(V3)')?['value'])} 件
+1件目の件名：@{first(body('メールを取得する_(V3)')?['value'])?['subject']}</pre>
+    </div>
+    <ol class="steps">
+      <li>Run it: <b>「保存」 (Save)</b> → <b>Test → Manually → Test → Run flow → Done</b>.</li>
+      <li><b>Just one message</b> arrives from the Teams Flow bot. If it has the count and subject, you're done.</li>
+      <li>Open each action and look at its <b>inputs and outputs</b> too. What each expression returned is recorded.</li>
+      <li>When you finish testing, <b>turn the flow off</b> (otherwise it keeps running at 8 every morning).</li>
+    </ol>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Expression is red → the action name differs from the screen. Check the internal name in "Peek code".</li>
+        <li>Value is empty → <b>the [ ] number is off</b>. Item 1 is [0], item 2 is [1].</li>
+        <li>Count is 0 → check that "Top" isn't empty and the folder is Inbox.</li>
+        <li>No message arrives → check that Recipient is your own address.</li>
+        <li><b>Got an English error</b> → don't read it; copy it as is and paste it into Copilot (3 below).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Copilot ===== -->
+  <section class="part" id="pc">
+    <div class="part-h"><span class="part-badge tm">+</span><h2>3 ways to ask Copilot (paste as is)</h2></div>
+    <p class="part-note">You do the building and ask only about what you don't understand. Paste into <b>M365 Copilot Chat</b>, not the Copilot built into Power Automate.</p>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">1 Show the output first and have it write the expression (works best)</h3>
+    <p class="part-note"><b>If you ask without pasting the output, you get an expression with guessed names</b> that won't work as is. Paste a version cut down to <b>1 item and only the names you need</b>.</p>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp1">Copy</button>
+<pre id="cp1">Give me just one line of a Power Automate expression. No explanation needed.
+The action name is "メールを取得する_(V3)" (the name used in expressions).
+The action's output looks like this (unrelated parts removed).
+
+{
+  "value": [
+    { "subject": "PA45 見積の件",
+      "from": "(your address)" }
+  ]
+}
+
+Write an expression that counts the emails.</pre>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">2 Have it explain what the expression means, in plain words</h3>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp2">Copy</button>
+<pre id="cp2">Explain this Power Automate expression for someone who doesn't know programming.
+
+first(body('メールを取得する_(V3)')?['value'])?['subject']
+
+In particular, tell me what ?, [ ] and ' ' each do.</pre>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">3 Paste error messages as is, without translating</h3>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp3">Copy</button>
+<pre id="cp3">I got this error in Power Automate.
+
+(paste the full error message as is)
+
+Tell me what it means and what to fix.</pre>
+    </div>
+    <div class="callout warn"><b>⚠️ Check once before pasting:</b> make sure no company names, personal names, clients or email addresses are mixed in. If they are, replace them with fictional names before pasting.</div>
+    <div class="callout tip"><b>💡 It's normal not to get it in one go.</b> Try the expression it returns; if it's wrong, paste that result back. <b>Continuing the conversation is the right way to use it</b>.</div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 29 materials</a>
+    <a class="btn sec" href="../../">🏠 Site home</a>
+  </div>
+
+  <footer>
+    PA45 Session 29 Hands-on guide / Get emails (V3) × expressions × Copilot<br>
+    All names, subjects and addresses are fictional samples. Screens and steps are as of publication and may change.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

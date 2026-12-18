@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Turning Learning into Results ── In-house DX with Copilot and Power Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#142A5C;
+    --navy2:#1f3a7a;
+    --accent:#0066FF;
+    --accent2:#4FA8FF;
+    --text:#222;
+    --light:#6b6b6b;
+    --bg:#FAFAF6;
+    --sky:#E6EEF7;
+    --line:#d8d8cf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:"Meiryo UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;background:#000;color:var(--text);overflow:hidden}
+  body{display:flex}
+
+  /* === 目次サイドバー === */
+  .toc{
+    width:260px;flex-shrink:0;height:100vh;
+    background:var(--navy);color:#cfd8e8;
+    overflow-y:auto;padding:18px 14px;
+    border-right:3px solid var(--accent);
+    transition:margin-left .2s;
+  }
+  .toc.hidden{margin-left:-260px}
+  .toc h3{
+    color:#fff;font-size:13px;margin-bottom:14px;
+    padding-bottom:10px;border-bottom:1px solid #2a4a8c;
+    letter-spacing:.05em;
+  }
+  .toc ol{list-style:none}
+  .toc li{
+    padding:9px 10px;margin:3px 0;border-radius:6px;
+    cursor:pointer;color:#cfd8e8;font-size:12.5px;
+    line-height:1.4;transition:background .15s;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+  .toc li:hover{background:#2a4a8c;color:#fff}
+  .toc li.current{background:var(--accent);color:#fff;font-weight:700}
+  .toc li .num{
+    display:inline-block;min-width:18px;color:var(--accent);
+    font-weight:700;font-size:11.5px;padding-top:1px;
+  }
+  .toc li.current .num{color:#fff}
+  .toc li .ttlwrap{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .toc li .ttl{font-weight:600}
+  .toc li .sub{font-size:10.5px;line-height:1.35;color:#8497b8;font-weight:400}
+  .toc li:hover .sub{color:#dbe4f2}
+  .toc li.current .sub{color:#eaf2ff;font-weight:400}
+  .toc-foot{
+    margin-top:18px;padding-top:12px;border-top:1px solid #2a4a8c;
+    font-size:10.5px;color:#8da3c2;line-height:1.6;
+  }
+  .toc-foot kbd{
+    display:inline-block;background:#2a4a8c;color:#fff;
+    padding:1px 5px;border-radius:3px;font-size:10px;
+    margin:0 2px;
+  }
+
+  /* === ステージ（スライド領域） === */
+  .stage{flex:1;position:relative;height:100vh;overflow:hidden;container-type:inline-size}
+  .deck{position:relative;width:100%;height:100%}
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;justify-content:center;
+    padding:6cqh 6cqw;
+    background:var(--bg);
+  }
+  .slide.active{display:flex}
+  .slide.navy{background:var(--navy);color:#fff}
+  .slide.sky{background:var(--sky)}
+  .slide h1{font-size:5.5cqw;line-height:1.25;color:var(--navy);letter-spacing:.01em}
+  .slide.navy h1{color:#fff}
+  .slide h2{font-size:3.4cqw;line-height:1.25;color:var(--accent);font-weight:700;margin-bottom:1cqh}
+  .slide.navy h2{color:#fff}
+  .msg{font-size:3.2cqw;line-height:1.35;color:var(--light);font-weight:700;text-align:center;margin:1.5cqh 0 2cqh}
+  .slide.navy .msg{color:#cfd8e8}
+  .msg .accent{color:var(--accent)}
+  .slide .sub{font-size:1.7cqw;color:var(--light);margin-top:2cqh;line-height:1.6}
+  .slide.navy .sub{color:#cfd8e8}
+  .slide .meta{position:absolute;left:6cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .meta{color:#9eafc8}
+  .slide .pageno{position:absolute;right:5cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .pageno{color:#9eafc8}
+  .accent{color:var(--accent)}
+  .slide.navy .accent{color:var(--accent2)}
+  .navy-text{color:var(--navy)}
+  .lead{font-size:2.4cqw;line-height:1.6;margin-top:3cqh}
+  .lead.big{font-size:3.4cqw;font-weight:700;line-height:1.4;color:var(--accent)}
+  .lead.huge{font-size:5cqw;font-weight:700;line-height:1.3;color:var(--accent)}
+  ul.bullets{font-size:1.9cqw;line-height:2;margin-top:3cqh;list-style:none}
+  ul.bullets li{padding-left:2cqw;position:relative;margin:.8cqh 0}
+  ul.bullets li::before{content:"・";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .cards{display:flex;gap:2cqw;margin-top:4cqh}
+  .card{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:3cqh 2cqw;text-align:center;
+  }
+  .card .tagline{font-size:1.3cqw;color:var(--accent);font-weight:700;margin-bottom:1cqh;letter-spacing:.05em}
+  .card .desc{font-size:1.2cqw;color:var(--light);margin-top:1cqh;line-height:1.5}
+  .steps{display:flex;align-items:center;gap:1.5cqw;margin-top:4cqh}
+  .step{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:2.5cqh 1.5cqw;text-align:center;
+  }
+  .step .n{font-size:1.4cqw;color:var(--accent);font-weight:700}
+  .step .t{font-size:1.5cqw;font-weight:700;color:var(--navy);margin-top:1cqh;line-height:1.4}
+  .arrow{font-size:2.5cqw;color:var(--accent);font-weight:700}
+  .progress{position:absolute;left:0;top:0;height:4px;background:var(--accent);transition:width .3s;z-index:5}
+  .big-num{font-size:11cqw;color:var(--accent);font-weight:700;line-height:1}
+  .footer-name{position:absolute;left:6cqw;bottom:8cqh;font-size:1.6cqw;color:#fff;line-height:1.7}
+  .badges{display:flex;gap:1.5cqw;flex-wrap:wrap;margin-top:3cqh}
+  .badge{background:#fff;border:2px solid var(--navy);border-radius:.6cqw;padding:1.2cqh 1.5cqw;font-size:1.4cqw;color:var(--navy);font-weight:700}
+  /* 画像テイスト：極太枠＋右上ロゴ */
+  .slide::after{content:'';position:absolute;top:.9cqh;left:.7cqw;right:.7cqw;bottom:.9cqh;border:.45cqw solid var(--accent);border-radius:.9cqw;pointer-events:none;z-index:4}
+  .brand{position:absolute;top:2.4cqh;right:3cqw;font-size:1.3cqw;font-weight:700;color:var(--accent);letter-spacing:.06em;z-index:6}
+  .slide.navy .brand{color:var(--accent2)}
+  /* 各スライド左上の走るタイトル（自動表示） */
+  .sectitle{position:absolute;top:2.4cqh;left:6cqw;max-width:62cqw;font-size:1.25cqw;font-weight:700;color:var(--accent);letter-spacing:.03em;z-index:6;border-left:.35cqw solid var(--accent);padding-left:.8cqw;line-height:1.2}
+  .slide.navy .sectitle{color:var(--accent2);border-left-color:var(--accent2)}
+  /* アジェンダ */
+  .agenda{display:flex;flex-direction:column;gap:1.4cqh;margin-top:3cqh}
+  .agenda .row{display:flex;align-items:center;gap:1.8cqw;background:#fff;border-radius:.8cqw;padding:1.8cqh 2.4cqw;border-left:.6cqw solid var(--accent)}
+  .agenda .no{font-size:2.4cqw;font-weight:700;color:var(--accent);min-width:3cqw}
+  .agenda .tt{font-size:2cqw;font-weight:700;color:var(--navy)}
+  .agenda .ds{font-size:1.3cqw;color:var(--light);margin-left:.6cqw}
+  /* 難易度の階段図（PPEC p16 再現） */
+  .stair{display:flex;align-items:flex-end;justify-content:center;gap:1.4cqw;margin-top:3.5cqh}
+  .stair .col{display:flex;flex-direction:column;align-items:center}
+  .stair .cap{font-size:1.2cqw;font-weight:700;color:var(--accent);margin-bottom:.7cqh;text-align:center;line-height:1.3;min-height:3cqh}
+  .stair .blk{width:15cqw;border-radius:.8cqw .8cqw 0 0;border:2px solid var(--navy);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .stair .blk .n{font-size:2.2cqw;font-weight:700;color:var(--navy)}
+  .stair .blk .sub2{font-size:1.1cqw;color:var(--light);margin-top:.3cqh}
+  .stair .col.hot .blk{border:3px solid var(--accent);background:#eef4ff}
+  .stair .col.hot .blk .n{color:var(--accent)}
+  .stair .gap{align-self:flex-end;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.2cqw;font-weight:700;color:var(--accent);border:.3cqw dashed var(--accent);border-radius:.6cqw;width:12cqw;height:17cqh;line-height:1.5;background:rgba(0,102,255,.06);padding:0 1cqw}
+  .stair-axis{display:flex;justify-content:center;align-items:center;gap:.8cqw;margin-top:1.2cqh;font-size:1.3cqw;font-weight:700;color:var(--light)}
+  .note{font-size:1.3cqw;line-height:1.7;color:var(--light);margin-top:2.5cqh;max-width:90%}
+  .slide.navy .note{color:#a8b8d0}
+  .note b{color:var(--accent)}
+  .slide.navy .note b{color:var(--accent2)}
+
+  /* === 図解ユーティリティ === */
+  .actlabel{display:inline-block;font-size:1.2cqw;color:#fff;font-weight:700;background:var(--accent);padding:.6cqh 1.4cqw;border-radius:.5cqw;letter-spacing:.08em}
+  .iconrow{display:flex;align-items:center;justify-content:center;gap:1.4cqw;color:var(--accent);margin-top:1cqh}
+  .iconrow .lbl{font-size:1.2cqw;color:var(--light);font-weight:700;margin-top:.4cqh}
+  .iconrow .step{flex:none;background:transparent;border:none;padding:0;text-align:center}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin-top:2.5cqh}
+  .vcard{background:#fff;border-radius:.9cqw;padding:2cqh 1.8cqw;border-left:.6cqw solid var(--accent)}
+  .vcard .h{font-size:1.6cqw;color:var(--navy);font-weight:700}
+  .vcard .d{font-size:1.2cqw;color:var(--text);margin-top:.6cqh;line-height:1.6}
+  .vcard .d b{color:var(--accent)}
+  .callout{margin-top:3cqh;padding:2.6cqh 3cqw;background:var(--accent);border-radius:1cqw;text-align:center}
+  .callout p{color:#fff;font-weight:700}
+  .callout .accent{color:#FFD24D}
+  /* 起点→知能→結末などの3ボックス（再定義） */
+  .flow3{display:flex;align-items:stretch;gap:1.2cqw;margin-top:3cqh}
+  .flow3 .b{flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.4cqh 1.4cqw;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .flow3 .b.hot{border-color:var(--accent);background:#eef4ff;border-width:3px}
+  .flow3 .b .k{font-size:1.3cqw;color:var(--light);font-weight:700;letter-spacing:.04em}
+  .flow3 .b .v{font-size:2.1cqw;color:var(--navy);font-weight:700;margin-top:.6cqh;line-height:1.35}
+  .flow3 .b.hot .v{color:var(--accent)}
+  .flow3 .b .d{font-size:1.2cqw;color:var(--light);margin-top:.8cqh;line-height:1.5}
+  .flow3 .ar{display:flex;align-items:center;font-size:2.6cqw;color:var(--accent);font-weight:700;flex:none}
+
+  /* === アイコン（インラインSVG） === */
+  .ic{width:2.2cqw;height:2.2cqw;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.4cqw}
+  .ic.fill{fill:currentColor;stroke:none}
+  .iclg{width:4.6cqw;height:4.6cqw}
+  .icxl{width:6cqw;height:6cqw}
+  /* === はるアイコン＋吹き出し === */
+  .speak{display:flex;align-items:center;gap:1.6cqw;margin-top:2.5cqh}
+  .speak.center{justify-content:center}
+  .avatar{position:relative;width:9cqw;height:9cqw;border-radius:50%;flex-shrink:0;border:.35cqw solid var(--accent);background:var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .avatar span{color:#fff;font-size:3.4cqw;font-weight:700}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .balloon{position:relative;background:#fff;border:2px solid var(--accent);border-radius:1.2cqw;padding:2cqh 2.6cqw;font-size:1.7cqw;color:var(--navy);line-height:1.6;font-weight:700;max-width:78%}
+  .balloon::before{content:'';position:absolute;left:-1.5cqw;top:50%;margin-top:-.7cqw;border:.75cqw solid transparent;border-right-color:var(--accent)}
+  .balloon::after{content:'';position:absolute;left:-1.1cqw;top:50%;margin-top:-.6cqw;border:.65cqw solid transparent;border-right-color:#fff}
+  .balloon .accent{color:var(--accent)}
+  /* 画像枠 */
+  .imgframe{margin-top:1.2cqh;width:100%;background:#fff;border:2px solid var(--accent);border-radius:1cqw;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ph{display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--light);text-align:center;font-size:1.3cqw;line-height:1.7}
+  /* 手作り感：ステッカー風切り抜き・テープ留め写真・マーカー */
+  .cutout{filter:drop-shadow(1.6px 1.6px 0 #fff) drop-shadow(-1.6px 1.6px 0 #fff) drop-shadow(1.6px -1.6px 0 #fff) drop-shadow(-1.6px -1.6px 0 #fff) drop-shadow(0 .9cqh 1.3cqh rgba(0,0,0,.30))}
+  .polaroid{background:#fff;padding:1cqh 1cqw 2.4cqh;border-radius:.4cqw;box-shadow:0 1.2cqh 2.4cqh rgba(0,0,0,.35);position:relative}
+  .polaroid img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.2cqw}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:.5cqh;text-align:center;font-size:1.15cqw;color:#555;font-weight:700}
+  .tape{position:absolute;width:9cqw;height:2.6cqh;background:rgba(255,221,120,.7);top:-1.2cqh;left:50%;transform:translateX(-50%) rotate(-3deg);box-shadow:0 .3cqh .6cqh rgba(0,0,0,.12)}
+  .marker{background:linear-gradient(transparent 58%, rgba(0,102,255,.26) 58%);padding:0 .2cqw;font-weight:700}
+  .marker.y{background:linear-gradient(transparent 58%, rgba(255,210,80,.55) 58%)}
+  /* === 手作り感：フォント・背景リズム・付箋 === */
+  h1,.slide h2{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .agenda .tt,.actlabel,.vcard .h,.flow3 .b .v,.card .lbl{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .sectitle,.balloon,.polaroid .cap,.hand{font-family:"Yomogi","Meiryo UI",sans-serif;font-weight:400}
+  /* 背景にうっすらドット（手作り・紙っぽさ）。navyは無地、skyはドット付き水色 */
+  .slide{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--bg)}
+  .slide.sky{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--sky)}
+  .slide.navy{background:var(--navy)}
+  /* 付箋 */
+  .sticky{position:absolute;background:#fff3a8;padding:1.4cqh 1.6cqw;font-family:"Yomogi","Meiryo UI",sans-serif;font-size:1.4cqw;color:#6b5800;box-shadow:0 .6cqh 1.4cqh rgba(0,0,0,.22);line-height:1.5;z-index:6;border-radius:.2cqw}
+  .hand-c{position:absolute;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="slides.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+
+<!-- アイコン定義（SVGスプライト） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="14.5" cy="10.5" r="1.3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2.5"/><path d="M12 8V4.5M9.5 4.5h5"/><circle cx="9.5" cy="13" r="1.2"/><circle cx="14.5" cy="13" r="1.2"/><path d="M3 12v3M21 12v3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.5-5 11-5.5 15-1.5 1.2 1.2 2 1.5 2 1.5s-.8.3-2 1.5C13.5 17.5 6 17 2.5 12z"/><path d="M19.5 10.5L22 7v10l-2.5-3.5"/><circle cx="7.5" cy="11" r=".9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l3 3 5-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="11" width="2.6" height="7"/><rect x="12" y="7" width="2.6" height="11"/><rect x="17" y="13" width="2.6" height="5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M9 9L6 2M15 9l3-7"/><path d="M12 12.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2L9.1 14.3l2-.3z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.5c.7 5 3.3 7.6 8.3 8.3-5 .7-7.6 3.3-8.3 8.3-.7-5-3.3-7.6-8.3-8.3C8.7 9.1 11.3 6.5 12 1.5z" fill="currentColor" stroke="none"/><path d="M18.8 14.2c.3 2.2 1.4 3.3 3.6 3.6-2.2.3-3.3 1.4-3.6 3.6-.3-2.2-1.4-3.3-3.6-3.6 2.2-.3 3.3-1.4 3.6-3.6z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<!-- 目次 -->
+<aside class="toc" id="toc">
+  <h3>Contents / TABLE OF CONTENTS</h3>
+  <ol id="tocList"></ol>
+  <div class="toc-foot">
+    <kbd>←</kbd><kbd>→</kbd> Prev / next<br>
+    <kbd>Space</kbd> Next<br>
+    <kbd>F</kbd> Full screen<br>
+    <kbd>T</kbd> Toggle contents</div>
+</aside>
+
+<!-- ステージ -->
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- 1. タイトル -->
+<section class="slide navy active" data-title="Title">
+  <div style="position:absolute;left:0;top:43%;width:100%;height:13cqh;background:var(--accent);z-index:0"></div>
+  <div style="position:relative;z-index:2;max-width:52cqw">
+    <div style="display:flex;align-items:center;gap:1.6cqw;margin-bottom:2.5cqh">
+      <div class="avatar" style="width:10cqw;height:10cqw;border-color:var(--accent2)"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+      <div style="line-height:1.4">
+        <div style="font-size:2cqw;color:#fff;font-weight:700">Haru</div>
+        <div style="font-size:1.3cqw;color:#9eafc8">PA45 organizer / automate136.com</div>
+      </div>
+    </div>
+    <h1 style="font-size:5cqw;line-height:1.3">Turning learning into results</h1>
+    <p style="font-size:2.7cqw;margin-top:1.6cqh;color:#fff;font-weight:700;line-height:1.45">── In-house DX with<br>Copilot and Power Platform</p>
+    <p style="font-size:1.7cqw;margin-top:2.4cqh;color:#cfd8e8">Nandemo Copilot Osaka</p>
+  </div>
+  <!-- 集合写真（大・ポラロイド枠） -->
+  <div class="polaroid" style="position:absolute;right:4cqw;top:48%;transform:translateY(-50%) rotate(-3deg);width:34cqw;height:48cqh;z-index:2">
+    <span class="tape"></span>
+    <img src="assets/photos/plug-group.jpg" alt="PLUG group photo" style="object-fit:cover" onerror="this.style.display='none'">
+    <div class="cap">With friends in Hiroshima</div>
+  </div>
+  <!-- 登壇写真（小・重ね） -->
+  <div class="polaroid" style="position:absolute;right:31cqw;bottom:6cqh;transform:rotate(5deg);width:15cqw;height:22cqh;z-index:3">
+    <span class="tape"></span>
+    <img src="assets/photos/haru-speaking.jpg" alt="Haru speaking" style="object-fit:contain;background:#fff" onerror="this.style.display='none'">
+    <div class="cap">On stage</div>
+  </div>
+  <!-- お好み焼き（小・重ね） -->
+  <div class="polaroid" style="position:absolute;right:5cqw;bottom:3cqh;transform:rotate(-6deg);width:13cqw;height:17cqh;z-index:4">
+    <span class="tape"></span>
+    <img src="assets/photos/okonomiyaki.jpg" alt="Hiroshima okonomiyaki" style="object-fit:cover" onerror="this.style.display='none'">
+    <div class="cap">Hiroshima's specialty</div>
+  </div>
+</section>
+
+<!-- 自己紹介（タイトル直後＝2ページ目） -->
+<section class="slide" data-title="About me">
+  <h2 style="display:inline-block">About me</h2>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:3cqw;margin-top:2cqh;align-items:start">
+    <div>
+      <div style="display:flex;align-items:center;gap:1.4cqw">
+        <div class="avatar" style="width:7cqw;height:7cqw"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+        <div>
+          <div style="font-size:2.2cqw;color:var(--navy);font-weight:700">Haru</div>
+          <div style="font-size:1.4cqw;color:var(--accent);font-weight:700">X: @isamu_Automate</div>
+        </div>
+      </div>
+      <ul class="bullets" style="margin-top:2.2cqh;font-size:1.8cqw">
+        <li>Manufacturer, started <b>outside IT</b> (from the production engineering floor)</li>
+        <li><b>At work</b>: <b>leading Power Automate classes</b> (2023–) + <b>Copilot adoption</b></li>
+        <li><b>Outside</b>: run <b>PA45</b> on connpass / <b>organizer of PLUG</b>, a Power Platform community</li>
+        <li>Writing at automate136.com</li>
+      </ul>
+      <div style="margin-top:2cqh;padding:2cqh 2.4cqw;background:#fff;border-left:.6cqw solid var(--accent);border-radius:.5cqw">
+        <p style="font-size:1.5cqw;color:var(--accent);font-weight:700">Today I'm speaking for myself, not my employer.</p>
+      </div>
+    </div>
+    <div style="position:relative;display:flex;align-items:center;justify-content:center;height:52cqh">
+      <span class="tape" style="top:2cqh;left:38%;transform:rotate(-8deg)"></span>
+      <span class="tape" style="top:2cqh;left:62%;transform:rotate(7deg)"></span>
+      <img class="cutout" src="assets/photos/cutout/haru-speaking-cut.png" alt="Haru speaking" style="max-width:100%;max-height:52cqh;object-fit:contain;transform:rotate(-2deg)" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- PA45：毎週やっている＋13回の継続（統合スライド） -->
+<section class="slide" data-title="PA45 every week (13 sessions so far)">
+  <h2 style="display:inline-block">Every week ── Power Automate 45 (PA45)</h2>
+  <p class="sub" style="margin-top:.3cqh">For beginners, free, online. Why? ── To widen the <b class="accent">"doorway"</b> to automation.</p>
+  <div style="display:flex;gap:1.2cqw;flex-wrap:wrap;margin-top:1.6cqh">
+    <span style="background:#eef4ff;border:2px solid var(--accent);border-radius:5cqw;padding:.8cqh 1.8cqw;font-size:1.45cqw;font-weight:700;color:var(--navy)">For people "just starting"</span>
+    <span style="background:#eef4ff;border:2px solid var(--accent);border-radius:5cqw;padding:.8cqh 1.8cqw;font-size:1.45cqw;font-weight:700;color:var(--navy)">Grow beginners "fast"</span>
+    <span style="background:#eef4ff;border:2px solid var(--accent);border-radius:5cqw;padding:.8cqh 1.8cqw;font-size:1.45cqw;font-weight:700;color:var(--navy)">Beginners only, free, weekly</span>
+  </div>
+  <p style="font-size:1.6cqw;color:var(--navy);font-weight:700;margin-top:2cqh">And ── <span class="accent">13 sessions so far</span>, one each week. The longer it runs, the wider the doorway.</p>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.8cqw;margin-top:1.4cqh">
+    <img src="../../assets/connpass-eyecatch/P001_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P002_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P003_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P004_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P005_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P006_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P007_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P008_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P009_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P010_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P011_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P012_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <img src="../../assets/connpass-eyecatch/P013_eyecatch.png" style="width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:.5cqw;border:1px solid #ddd;box-shadow:0 .3cqh 1cqh rgba(0,0,0,.08)" onerror="this.style.visibility='hidden'">
+    <div style="display:flex;align-items:center;justify-content:center;border:.3cqw dashed var(--accent);border-radius:.5cqw;color:var(--accent);font-weight:700;font-size:1.4cqw;text-align:center;line-height:1.3">Session 14<br>this week</div>
+  </div>
+  <p class="note" style="margin-top:1.8cqh;text-align:center;max-width:100%">The longer it runs, the wider the doorway.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 橋渡し：推進担当として感じた2つのこと -->
+<section class="slide" data-title="What I noticed leading adoption">
+  <h2 style="display:inline-block">A bit of background ── two things I noticed leading adoption</h2>
+  <div style="position:absolute;left:50%;bottom:0.5cqh;width:24cqw;transform:translateX(-50%) rotate(2deg);z-index:1">
+    <img class="cutout" src="assets/photos/cutout/busy.png" alt="Person buried in paperwork" style="width:100%;max-height:25cqh;object-fit:contain" onerror="this.parentElement.style.display='none'">
+    <div class="sticky" style="right:-7cqw;bottom:1cqh;transform:rotate(-5deg);font-size:1.2cqw">Buried in chores every day...</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1.2cqw;margin-top:1.6cqh;font-size:1.5cqw;color:var(--navy);font-weight:700">
+    <span style="background:#eef4ff;border:2px solid var(--accent);border-radius:.6cqw;padding:.7cqh 1.4cqw">2023– Power Automate Desktop adoption</span>
+    <span style="color:var(--accent);font-size:1.8cqw">→</span>
+    <span style="background:#eef4ff;border:2px solid var(--accent);border-radius:.6cqw;padding:.7cqh 1.4cqw">2025– Power Platform &amp; Copilot adoption</span>
+  </div>
+  <div style="display:flex;gap:2cqw;margin-top:3cqh">
+    <div style="flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.6cqh 2cqw;border-top:.6cqh solid var(--accent)">
+      <div style="font-size:1.5cqw;color:var(--accent);font-weight:700">Insight ①</div>
+      <div style="font-size:2cqw;color:var(--navy);font-weight:700;margin-top:.8cqh;line-height:1.4">No time to learn at all</div>
+      <div style="font-size:1.4cqw;color:var(--text);margin-top:1cqh;line-height:1.7">Everyone is <b>buried in paperwork and chores</b>, with no time to study and build with Power Platform.</div>
+    </div>
+    <div style="flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.6cqh 2cqw;border-top:.6cqh solid var(--accent)">
+      <div style="font-size:1.5cqw;color:var(--accent);font-weight:700">Insight ②</div>
+      <div style="font-size:2cqw;color:var(--navy);font-weight:700;margin-top:.8cqh;line-height:1.4">Even low-code takes a lot to learn</div>
+      <div style="font-size:1.4cqw;color:var(--text);margin-top:1cqh;line-height:1.7">Getting to "I can build it" takes <b>a lot of learning</b>. Everyone building right away is hard.</div>
+    </div>
+  </div>
+  <div class="callout" style="position:relative;z-index:2">
+    <p style="font-size:2cqw">So I stopped and thought ── <span class="accent">why are we automating in the first place?</span></p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 2. 問題提起：価値を生む仕事とは -->
+<section class="slide" data-title="Are you doing it now?">
+  <h2 style="display:inline-block">Let me ask you one question</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:2.5cqw;align-items:center;margin-top:1.5cqh">
+    <div>
+      <!-- 面接のあの日 -->
+      <div style="background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.2cqh 2.4cqw">
+        <div style="font-size:1.3cqw;color:var(--accent);font-weight:700;letter-spacing:.05em">At your job interview</div>
+        <p style="font-size:2.2cqw;color:var(--navy);font-weight:700;margin-top:.8cqh;line-height:1.5">"At this company,<br><b class="accent">this is what I want to do</b>"</p>
+        <p style="font-size:1.4cqw;color:var(--light);margin-top:1cqh">── the work you talked about. That is ──</p>
+        <p style="font-size:2.5cqw;color:var(--navy);font-weight:800;margin-top:.5cqh;line-height:1.4">your <span class="marker" style="font-size:2.7cqw;color:var(--accent)">"work that creates value"</span></p>
+      </div>
+      <!-- 矢印 -->
+      <div style="text-align:center;color:var(--accent);font-size:2.6cqw;font-weight:700;line-height:1.2;margin:.6cqh 0">↓</div>
+      <!-- いま -->
+      <div class="callout" style="margin-top:0;background:var(--navy)">
+        <p style="font-size:1.4cqw;color:#cfd8e8;font-weight:700">That work, right now ──</p>
+        <p style="font-size:3cqw;margin-top:.4cqh"><span class="accent">are you doing it?</span></p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;height:68cqh">
+      <img class="cutout" src="assets/photos/cutout/interview.png" alt="Job interview" style="max-width:100%;max-height:68cqh;object-fit:contain;transform:rotate(-1.5deg)" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 3. 意義①（オープニングの信念：AIの目的） -->
+<section class="slide sky" data-title="The purpose of DX, as I see it">
+  <h2 style="display:inline-block">So ── the purpose of DX, as I see it</h2>
+  <p style="text-align:center;font-size:3cqw;color:var(--navy);font-weight:700;margin-top:3cqh;line-height:1.5"><span class="marker">Securing</span> time for people to spend on <span class="marker y">"work that creates value"</span>.</p>
+  <p style="text-align:center;font-size:2cqw;color:var(--accent);font-weight:700;margin-top:1.5cqh">── That's what I believe DX is for.</p>
+  <p class="note" style="text-align:center;max-width:92%;margin:1.8cqh auto 0;font-size:1.5cqw">DX = using <b>Copilot</b> and <b>Power Platform</b> to free up time. Spend that time on work only people can do.</p>
+  <div style="display:flex;justify-content:center;margin-top:1.6cqh">
+    <img class="cutout" src="assets/photos/cutout/celebrate-group.png" alt="People thriving in valuable work" style="width:56cqw;max-height:40cqh;object-fit:contain;transform:rotate(-1deg)" onerror="this.style.display='none'">
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 3.5 DXの目的：効率化で時間を生み、価値を生む仕事へシフト -->
+<section class="slide" data-title="Get time back, go do the work you want">
+  <h2 style="display:inline-block">Create time with DX ── and return to "the work you want"</h2>
+  <p class="sub" style="margin-top:.3cqh">So you can spend time again on the work you talked about at your interview.</p>
+  <div class="flow3" style="margin-top:3.5cqh">
+    <div class="b hot">
+      <div style="color:var(--accent)"><svg class="iclg fill" style="width:5.5cqw;height:5.5cqw"><use href="#i-bolt"/></svg></div>
+      <div class="k" style="margin-top:.6cqh">① Streamline with DX</div>
+      <div class="v">Cut waste and<br>manual work</div>
+      <div class="d"><b>Copilot / Power Platform</b></div>
+    </div>
+    <div class="ar">→</div>
+    <div class="b">
+      <div style="color:var(--navy)"><svg class="iclg" style="width:5.5cqw;height:5.5cqw"><use href="#i-clock"/></svg></div>
+      <div class="k" style="margin-top:.6cqh">② Time is freed up</div>
+      <div class="v">You get<br>free time</div>
+    </div>
+    <div class="ar">→</div>
+    <div class="b">
+      <div style="color:var(--accent)"><svg class="iclg" style="width:5.5cqw;height:5.5cqw"><use href="#i-medal"/></svg></div>
+      <div class="k" style="margin-top:.6cqh">③ To work that creates value</div>
+      <div class="v">Pour time into<br>the work you want</div>
+    </div>
+  </div>
+  <div class="callout" style="max-width:64%;margin-left:auto;margin-right:auto">
+    <p style="font-size:2cqw">Efficiency isn't the goal. <span class="accent">Putting freed time into "work that creates value"</span> ── that's the whole of DX.</p>
+  </div>
+  <img class="cutout" src="assets/photos/cutout/happy-man.png" alt="Person enjoying work" style="position:absolute;left:2cqw;bottom:3.5cqh;width:20cqw;max-height:30cqh;object-fit:contain;transform:rotate(-3deg);z-index:3" onerror="this.style.display='none'">
+  <img class="cutout" src="assets/photos/cutout/happy-woman.png" alt="Person enjoying work" style="position:absolute;right:2cqw;bottom:3.5cqh;width:20cqw;max-height:30cqh;object-fit:contain;transform:rotate(3deg);z-index:3" onerror="this.style.display='none'">
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 今日の流れ（アジェンダ） -->
+<section class="slide" data-title="Today's flow">
+  <h2 style="display:inline-block">Today's flow</h2>
+  <div class="agenda">
+    <div class="row"><span class="no">1</span><span><span class="tt">Why do it</span><span class="ds">── The purpose of DX</span></span></div>
+    <div class="row"><span class="no">2</span><span><span class="tt">How to get people "using" it</span><span class="ds">── Training: just use it</span></span></div>
+    <div class="row"><span class="no">3</span><span><span class="tt">How to turn it into "results"</span><span class="ds">── Fully automatic visibility</span></span></div>
+    <div class="row"><span class="no">4</span><span><span class="tt">How to keep people "going"</span><span class="ds">── Copilot &amp; making it fun</span></span></div>
+  </div>
+  <p class="note" style="margin-top:2cqh;text-align:center;max-width:100%">And finally ── about community going forward.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 導入：使ってもらうのが最初の壁（実践パートの入口） -->
+<section class="slide navy" data-title="Still, getting people to use it is the wall">
+  <h2 style="color:#fff">Still ──</h2>
+  <div style="text-align:center;margin-top:2.5cqh">
+    <p style="font-size:3.4cqw;color:#fff;font-weight:700;line-height:1.5">With Power Automate and Copilot alike,<br><span class="accent">getting people to "use it"</span> is the first wall.</p>
+    <p style="font-size:1.7cqw;color:#cfd8e8;margin-top:3cqh;line-height:1.7">Just saying "it's handy" gets nobody to use it.<br>The first hurdle is really high.</p>
+  </div>
+  <div class="callout" style="margin-top:3.5cqh">
+    <p style="font-size:2.2cqw">So what did I actually do?<br>── From here, stories from the floor.</p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 5. つかみ：Power Automate推進の悩み -->
+<section class="slide" data-title="Struggles leading Power Automate">
+  <h2 style="display:inline-block">Struggles I hit leading Power Automate</h2>
+  <p class="sub" style="margin-top:.3cqh">The more classes I ran, the more I hit these walls.</p>
+  <div style="display:flex;gap:2cqw;align-items:center;margin-top:1.5cqh">
+  <div class="grid4" style="flex:1;margin-top:0">
+    <div class="vcard">
+      <div class="h" style="font-size:1.9cqw">① Training doesn't lead to efficiency</div>
+      <div class="d" style="font-size:1.4cqw">We ran classes. But <b>did work get easier</b>? No idea</div>
+    </div>
+    <div class="vcard">
+      <div class="h" style="font-size:1.9cqw">② No one starts building</div>
+      <div class="d" style="font-size:1.4cqw">We aimed for citizen development, but <b>people who keep building</b> don't grow</div>
+    </div>
+    <div class="vcard">
+      <div class="h" style="font-size:1.9cqw">③ It feels forced</div>
+      <div class="d" style="font-size:1.4cqw">"Power Automate by order" doesn't keep <b>real enthusiasm</b> going</div>
+    </div>
+    <div class="vcard">
+      <div class="h" style="font-size:1.9cqw">④ Results aren't visible</div>
+      <div class="d" style="font-size:1.4cqw">Effort never turns into numbers, so <b>no sense of progress</b></div>
+    </div>
+  </div>
+  <img class="cutout" src="assets/photos/cutout/worry-man.png" alt="Struggling" style="width:26cqw;max-height:58cqh;object-fit:contain;transform:rotate(2deg)" onerror="this.style.display='none'">
+  </div>
+  <p class="note" style="margin-top:2cqh;text-align:center;max-width:100%">Today I'll focus on how I solved "<b>training doesn't lead to efficiency</b>" and "<b>results aren't visible</b>."</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 6. これまでの教育 -->
+<section class="slide" data-title="Training so far">
+  <h2 style="display:inline-block">Training so far (2023–)</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:2.5cqw;align-items:center;margin-top:1.5cqh">
+    <div>
+      <p style="font-size:2.1cqw;color:var(--navy);font-weight:700">The goal: <span class="accent">citizen development with Power Automate Desktop</span> ── more people who can build their own flows.</p>
+      <p class="lead big" style="margin-top:3cqh">But people who keep<br>"building" flows just didn't appear.</p>
+      <p class="note" style="margin-top:2.5cqh">Classes run. People get excited. ...But it didn't lead to people building on the floor. <b>Why?</b></p>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;height:64cqh">
+      <img class="cutout" src="assets/photos/cutout/learners.png" alt="People in a class" style="max-width:100%;max-height:64cqh;object-fit:contain;transform:rotate(-2deg)" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 7. 理由：忙しすぎる -->
+<section class="slide sky" data-title="Reason: too busy">
+  <h2 style="display:inline-block">Thinking about why ── everyone is too busy</h2>
+  <p class="sub" style="margin-top:.3cqh">A typical day for the people in class:</p>
+  <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:2cqw;align-items:center;margin-top:1cqh">
+    <div>
+      <ul class="bullets" style="margin-top:1cqh;font-size:1.8cqw">
+        <li>Mass-production prep, budget requests, equipment orders</li>
+        <li>Writing reports, compiling data</li>
+        <li>Overseeing on-site work, regular meetings... and more</li>
+      </ul>
+      <div class="callout" style="background:var(--navy);margin-top:2.5cqh">
+        <p style="font-size:2.1cqw">Learning new Power Automate<br><span style="white-space:nowrap">from zero and building ──</span> <span class="accent">there's no room for that.</span></p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:flex-end;justify-content:center;height:54cqh">
+      <img class="cutout" src="assets/photos/cutout/busy-man.png" alt="Busy and tired" style="max-width:100%;max-height:54cqh;object-fit:contain;transform:rotate(2deg)" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 8. 気づき：作るの前に段差がある -->
+<section class="slide" data-title="A step before building">
+  <h2 style="display:inline-block">Before "building" ── there are 2 steps to climb</h2>
+  <p class="sub" style="margin-top:.3cqh">There's a big step between "using" and "building." So order matters.</p>
+  <div style="position:relative;display:flex;align-items:flex-end;justify-content:center;gap:0;margin-top:4.5cqh;height:57cqh">
+    <!-- 難易度 縦軸（上ほど難しい） -->
+    <div style="align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-right:1.4cqw;color:var(--accent)">
+      <span style="font-size:5cqw;font-weight:800;line-height:.8">↑</span>
+      <span style="writing-mode:vertical-rl;font-size:2.4cqw;font-weight:800;letter-spacing:.15em;margin-top:.8cqh">Difficulty</span>
+    </div>
+    <!-- ① 知る -->
+    <div style="position:relative;width:15cqw;height:15cqh;background:linear-gradient(180deg,#dbe4f2,#c3d2ea);border:2px solid #9fb2d0;border-bottom:none;border-radius:1cqw 1cqw 0 0;box-shadow:0 -.3cqh 1cqh rgba(0,0,0,.10);display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <span style="position:absolute;top:1cqh;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#7a8aa6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4cqw;font-weight:700">1</span>
+      <div style="font-size:2cqw;font-weight:700;color:var(--navy);margin-top:2cqh">Know</div>
+    </div>
+    <!-- ② 使う（強調・ゴール） -->
+    <div style="position:relative;width:15cqw;height:25cqh;background:linear-gradient(180deg,#eaf2ff,#cfe0ff);border:3px solid var(--accent);border-bottom:none;border-radius:1cqw 1cqw 0 0;box-shadow:0 -.4cqh 1.4cqh rgba(0,102,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <span style="position:absolute;top:-3.4cqh;background:var(--accent);color:#fff;font-weight:700;font-size:1.2cqw;padding:.5cqh 1.2cqw;border-radius:5cqw;white-space:nowrap">Get here first!</span>
+      <span style="position:absolute;top:1cqh;width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4cqw;font-weight:700">2</span>
+      <div style="font-size:2.2cqw;font-weight:700;color:var(--accent);margin-top:2cqh">Use</div>
+    </div>
+    <!-- 隔たり -->
+    <div style="align-self:flex-end;height:55cqh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 1.4cqw">
+      <div style="font-size:1.25cqw;font-weight:700;color:#e2562f;text-align:center;line-height:1.4;margin-bottom:.6cqh">Big step<br><span style="font-size:1.05cqw">= learning cost</span></div>
+      <div style="flex:1;border-left:.32cqw dashed #e2562f"></div>
+    </div>
+    <!-- ③ 作る（遠い高み・別ステップ） -->
+    <div style="position:relative;width:15cqw;height:56cqh;background:linear-gradient(180deg,#24407f,#142a5c);border:2px solid #142a5c;border-bottom:none;border-radius:1cqw 1cqw 0 0;box-shadow:0 -.4cqh 1.4cqh rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <span style="position:absolute;top:1cqh;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#9fb2d0;color:#142a5c;display:flex;align-items:center;justify-content:center;font-size:1.4cqw;font-weight:700">3</span>
+      <div style="font-size:2.2cqw;font-weight:700;color:#fff;margin-top:2cqh">Build</div>
+      <div style="font-size:1.1cqw;color:#cfd8e8;margin-top:.4cqh">Citizen development (a separate step)</div>
+      <!-- 作るバーを登る人 -->
+      <img class="cutout" src="assets/photos/cutout/climber.png" alt="Climbing up to build" style="position:absolute;left:-7.5cqw;bottom:-.5cqh;height:50cqh;object-fit:contain;z-index:4" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <p class="note" style="margin-top:1.6cqh;text-align:center;max-width:100%">We used to aim for <b>"building" (hands-on)</b>. Now <b class="accent">"know → use"</b> is the core of our classes. <b>"Building"</b> is a separate staircase.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 9. 講座の具体的な進め方（PPEC原本スクショをそのまま使用） -->
+<section class="slide" data-title="How the classes work">
+  <h2 style="display:inline-block">How the classes work ── "use" before "build"</h2>
+  <p style="font-size:1.5cqw;color:var(--text);line-height:1.8;margin-top:1.2cqh;max-width:97%">
+    Most training jumps straight to growing <b>"people who can build"</b>. But since the Power Automate Desktop days, I've felt that <b>growing citizen developers is harder than you think</b>. Everyone is very busy with daily work.<br>
+    So now ── before "building," the class is about <b class="accent">just "using" the flows we hand out</b>. <span style="color:var(--light)">(Power Automate flows can be shared as a ZIP; import it and it works that day.)</span>
+  </p>
+  <div style="display:flex;align-items:center;justify-content:center;gap:1.2cqw;margin-top:1.6cqh">
+    <figure style="margin:0;text-align:center;flex:1;max-width:25%">
+      <img src="assets/photos/step-know.jpg" alt="Know: learn in an online class" style="width:100%;height:19cqh;object-fit:cover;border-radius:1cqw;border:3px solid var(--navy);box-shadow:0 .6cqh 1.6cqh rgba(20,42,92,.18)" onerror="this.style.display='none'">
+      <figcaption style="font-size:1.8cqw;font-weight:800;color:var(--navy);margin-top:.7cqh">① Know</figcaption>
+    </figure>
+    <span class="arrow" style="display:flex;align-items:center;align-self:flex-start;margin-top:7cqh">→</span>
+    <figure style="margin:0;text-align:center;flex:1;max-width:25%">
+      <img src="assets/photos/step-use.jpg" alt="Use: use the flow handed out" style="width:100%;height:19cqh;object-fit:cover;border-radius:1cqw;border:3px solid var(--accent);box-shadow:0 .6cqh 1.6cqh rgba(0,102,255,.22)" onerror="this.style.display='none'">
+      <figcaption style="font-size:1.8cqw;font-weight:800;color:var(--accent);margin-top:.7cqh">② Use</figcaption>
+    </figure>
+    <span class="arrow" style="display:flex;align-items:center;align-self:flex-start;margin-top:7cqh">→</span>
+    <figure style="margin:0;text-align:center;flex:1;max-width:25%">
+      <img src="assets/photos/step-auto.jpg" alt="Automated: Power Automate runs on its own and gets results" style="width:100%;height:19cqh;object-fit:cover;border-radius:1cqw;border:3px solid var(--navy);box-shadow:0 .6cqh 1.6cqh rgba(20,42,92,.18)" onerror="this.style.display='none'">
+      <figcaption style="font-size:1.8cqw;font-weight:800;color:var(--navy);margin-top:.7cqh">③ Get automated</figcaption>
+    </figure>
+  </div>
+  <div style="display:flex;gap:2cqw;justify-content:center;margin-top:1.8cqh">
+    <div style="flex:1;max-width:43%;background:#eef4ff;border:3px solid var(--accent);border-radius:1cqw;padding:1.8cqh 1.6cqw;text-align:center">
+      <p style="font-size:1.95cqw;color:var(--navy);font-weight:800;line-height:1.5">Attendees <br><span style="font-size:2.4cqw;color:var(--accent)">"just use"</span> the sample flows</p>
+    </div>
+    <div style="flex:1;max-width:43%;background:#fff5f3;border:3px solid #e2562f;border-radius:1cqw;padding:1.8cqh 1.6cqw;text-align:center">
+      <p style="font-size:1.95cqw;color:var(--navy);font-weight:800;line-height:1.5">Attendees<br><span style="font-size:2.4cqw;color:#e2562f">"don't build"</span> flows</p>
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 10. 会社の収益に貢献してこそ -->
+<section class="slide navy" data-title="It only counts if it helps the company's earnings">
+  <h2 style="color:#fff">If it ends at teaching ──<br>the company gains nothing</h2>
+  <div style="display:flex;align-items:center;gap:3cqw;margin-top:2.4cqh">
+    <div style="flex:1.05">
+      <p style="font-size:2cqw;color:#cfd8e8">Run a class, hand out flows ── on its own, that's <b style="color:#fff">"teach and forget"</b>.</p>
+      <p style="font-size:2.7cqw;color:var(--accent2);font-weight:700;margin-top:2.6cqh;line-height:1.5">Learning matters <span style="color:#FFD24D">only when it adds to the company's "earnings"</span>.</p>
+      <p style="font-size:1.85cqw;color:#cfd8e8;margin-top:2.6cqh;line-height:1.7">So tie efficiency <b style="color:#fff">directly to company results (earnings)</b> ──<br>and <b style="color:var(--accent2)">make that contribution visible</b>.</p>
+    </div>
+    <div style="flex:none;position:relative;width:33cqw;display:flex;justify-content:center">
+      <img class="cutout" src="assets/photos/cutout/money.png" alt="Stack of bills (company earnings)" style="width:100%;max-height:60cqh;object-fit:contain;transform:rotate(-3deg)" onerror="this.style.display='none'">
+      <div class="sticky" style="right:-1cqw;top:-2cqh;transform:rotate(5deg)">Adds to<br>company profit!</div>
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 11. 解決のしかけ：実行履歴を全自動取得 -->
+<section class="slide" data-title="Collecting results fully automatically">
+  <h2 style="display:inline-block">The trick ── collect results "fully automatically"</h2>
+  <p class="sub" style="margin-top:.3cqh">Every flow we hand out has one small addition.</p>
+  <div class="steps" style="margin-top:3.5cqh">
+    <div class="step"><div class="n">STEP 1</div><div class="t">Add a run-log action<br>to every shared flow</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">STEP 2</div><div class="t">Each use logs<br>who, which flow, which department</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">STEP 3</div><div class="t">Every morning, unattended:<br>auto totals (no one does anything)</div></div>
+  </div>
+  <div style="display:flex;gap:2cqw;align-items:center;margin-top:3cqh">
+    <div class="callout" style="flex:1;margin-top:0">
+      <p style="font-size:2cqw">Each time attendees <span class="accent">"use"</span> a flow, results data piles up by itself.</p>
+    </div>
+    <div class="polaroid" style="width:24cqw;transform:rotate(2.5deg);flex:none">
+      <span class="tape"></span>
+      <img src="assets/photos/source/pexels-laptop-1840479.jpg" alt="Dashboard chart" style="width:100%;height:22cqh;object-fit:cover">
+      <div class="cap">Data becomes a chart</div>
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 12. ダッシュボード（1枚ドン） -->
+<section class="slide" data-title="Results dashboard">
+  <h2 style="display:inline-block;font-size:2.6cqw">The more it's used, the more results stack up "automatically"</h2>
+  <div style="display:flex;gap:2cqw;align-items:center;margin-top:1.2cqh">
+    <div style="flex:1.55;position:relative">
+      <div class="sticky" style="right:1.5cqw;top:-1cqh;transform:rotate(4deg);z-index:6">Updated<br>daily!</div>
+      <div class="imgframe" style="height:50cqh;margin:0">
+        <img src="assets/photos/dashboard.png" alt="Efficiency results dashboard" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="ph">Dashboard image goes here<br>assets/photos/dashboard.png</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+      <img class="cutout" src="assets/photos/cutout/online-team.png" alt="Attendees happily talking about their results" style="width:100%;max-height:38cqh;object-fit:contain;transform:rotate(2deg)" onerror="this.style.display='none'">
+      <div style="margin-top:1.6cqh;background:#fff;border:3px solid var(--accent);border-radius:1cqw;padding:1.4cqh 1.6cqw;text-align:center">
+        <p style="font-size:1.55cqw;color:var(--navy);font-weight:700;line-height:1.6">When your results <b class="accent">show up as numbers</b>,<br>it turns into <b class="accent">fun and motivation</b>.</p>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:1.4cqh;text-align:center;font-size:1.7cqw;color:var(--navy);font-weight:700">Updated daily. <span class="accent">"Your automation is adding this much to the company"</span> ── visible to each person.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 13. Copilotで講師の代わりエージェント -->
+<section class="slide sky" data-title="Solving &quot;I can't ask&quot;">
+  <h2 style="display:inline-block">One more wall ── "I can't ask anyone"</h2>
+  <div class="speak">
+    <div class="avatar"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+    <div class="balloon">Even when "just using," a stumble stops you at "who do I ask...?"<br>But I'm the only instructor. People need <span class="accent">someone they can ask casually</span>.</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:2.4cqw;margin-top:3cqh;padding:2.4cqh 3cqw;background:#fff;border:3px solid var(--accent);border-radius:1cqw;position:relative">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:.6cqh">
+      <div style="width:8.5cqw;height:8.5cqw;border-radius:2.2cqw;background:linear-gradient(135deg,#2563EB,#4FA8FF 55%,#37D0C4);display:flex;align-items:center;justify-content:center;box-shadow:0 .7cqh 1.8cqh rgba(37,99,235,.38)">
+        <svg style="width:5.2cqw;height:5.2cqw;color:#fff"><use href="#i-spark"/></svg>
+      </div>
+      <span style="font-size:1.4cqw;font-weight:800;color:var(--accent);letter-spacing:.02em">Copilot</span>
+    </div>
+    <div style="flex:1">
+      <p style="font-size:1.8cqw;color:var(--accent);font-weight:700">So I built a "stand-in instructor" agent with <b>Copilot</b></p>
+      <p style="font-size:1.4cqw;color:var(--text);margin-top:.8cqh;line-height:1.7">I asked Copilot about Power Automate myself, listed every "pain point," and <b>tuned the prompt to answer precisely</b>. → Anyone can ask, 24/7, without hesitation.</p>
+    </div>
+    <svg style="position:absolute;right:1.4cqw;top:-1.8cqh;width:3.4cqw;height:3.4cqw;color:#4FA8FF"><use href="#i-spark"/></svg>
+    <svg style="position:absolute;right:3.8cqw;top:1.6cqh;width:1.8cqw;height:1.8cqw;color:#37D0C4"><use href="#i-spark"/></svg>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 13.5 プロンプト設計ポイント -->
+<section class="slide" data-title="Agent prompt design">
+  <h2 style="display:inline-block">Behind the "stand-in instructor" ── key points of prompt design</h2>
+  <p class="sub" style="margin-top:.3cqh">Every "pain point" I hit asking Copilot, I built in ahead of time.</p>
+  <div class="grid4" style="grid-template-columns:1fr 1fr 1fr;margin-top:2.2cqh">
+    <div class="vcard"><div class="h">① Fix the role</div><div class="d">"<b>Power Automate Sensei</b>" = gentle guidance with steps that don't fail</div></div>
+    <div class="vcard"><div class="h">② Japanese UI only</div><div class="d">No English UI terms. Write <b>"where, what to pick, what to enter"</b></div></div>
+    <div class="vcard"><div class="h">③ State the purpose every time</div><div class="d"><b>"What for"</b> on each step. Dynamic content by "hierarchy path"</div></div>
+    <div class="vcard"><div class="h">④ Head off stumbles</div><div class="d"><b>Times: UTC → JST</b> / avoid type mismatch, null, internal-name traps</div></div>
+    <div class="vcard"><div class="h">⑤ Fix the answer format</div><div class="d">Overview → diagram → prerequisites → steps → cautions → failure examples → <b>test</b> → next step</div></div>
+    <div class="vcard"><div class="h">⑥ End with encouragement</div><div class="d">Keep learning positive ── down to <b>"contribution comments"</b> for motivation</div></div>
+  </div>
+  <div class="callout">
+    <p style="font-size:1.8cqw">The key: teach the Sensei <span class="accent">"everywhere I stumbled myself"</span>.</p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 13.5 つなぎ：私がやりたかったこと（中央メッセージ） -->
+<section class="slide navy" data-title="What I wanted to do">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:84cqh;text-align:center">
+    <p style="font-size:1.6cqw;color:var(--accent2);font-weight:700;letter-spacing:.08em">What I wanted to do ──</p>
+    <p style="font-size:3cqw;color:#fff;font-weight:800;margin-top:3cqh;line-height:1.6;max-width:86%">
+      Get people onto an<br>
+      <span class="marker y" style="color:#fff">"escalator"</span> where, without feeling the<br>
+      psychological hurdle of <b style="color:var(--accent2)">Power Automate and Copilot</b>,<br>
+      <span style="font-size:3.6cqw;color:#FFD24D;font-weight:800">they <b style="color:var(--accent2)">enjoy the benefits</b> before they know it</span>.</p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 14. エスカレーター効果 -->
+<section class="slide" data-title="The escalator effect">
+  <h2 style="display:inline-block">Before you know it, you're on the "automation escalator"</h2>
+  <p class="sub" style="margin-top:.3cqh">No need to climb the stairs yourself. <b>Just step on</b> and up you go ── that's the main aim of the classes.</p>
+  <div style="display:flex;gap:2.5cqw;align-items:stretch;margin-top:2.2cqh">
+    <!-- エスカレーター写真 -->
+    <div class="polaroid" style="width:23cqw;transform:rotate(-2.5deg);flex:none;align-self:center">
+      <span class="tape"></span>
+      <img src="assets/photos/escalator-crop.jpg" alt="Person riding an escalator" style="width:100%;height:46cqh;object-fit:cover">
+      <div class="cap">Step on, and up you go</div>
+    </div>
+    <!-- 上昇ステージ（階段で上っていく） -->
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;padding:1cqh 0">
+      <!-- GOAL（最上段・いちばん右） -->
+      <div style="margin-left:15cqw;background:#eef4ff;border:3px solid var(--accent);border-bottom:.9cqh solid var(--accent);border-radius:.8cqw;padding:1.1cqh 1.4cqw;display:flex;align-items:center;gap:.8cqw;box-shadow:.4cqw .5cqh 0 rgba(0,102,255,.18)">
+        <span style="font-size:1.2cqw;font-weight:700;color:#fff;background:var(--accent);border-radius:.4cqw;padding:.2cqh .7cqw;white-space:nowrap">GOAL</span>
+        <span style="font-size:1.5cqw;font-weight:700;color:var(--accent)">On to building (citizen development)</span>
+      </div>
+      <div style="margin-left:13cqw;color:var(--accent);font-size:1.9cqw;font-weight:800;line-height:.7">↗</div>
+      <!-- ③ -->
+      <div style="margin-left:10cqw;background:#fff;border:2px solid var(--navy);border-bottom:.9cqh solid var(--accent);border-radius:.8cqw;padding:1.1cqh 1.4cqw;font-size:1.45cqw;color:var(--navy);box-shadow:.4cqw .5cqh 0 rgba(20,42,92,.14)"><b class="accent">③</b> Results stack up on the dashboard → <b class="accent">motivation</b></div>
+      <div style="margin-left:8cqw;color:var(--accent);font-size:1.9cqw;font-weight:800;line-height:.7">↗</div>
+      <!-- ② -->
+      <div style="margin-left:5cqw;background:#fff;border:2px solid var(--navy);border-bottom:.9cqh solid var(--accent);border-radius:.8cqw;padding:1.1cqh 1.4cqw;font-size:1.45cqw;color:var(--navy);box-shadow:.4cqw .5cqh 0 rgba(20,42,92,.14)"><b class="accent">②</b> From the next day, <b>automation is running</b> without you noticing</div>
+      <div style="margin-left:3cqw;color:var(--accent);font-size:1.9cqw;font-weight:800;line-height:.7">↗</div>
+      <!-- ①（最下段・スタート） -->
+      <div style="margin-left:0;background:#fff;border:2px solid var(--navy);border-bottom:.9cqh solid var(--accent);border-radius:.8cqw;padding:1.1cqh 1.4cqw;font-size:1.45cqw;color:var(--navy);box-shadow:.4cqw .5cqh 0 rgba(20,42,92,.14)"><b class="accent">①</b> First, <b>"just use"</b> (the shared ZIP flow) = just step on here</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:1.8cqh">
+    <p style="font-size:1.8cqw">The key: <span class="accent">how smoothly you get people "using" it</span>. Prepare useful flows as ZIPs in advance → results and citizen development wait at the top.</p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 16. 意義②（クロージング） -->
+<section class="slide navy" data-title="Why automate (summary)">
+  <p style="font-size:1.8cqw;color:#cfd8e8">Back to the first question ──</p>
+  <div style="text-align:center;margin-top:3cqh">
+    <p style="font-size:3cqw;color:#fff;font-weight:700;line-height:1.5">Automation isn't about efficiency.</p>
+    <p style="font-size:3cqw;color:var(--accent2);font-weight:700;margin-top:2cqh;line-height:1.5">Freed time goes to<br>"work that creates value" only people can do.</p>
+  </div>
+  <p class="note" style="margin-top:3.5cqh;text-align:center;max-width:90%;margin-left:auto;margin-right:auto"><b>Turn learning into results, make results visible, and people want to keep going.</b><br>That way the whole floor moves forward, little by little ── that's what matters to me.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 18. Thanks -->
+<section class="slide" data-title="Thanks">
+  <div style="text-align:center;margin-top:3cqh">
+    <div class="avatar" style="width:12cqw;height:12cqw;margin:0 auto 2.5cqh"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+    <h1 style="font-size:6cqw">Thank you.</h1>
+    <p style="font-size:1.8cqw;margin-top:4cqh;color:var(--text)">At the social, please tell me<br>how you turn learning into results.</p>
+    <p style="font-size:1.4cqw;margin-top:5cqh;color:var(--light)">Haru / PA45 organizer / <b>automate136.com</b></p>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 19. 現場の盛り上がり（写真コラージュ） -->
+<section class="slide navy" data-title="The buzz on the ground">
+  <h2 style="color:#fff;font-size:2.4cqw;display:inline-block">Behind the numbers, there's this kind of "buzz"</h2>
+  <p style="font-size:1.4cqw;color:#cfd8e8;margin-top:.3cqh">A Power Platform community day ── learning, laughing, connecting.</p>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw;margin-top:1.6cqh">
+    <img src="assets/photos/PXL_20260314_045816972.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_050106583.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_050305850.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_050324870.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_050917173.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_064158924.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_064753384.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_065525798.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_071159067.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_071219518.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_072009141.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_072040442.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_072045129.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_072552637.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_074933397.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_075611202.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_075642408.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_075746304.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_075911397.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_080008098.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_080103917.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_080216776.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_080404327.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_080710739.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_081333467.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_081635347.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/PXL_20260314_082222934.jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+    <img src="assets/photos/unnamed (5).jpg" style="width:100%;height:10.4cqh;object-fit:cover;border-radius:.4cqw" onerror="this.style.visibility='hidden'">
+  </div>
+  <p class="note" style="margin-top:1.6cqh;text-align:center;max-width:100%;color:#cfd8e8">I want to keep growing spaces like this.</p>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+<!-- 20. 次回は広島で -->
+<section class="slide navy" data-title="Next time, in Hiroshima">
+  <div style="position:absolute;inset:0;z-index:0">
+    <img src="assets/photos/plug-group.jpg" alt="PLUG #1 group photo" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,42,92,.45) 0%,rgba(20,42,92,.78) 70%,rgba(20,42,92,.9) 100%)"></div>
+  </div>
+  <div style="position:relative;z-index:3;text-align:center">
+    <p style="font-size:1.4cqw;color:#cfd8e8;font-weight:700;letter-spacing:.04em">"PLUG," a Power Platform community from Hiroshima ── #1 group photo</p>
+    <p style="font-size:3.4cqw;color:#fff;font-weight:700;margin-top:3.5cqh;line-height:1.5">Next time ──<br>see you at<br><span style="color:var(--accent2)">Nandemo Copilot in Hiroshima</span></p>
+  </div>
+  <div style="position:absolute;right:5cqw;bottom:8cqh;z-index:3;text-align:center">
+    <div style="width:13cqw;height:13cqw;border-radius:50%;overflow:hidden;border:.4cqw solid var(--accent2);box-shadow:0 1cqh 2cqh rgba(0,0,0,.35);margin:0 auto;background:var(--navy)">
+      <img src="assets/photos/okonomiyaki.jpg" alt="Hiroshima okonomiyaki" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+    </div>
+    <p style="font-size:1.1cqw;color:#fff;font-weight:700;margin-top:.6cqh">And try Hiroshima's okonomiyaki</p>
+  </div>
+  <!-- 西さんへの吹き出し（はるアイコンから・少し斜め） -->
+  <div style="position:absolute;left:3.5cqw;bottom:8.5cqh;z-index:4;display:flex;align-items:flex-end;gap:1cqw;transform:rotate(-3deg);max-width:44cqw">
+    <div class="avatar" style="width:8cqw;height:8cqw;flex:none"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+    <div style="position:relative;background:#fff;border:2px solid var(--accent);border-radius:1.2cqw;padding:1.4cqh 1.8cqw;font-family:'Yomogi','Meiryo UI',sans-serif;font-size:1.4cqw;color:var(--navy);line-height:1.65;box-shadow:0 .9cqh 1.8cqh rgba(0,0,0,.32)">
+      I'll arrange the venue and the social,<br><b class="accent">so no worries, Nishi-san.</b>
+      <span style="position:absolute;left:-1.45cqw;bottom:1.6cqh;width:0;height:0;border-top:.85cqh solid transparent;border-bottom:.85cqh solid transparent;border-right:1.45cqw solid var(--accent)"></span>
+      <span style="position:absolute;left:-1.05cqw;bottom:1.78cqh;width:0;height:0;border-top:.65cqh solid transparent;border-bottom:.65cqh solid transparent;border-right:1.1cqw solid #fff"></span>
+    </div>
+  </div>
+  <div class="meta">Nandemo Copilot Osaka / Haru</div>
+  <div class="pageno"></div>
+</section>
+
+</div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const tocList=document.getElementById('tocList');
+const toc=document.getElementById('toc');
+const stage=document.getElementById('stage');
+const progress=document.getElementById('progress');
+let i=0;
+
+const tocSummaries=[
+  "In-house DX that turns learning into results ── today's theme",
+  "Non-IT background. Classes and Copilot at work; PA45 and PLUG outside",
+  "A free weekly class to widen the doorway, 13 sessions so far",
+  "Two walls: no time to learn, high learning cost",
+  "The work that creates value you described at your interview: are you doing it?",
+  "Purpose of DX = securing time for work that creates value",
+  "Free up time, return it to the work you want",
+  "4 steps: why / get it used / turn into results / keep it going",
+  "Still, getting people to use it is the hardest part",
+  "Struggles: no link to efficiency, no builders, no visible results",
+  "Aimed for citizen development, but no one kept building",
+  "Everyone is busy, no room to learn from zero",
+  "The big learning-cost cliff between using and building",
+  "Flows shared as ZIPs. Attendees just use, never build",
+  "Learning matters only when it adds to earnings",
+  "Run logs built in, results totaled every morning, unattended",
+  "Seeing your contribution as numbers drives fun and motivation",
+  "One instructor. People needed someone to ask casually",
+  "Key points for building a stand-in instructor with Copilot",
+  "Let people ride the benefits of automation, no hurdle",
+  "Just use → automated → results → citizen development",
+  "The goal: get back time that creates value",
+  "Thank you (see you at the social)",
+  "The real buzz of the community",
+  "See you next at Nandemo Copilot in Hiroshima"
+];
+slides.forEach((s,idx)=>{
+  const li=document.createElement('li');
+  li.innerHTML='<span class="num">'+(idx+1).toString().padStart(2,'0')+'</span><span class="ttlwrap"><span class="ttl">'+(s.dataset.title||'')+'</span><span class="sub">'+(tocSummaries[idx]||'')+'</span></span>';
+  li.addEventListener('click',e=>{e.stopPropagation();show(idx)});
+  tocList.appendChild(li);
+});
+const tocItems=tocList.querySelectorAll('li');
+
+// 背景リズム：navy以外の明るいスライドを cream / 薄青 で交互に
+let _lt=0;
+slides.forEach(s=>{ if(s.classList.contains('navy'))return; _lt++; if(_lt%2===0)s.classList.add('sky'); else s.classList.remove('sky'); });
+
+const total=slides.length;
+slides.forEach((s,idx)=>{
+  const pn=s.querySelector('.pageno');
+  if(pn)pn.textContent=(idx+1)+' / '+total;
+  const b=document.createElement('div');
+  b.className='brand';
+  b.textContent='Haru / PA45';
+  s.appendChild(b);
+  const skip=['Title','Today's flow','Thanks','Next time, in Hiroshima'];
+  if(!skip.includes(s.dataset.title||'')){
+    const k=document.createElement('div');
+    k.className='sectitle';
+    k.textContent=s.dataset.title||'';
+    s.appendChild(k);
+  }
+});
+
+function show(n){
+  slides[i].classList.remove('active');
+  tocItems[i].classList.remove('current');
+  i=(n+slides.length)%slides.length;
+  slides[i].classList.add('active');
+  tocItems[i].classList.add('current');
+  progress.style.width=((i+1)/slides.length*100)+'%';
+  tocItems[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){show(i+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='t'||e.key==='T')toc.classList.toggle('hidden');
+  else if(e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+stage.addEventListener('click',e=>{
+  const r=stage.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  if(x>r.width*.6)show(i+1);
+  else if(x<r.width*.4)show(i-1);
+});
+
+show(0);
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

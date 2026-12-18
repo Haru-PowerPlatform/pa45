@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 25 Hands-on guide | Auto-save email attachments to SharePoint</title>
+<meta name="description" content="PA45 Session 25 hands-on guide. When an email with an attachment and 【請求書】 (invoice) in the subject arrives, the flow saves the attachment to this month's SharePoint folder, marks the original email as &quot;saved,&quot; and notifies you in Teams.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--pa-bg);border-color:#aab6f0;color:var(--pa-dark);}
+  .flowpath .st.end{background:#ecfdf5;border-color:#86efac;color:#065f46;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  figure.shotwrap{margin:14px 0 8px;}
+  figure.shotwrap .ph{display:flex;align-items:center;justify-content:center;text-align:center;min-height:120px;background:#f1f5f9;border:1.5px dashed #cbd5e1;border-radius:12px;color:#64748b;font-size:13px;font-weight:700;padding:16px;}
+  figure.shotwrap figcaption{font-size:13px;color:var(--muted);margin-top:7px;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;}
+  pre .c{color:#7dd3a8;} pre .kw{color:#93c5fd;} pre .s{color:#fca5a5;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 25 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 home</a><span class="sep">›</span>
+    <a href="links.html">Session 25 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 25 | Hands-on guide</span>
+    <h1>Auto-save email attachments to SharePoint<small>When an email with an attachment and 【請求書】 in the subject arrives, the attachment lands in this month's folder, and the original email gets a "saved" mark. Follow the steps in order and you'll get there.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> when an email with an attachment and <b>【請求書】</b> in the subject arrives, the flow saves the attachment to the <b>SharePoint folder 「請求書 › this month」</b>, puts a <b>"保存済み" (saved) mark</b> on the original email, and <b>notifies you in Teams</b>.<div class="flowpath">
+      <span class="st">📩 Email arrives</span><span class="ar">→</span>
+      <span class="st">📎 One attachment at a time</span><span class="ar">→</span>
+      <span class="st hot">📂 Save to month folder</span><span class="ar">→</span>
+      <span class="st">🏷️ "Saved" mark</span><span class="ar">→</span>
+      <span class="st end">📣 Notify in Teams</span>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start from here. <b>You can finish it alone</b> — just send yourself one email with an attachment to test. You don't need earlier sessions.</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Prep</a>
+    <a href="#p1">1. Run on emails with attachments</a>
+    <a href="#p2">2. One attachment at a time</a>
+    <a href="#p3">3. Save to month folder</a>
+    <a href="#p4">4. "Saved" mark</a>
+    <a href="#p5">5. Notify in Teams</a>
+    <a href="#pt">6. Test</a>
+  </nav>
+
+  <!-- ===== 0. 準備 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge sp">STEP 0</span><h2>Prep (just pick the site to save to)</h2></div>
+    <p class="part-note">Nothing to build. <b>Just pick one SharePoint site</b> for the attachments.</p>
+    <ol class="steps sp">
+      <li>Open the <b>SharePoint site</b> where you want to save attachments and <b>copy its URL</b> from the browser.<ul class="sub"><li>Your usual team site is fine. If you have none, create one with 「サイトの作成」 (Create site) → 「チームサイト」 (Team site).</li></ul></li>
+      <li><b>Don't create folders.</b> Both the 「請求書」 and "this month" folders are <b>created by the flow automatically</b>.</li>
+      <li>For testing, prepare <b>one email with an attachment</b> (a photo or PDF is fine). Put <span class="k">【請求書】</span> in the subject.</li>
+    </ol>
+    <div class="callout tip"><b>💡 Why 【請求書】 in the subject?</b> Without a marker, <b>the flow runs on every email you get</b>. It would run a lot during testing, so we filter by subject. At work too, using a word that's always there, like "invoice" or "report," is safer.</div>
+  </section>
+
+  <!-- ===== 1. トリガー ===== -->
+  <section class="part" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><h2>A trigger that runs when an email with attachments arrives</h2></div>
+    <p class="part-note">In Power Automate, choose <b>「最初から作成」 (Start from blank) → Automated cloud flow</b> and search for the trigger.</p>
+    <ol class="steps">
+      <li>In the trigger search, open <b>Office 365 Outlook</b> and choose <b>「新しいメールが届いたとき (V3)」 (When a new email arrives (V3))</b>.</li>
+      <li>Under advanced parameters, click <b>「すべて表示」 (Show all)</b>. <b>At first only 5 are shown</b>.</li>
+      <li>Enter the 4 settings as below. <b>This is today's main event</b>.<div class="setrow"><span class="kv"><span class="kk">Include Attachments</span><span class="vv">はい (Yes)</span></span><span class="kv"><span class="kk">Only with Attachments</span><span class="vv">はい (Yes)</span></span><span class="kv"><span class="kk">Subject Filter</span><span class="vv">【請求書】</span></span><span class="kv"><span class="kk">Folder</span><span class="vv">Inbox</span></span></div></li>
+    </ol>
+  <figure class="shot"><img src="assets/set-trigger.png" alt="Trigger settings"><figcaption>Real screen: Include Attachments = Yes, Only with Attachments = Yes, Subject Filter = 【請求書】 filled in.</figcaption></figure>
+    <div class="callout warn"><b>⚠️ "Include Attachments" is off by default (a common snag):</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>If left off, <b>the attachment contents don't arrive</b>. The flow succeeds, but saves a <b>0 KB empty file</b>.</li>
+        <li>"Only with Attachments" is <b>a different setting</b>. It means "don't run on emails without attachments." Set <b>both to Yes</b>.</li>
+        <li>If you can't find the settings, you forgot to click <b>「すべて表示」 (Show all)</b>.</li>
+      </ul>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;">
+      <tr style="background:#eef1fc;color:#2c3a94;font-weight:800;">
+        <th style="border:1px solid #cbd5e1;padding:7px 10px;">Only with Attachments</th>
+        <th style="border:1px solid #cbd5e1;padding:7px 10px;">Include Attachments</th>
+        <th style="border:1px solid #cbd5e1;padding:7px 10px;text-align:left;">Result</th>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;font-weight:800;">Yes</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;font-weight:800;">Yes</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;color:#065f46;font-weight:700;">◎ Today's setting. Saves correctly</td>
+      </tr>
+      <tr style="background:#fff1f2;">
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;font-weight:800;">Yes</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;">No</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;color:#9f1239;font-weight:700;">⚠ Runs, but makes a <b>0 KB empty file</b></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;">No</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;">Yes</td>
+        <td style="border:1px solid #cbd5e1;padding:7px 10px;color:var(--muted);">Runs even without attachments (some runs save nothing)</td>
+      </tr>
+    </table>
+    <div class="callout pa"><b>The difference in a nutshell:</b> <span class="pick">Only with Attachments</span> = <b>when it runs</b>. <span class="pick">Include Attachments</span> = <b>whether contents come along</b>. We want to save them, so always turn on the one that <b>brings the contents</b >.</div>
+  </section>
+
+  <!-- ===== 2. くり返し ===== -->
+  <section class="part" id="p2">
+    <div class="part-h"><span class="part-badge">STEP 2</span><h2>Take attachments out one at a time</h2></div>
+    <p class="part-note">One email can have <b>3 attachments</b>. Set up a box that handles them one by one.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → add <b>"Apply to each"</b> from <b>「コントロール」 (Control)</b>.</li>
+      <li>In <b>「前のステップから出力を選択します」 (Select an output from previous steps)</b>, put <b>添付ファイル (Attachments)</b> from dynamic content.</li>
+    </ol>
+  <figure class="shot"><img src="assets/set-foreach.png" alt="Apply to each settings"><figcaption>Real screen: you pass just one thing, 「添付ファイル」 (Attachments).</figcaption></figure>
+    <div class="callout pa"><b>❓ Why do we need "Apply to each"?</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Attachments don't come one by one — they arrive <b>together in one box</b>.</li>
+        <li>What matters is <b>not "how many there are" but "they come as a box"</b>. Even <b>one attachment is still in a box</b>, so you need to take it out.</li>
+        <li>You can't save the box as is. You need to <b>take the contents out one by one</b>.</li>
+        <li>Apply to each = an action that "<b>takes items out of the box one by one and repeats the steps inside</b>." So "Create file" runs once per attachment.</li>
+      </ul>
+    </div>
+    <div class="callout warn"><b>⚠️ It may appear even if you didn't add it:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>In STEP 3, when you pick dynamic content like <span class="k">名前</span> (Name) or <span class="k">コンテンツ</span> (Content) for the file name etc., <b>Power Automate adds Apply to each automatically</b>.</li>
+        <li>This isn't a bug. It decides "<b>you used the box's contents = a loop is needed</b>" and adds it for you.</li>
+        <li>This time we <b>add it ourselves first</b> and then put actions inside, so it won't double up. If you end up with two, delete the empty outer one.</li>
+      </ul>
+    </div>
+    <div class="callout tip"><b>💡 The lesson here:</b> "take things that come together out one at a time" is a classic automation pattern. Put STEP 3 <b>inside</b> this box. <b>Outside the box, only the first file is saved</b>.</div>
+  </section>
+
+  <!-- ===== 3. 保存 ===== -->
+  <section class="part" id="p3">
+    <div class="part-h"><span class="part-badge sp">STEP 3</span><h2>Save to this month's folder with a new name</h2></div>
+    <p class="part-note">Put a SharePoint save action <b>inside</b> Apply to each.</p>
+    <ol class="steps sp">
+      <li>Click <b>+</b> inside Apply to each → add <b>SharePoint</b> <b>「ファイルの作成」 (Create file)</b>.</li>
+      <li>For <b>Site Address</b>, pick the site you copied in STEP 0.</li>
+      <li>In <b>Folder Path</b>, type the text below, then add "this month" with an <b>expression (fx)</b>.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Folder Path (type this first)</span>
+      <button class="copybtn" data-code="folder">Copy</button>
+<pre id="folder">/Shared Documents/請求書/</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">Expression (paste into fx; this month's folder name)</span>
+      <button class="copybtn" data-code="month">Copy</button>
+<pre id="month">formatDateTime(utcNow(),'yyyy-MM')</pre>
+    </div>
+    <ol class="steps sp" start="4">
+      <li>For <b>File Name</b>, add the date with an <b>expression (fx)</b>, then <span class="k">_</span> and the dynamic content <b>名前</b> (Name).</li>
+      <li>For <b>File Content</b>, put the dynamic content <b>contentBytes</b>.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Expression (paste into fx; the date at the start of the file name)</span>
+      <button class="copybtn" data-code="day">Copy</button>
+<pre id="day">formatDateTime(utcNow(),'yyyyMMdd')</pre>
+    </div>
+  <figure class="shot"><img src="assets/set-createfile.png" alt="Create file settings"><figcaption>Real screen: File Name is 3 parts, "expression (date) + _ + Name". Content is contentBytes.</figcaption></figure>
+    <figure class="shot"><img src="assets/sp-library.png" alt="The 「請求書」 folder created in the SharePoint document library"><figcaption>Real screen. <b>The 「請求書」 folder wasn't made by hand</b>. It was created automatically when the flow saved the first email ("5 日前" (5 days ago) on this screen is that day). This list is the content of <span class="k">/Shared Documents</span>.</figcaption></figure>
+    <div class="callout tip"><b>💡 2 discoveries:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>No need to create folders.</b> If 「請求書」 or "2026-08" doesn't exist, <b>it's created automatically</b>. When the month changes, a new folder appears by itself.</li>
+        <li><b>Screen in Japanese, URL in English.</b> The SharePoint 「ドキュメント」 (Documents) library's real name is <span class="k">/Shared Documents</span>. Typing it in Japanese won't find it.</li>
+      </ul>
+    </div>
+    <div class="callout pa"><b>Why a date at the start of the file name?</b> A file with the same name <b>would be overwritten</b>. A date prefix prevents that and sorts the folder by date.</div>
+  </section>
+
+  <!-- ===== 4. 印 ===== -->
+  <section class="part" id="p4">
+    <div class="part-h"><span class="part-badge">STEP 4</span><h2>Mark the original email as "保存済み" (saved)</h2></div>
+    <p class="part-note">Add it <b>outside</b> (below) Apply to each. You'll see at a glance which emails were processed.</p>
+    <ol class="steps">
+      <li>Click <b>+</b> below Apply to each → add <b>Office 365 Outlook</b> <b>「Outlook カテゴリを割り当てます」 (Assign an Outlook category)</b>.</li>
+      <li>Fill in 2 fields.<div class="setrow"><span class="kv"><span class="kk">Message Id</span><span class="vv">Message Id (dynamic content)</span></span><span class="kv"><span class="kk">Category</span><span class="vv">保存済み</span></span></div></li>
+    </ol>
+  <figure class="shot"><img src="assets/set-category.png" alt="Assign category settings"><figcaption>Real screen: you only enter "Message Id" and the category name as text.</figcaption></figure>
+    <div class="callout tip"><b>💡 Surprisingly few people know this.</b> A flow can add Outlook <b>color labels (categories)</b>. The color shows in the inbox list, so you see <b>"already saved"</b> at a glance. It also prevents processing the same email twice.</div>
+    <figure class="shot"><img src="assets/cat-inbox.png" alt="The &quot;保存済み&quot; label in the inbox"><figcaption>Real screen: the "保存済み" label added by the flow. <b>Still gray</b> = this category isn't registered in Outlook yet.</figcaption></figure>
+    <div class="callout warn"><b>⚠️ For a color, create the category in Outlook first:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>The flow <b>can set a name not registered in Outlook</b>. But then <b>it has no color</b> (just a name label).</li>
+        <li>For a color, create <b>a category with the same name</b> in Outlook. <b>Right-click an email → 「分類」 (Categorize) → 「新規作成」 (New category)</b> → enter <span class="k">保存済み</span>, pick a color, press Enter. <b>Emails already labeled get the color too</b>.</li>
+        <li>In the flow's <b>Category field, enter that name exactly</b> (a space or full-/half-width difference makes it a different category).</li>
+      </ul>
+    </div>
+    <p class="part-note" style="margin-top:14px;">To manage them all in one place, creating them from <b>Settings (⚙) → Account → Categories</b> is clearest.</p>
+    <figure class="shot"><img src="assets/cat-settings.png" alt="Category management in Outlook settings"><figcaption>Real screen: set the name and color from <b>"+ New category"</b> at the top right. At first only the 6 defaults like Blue category exist; <b>"保存済み" isn't there</b>. Create it here and the label turns from gray to colored.</figcaption></figure>
+  </section>
+
+  <!-- ===== 5. 通知 ===== -->
+  <section class="part" id="p5">
+    <div class="part-h"><span class="part-badge">STEP 5</span><h2>Notify "Saved N files"</h2></div>
+    <p class="part-note">Finally, report how many were saved and where.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → add <b>Microsoft Teams</b> <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.</li>
+      <li>Post as = <b>Flow bot</b>. For Post in, start with the reliable <b>「フロー ボットとチャットをする」 (Chat with Flow bot)</b> (to yourself) so you don't get stuck live.</li>
+      <li>Insert the subject, count and save location into the message. Count with an <b>expression (fx)</b>.<ul class="sub"><li>Write the save path <b>as plain text</b>. Don't make it a clickable link.</li></ul></li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Expression (paste into fx; how many attachments)</span>
+      <button class="copybtn" data-code="cnt">Copy</button>
+<pre id="cnt">length(triggerOutputs()?['body/attachments'])</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">Sample message</span>
+      <button class="copybtn" data-code="msg">Copy</button>
+<pre id="msg">📎 Saved ［count］ attachment(s) from "［subject］"
+Location: /Shared Documents/請求書/［this month］
+The original email is marked 「保存済み」 (saved)</pre>
+    </div>
+  <figure class="shot"><img src="assets/set-teams.png" alt="Teams notification settings"><figcaption>Real screen (recipient blurred). The count is a length(...) expression, the month is a formatDateTime expression. <b>The location is just text</b> — no link is built.</figcaption></figure>
+    <div class="callout pa"><b>📌 Plain text is enough for the location.</b> You could make a clickable link, but that needs steps to <b>get and build the saved file's URL</b>, a detour in 45 minutes. Here, <b>being able to read where it went is the goal</b>, so we keep it as text.<br><span style="font-size:13px;color:var(--muted);">If you want to open the folder quickly, add that SharePoint folder to your browser favorites.</span></div>
+    <div class="callout info"><b>📣 To post in a team channel:</b> change Post in to "<b>Channel</b>" and pick the team and channel. You can tell the accounting team's room "an invoice arrived and was saved."</div>
+  </section>
+
+  <!-- ===== 6. テスト ===== -->
+  <section class="part" id="pt">
+    <div class="part-h"><span class="part-badge">STEP 6</span><h2>Save and test</h2></div>
+    <ol class="steps">
+      <li>At the top right, <b>「保存」 (Save)</b> → turn the flow <b>on</b>.</li>
+      <li>Put <span class="k">【請求書】</span> in the subject and <b>send yourself an email with an attachment</b>.</li>
+      <li>Wait 1–2 minutes: each step shows a <b>green check ✓</b>. A <b>「請求書 › this month」 folder</b> appears in SharePoint with a <b>dated file</b> inside.</li>
+    </ol>
+  <figure class="shot"><img src="assets/sp-result.png" alt="Attachment saved in SharePoint"><figcaption>Real screen: the folder was created automatically, and the file name starts with the date.</figcaption></figure>
+    <div class="callout tip"><b>💡 If you got this far, you're done.</b> Back in your inbox, the email you sent has the <b>"保存済み" color label</b>. A Teams notification should have arrived too.</div>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Flow doesn't run → is <b>【請求書】</b> in the subject? Is the flow <b>on</b>? It can <b>take 1–2 minutes</b> after the email arrives.</li>
+        <li>File is 0 KB → you forgot <b>"Include Attachments = Yes"</b> in STEP 1. This is the most common cause.</li>
+        <li>Error when saving → does Folder Path start with <span class="k">/Shared Documents</span>? The Japanese 「ドキュメント」 won't be found.</li>
+        <li>Only one file saved → is "Create file" <b>inside Apply to each</b>?</li>
+        <li>More files saved than expected → <b>signature images</b> are being picked up as attachments. Test with an email without a signature to see clearly.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 25 materials</a>
+    <a class="btn sec" href="../../">🏠 Site home</a>
+  </div>
+
+  <footer>
+    PA45 Session 25 Hands-on guide / Email attachments × SharePoint auto-save<br>
+    All names and numbers are fictional samples. Screens and steps are as of publication and may change.</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

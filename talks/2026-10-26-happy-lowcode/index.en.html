@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Where PAD Still Shines When AI Can Operate the Screen | Happy Low-Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#142A5C;
+    --navy2:#1f3a7a;
+    --accent:#0066FF;
+    --accent2:#4FA8FF;
+    --text:#222;
+    --light:#6b6b6b;
+    --bg:#FAFAF6;
+    --sky:#E6EEF7;
+    --line:#d8d8cf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:"Meiryo UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;background:#000;color:var(--text);overflow:hidden}
+  body{display:flex}
+
+  /* === 目次サイドバー === */
+  .toc{
+    width:260px;flex-shrink:0;height:100vh;
+    background:var(--navy);color:#cfd8e8;
+    overflow-y:auto;padding:18px 14px;
+    border-right:3px solid var(--accent);
+    transition:margin-left .2s;
+  }
+  .toc.hidden{margin-left:-260px}
+  .toc h3{
+    color:#fff;font-size:13px;margin-bottom:14px;
+    padding-bottom:10px;border-bottom:1px solid #2a4a8c;
+    letter-spacing:.05em;
+  }
+  .toc ol{list-style:none}
+  .toc li{
+    padding:9px 10px;margin:3px 0;border-radius:6px;
+    cursor:pointer;color:#cfd8e8;font-size:12.5px;
+    line-height:1.4;transition:background .15s;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+  .toc li:hover{background:#2a4a8c;color:#fff}
+  .toc li.current{background:var(--accent);color:#fff;font-weight:700}
+  .toc li .num{
+    display:inline-block;min-width:18px;color:var(--accent);
+    font-weight:700;font-size:11.5px;padding-top:1px;
+  }
+  .toc li.current .num{color:#fff}
+  .toc li .ttlwrap{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .toc li .ttl{font-weight:600}
+  .toc li .sub{font-size:10.5px;line-height:1.35;color:#8497b8;font-weight:400}
+  .toc li:hover .sub{color:#dbe4f2}
+  .toc li.current .sub{color:#eaf2ff;font-weight:400}
+  .toc-foot{
+    margin-top:18px;padding-top:12px;border-top:1px solid #2a4a8c;
+    font-size:10.5px;color:#8da3c2;line-height:1.6;
+  }
+  .toc-foot kbd{
+    display:inline-block;background:#2a4a8c;color:#fff;
+    padding:1px 5px;border-radius:3px;font-size:10px;
+    margin:0 2px;
+  }
+
+  /* === ステージ（スライド領域） === */
+  .stage{flex:1;position:relative;height:100vh;overflow:hidden;container-type:inline-size}
+  .deck{position:relative;width:100%;height:100%}
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;justify-content:center;
+    padding:6cqh 6cqw;
+    background:var(--bg);
+  }
+  .slide.active{display:flex}
+  .slide.navy{background:var(--navy);color:#fff}
+  .slide.sky{background:var(--sky)}
+  .slide h1{font-size:5.5cqw;line-height:1.25;color:var(--navy);letter-spacing:.01em}
+  .slide.navy h1{color:#fff}
+  .slide h2{font-size:3.4cqw;line-height:1.25;color:var(--accent);font-weight:700;margin-bottom:1cqh}
+  .slide.navy h2{color:#fff}
+  .msg{font-size:3.2cqw;line-height:1.35;color:var(--light);font-weight:700;text-align:center;margin:1.5cqh 0 2cqh}
+  .slide.navy .msg{color:#cfd8e8}
+  .msg .accent{color:var(--accent)}
+  .slide .sub{font-size:1.7cqw;color:var(--light);margin-top:2cqh;line-height:1.6}
+  .slide.navy .sub{color:#cfd8e8}
+  .slide .meta{position:absolute;left:6cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .meta{color:#9eafc8}
+  .slide .pageno{position:absolute;right:5cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .pageno{color:#9eafc8}
+  .accent{color:var(--accent)}
+  .slide.navy .accent{color:var(--accent2)}
+  .navy-text{color:var(--navy)}
+  .lead{font-size:2.4cqw;line-height:1.6;margin-top:3cqh}
+  .lead.big{font-size:3.4cqw;font-weight:700;line-height:1.4;color:var(--accent)}
+  .lead.huge{font-size:5cqw;font-weight:700;line-height:1.3;color:var(--accent)}
+  ul.bullets{font-size:1.9cqw;line-height:2;margin-top:3cqh;list-style:none}
+  ul.bullets li{padding-left:2cqw;position:relative;margin:.8cqh 0}
+  ul.bullets li::before{content:"・";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .cards{display:flex;gap:2cqw;margin-top:4cqh}
+  .card{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:3cqh 2cqw;text-align:center;
+  }
+  .card .tagline{font-size:1.3cqw;color:var(--accent);font-weight:700;margin-bottom:1cqh;letter-spacing:.05em}
+  .card .desc{font-size:1.2cqw;color:var(--light);margin-top:1cqh;line-height:1.5}
+  .steps{display:flex;align-items:center;gap:1.5cqw;margin-top:4cqh}
+  .step{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:2.5cqh 1.5cqw;text-align:center;
+  }
+  .step .n{font-size:1.4cqw;color:var(--accent);font-weight:700}
+  .step .t{font-size:1.5cqw;font-weight:700;color:var(--navy);margin-top:1cqh;line-height:1.4}
+  .arrow{font-size:2.5cqw;color:var(--accent);font-weight:700}
+  .progress{position:absolute;left:0;top:0;height:4px;background:var(--accent);transition:width .3s;z-index:5}
+  .big-num{font-size:11cqw;color:var(--accent);font-weight:700;line-height:1}
+  .footer-name{position:absolute;left:6cqw;bottom:8cqh;font-size:1.6cqw;color:#fff;line-height:1.7}
+  .badges{display:flex;gap:1.5cqw;flex-wrap:wrap;margin-top:3cqh}
+  .badge{background:#fff;border:2px solid var(--navy);border-radius:.6cqw;padding:1.2cqh 1.5cqw;font-size:1.4cqw;color:var(--navy);font-weight:700}
+  /* 画像テイスト：極太枠＋右上ロゴ */
+  .slide::after{content:'';position:absolute;top:.9cqh;left:.7cqw;right:.7cqw;bottom:.9cqh;border:.45cqw solid var(--accent);border-radius:.9cqw;pointer-events:none;z-index:4}
+  .brand{position:absolute;top:2.4cqh;right:3cqw;font-size:1.3cqw;font-weight:700;color:var(--accent);letter-spacing:.06em;z-index:6}
+  .slide.navy .brand{color:var(--accent2)}
+  /* 各スライド左上の走るタイトル（自動表示） */
+  .sectitle{position:absolute;top:2.4cqh;left:6cqw;max-width:62cqw;font-size:1.25cqw;font-weight:700;color:var(--accent);letter-spacing:.03em;z-index:6;border-left:.35cqw solid var(--accent);padding-left:.8cqw;line-height:1.2}
+  .slide.navy .sectitle{color:var(--accent2);border-left-color:var(--accent2)}
+  /* アジェンダ */
+  .agenda{display:flex;flex-direction:column;gap:1.4cqh;margin-top:3cqh}
+  .agenda .row{display:flex;align-items:center;gap:1.8cqw;background:#fff;border-radius:.8cqw;padding:1.8cqh 2.4cqw;border-left:.6cqw solid var(--accent)}
+  .agenda .no{font-size:2.4cqw;font-weight:700;color:var(--accent);min-width:3cqw}
+  .agenda .tt{font-size:2cqw;font-weight:700;color:var(--navy)}
+  .agenda .ds{font-size:1.3cqw;color:var(--light);margin-left:.6cqw}
+  /* 難易度の階段図（PPEC p16 再現） */
+  .stair{display:flex;align-items:flex-end;justify-content:center;gap:1.4cqw;margin-top:3.5cqh}
+  .stair .col{display:flex;flex-direction:column;align-items:center}
+  .stair .cap{font-size:1.2cqw;font-weight:700;color:var(--accent);margin-bottom:.7cqh;text-align:center;line-height:1.3;min-height:3cqh}
+  .stair .blk{width:15cqw;border-radius:.8cqw .8cqw 0 0;border:2px solid var(--navy);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .stair .blk .n{font-size:2.2cqw;font-weight:700;color:var(--navy)}
+  .stair .blk .sub2{font-size:1.1cqw;color:var(--light);margin-top:.3cqh}
+  .stair .col.hot .blk{border:3px solid var(--accent);background:#eef4ff}
+  .stair .col.hot .blk .n{color:var(--accent)}
+  .stair .gap{align-self:flex-end;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.2cqw;font-weight:700;color:var(--accent);border:.3cqw dashed var(--accent);border-radius:.6cqw;width:12cqw;height:17cqh;line-height:1.5;background:rgba(0,102,255,.06);padding:0 1cqw}
+  .stair-axis{display:flex;justify-content:center;align-items:center;gap:.8cqw;margin-top:1.2cqh;font-size:1.3cqw;font-weight:700;color:var(--light)}
+  .note{font-size:1.3cqw;line-height:1.7;color:var(--light);margin-top:2.5cqh;max-width:90%}
+  .slide.navy .note{color:#a8b8d0}
+  .note b{color:var(--accent)}
+  .slide.navy .note b{color:var(--accent2)}
+
+  /* === 図解ユーティリティ === */
+  .actlabel{display:inline-block;font-size:1.2cqw;color:#fff;font-weight:700;background:var(--accent);padding:.6cqh 1.4cqw;border-radius:.5cqw;letter-spacing:.08em}
+  .iconrow{display:flex;align-items:center;justify-content:center;gap:1.4cqw;color:var(--accent);margin-top:1cqh}
+  .iconrow .lbl{font-size:1.2cqw;color:var(--light);font-weight:700;margin-top:.4cqh}
+  .iconrow .step{flex:none;background:transparent;border:none;padding:0;text-align:center}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin-top:2.5cqh}
+  .vcard{background:#fff;border-radius:.9cqw;padding:2cqh 1.8cqw;border-left:.6cqw solid var(--accent)}
+  .vcard .h{font-size:1.6cqw;color:var(--navy);font-weight:700}
+  .vcard .d{font-size:1.2cqw;color:var(--text);margin-top:.6cqh;line-height:1.6}
+  .vcard .d b{color:var(--accent)}
+  .callout{margin-top:3cqh;padding:2.6cqh 3cqw;background:var(--accent);border-radius:1cqw;text-align:center}
+  .callout p{color:#fff;font-weight:700}
+  .callout .accent{color:#FFD24D}
+  /* 起点→知能→結末などの3ボックス（再定義） */
+  .flow3{display:flex;align-items:stretch;gap:1.2cqw;margin-top:3cqh}
+  .flow3 .b{flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.4cqh 1.4cqw;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .flow3 .b.hot{border-color:var(--accent);background:#eef4ff;border-width:3px}
+  .flow3 .b .k{font-size:1.3cqw;color:var(--light);font-weight:700;letter-spacing:.04em}
+  .flow3 .b .v{font-size:2.1cqw;color:var(--navy);font-weight:700;margin-top:.6cqh;line-height:1.35}
+  .flow3 .b.hot .v{color:var(--accent)}
+  .flow3 .b .d{font-size:1.2cqw;color:var(--light);margin-top:.8cqh;line-height:1.5}
+  .flow3 .ar{display:flex;align-items:center;font-size:2.6cqw;color:var(--accent);font-weight:700;flex:none}
+
+  /* === アイコン（インラインSVG） === */
+  .ic{width:2.2cqw;height:2.2cqw;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.4cqw}
+  .ic.fill{fill:currentColor;stroke:none}
+  .iclg{width:4.6cqw;height:4.6cqw}
+  .icxl{width:6cqw;height:6cqw}
+  /* === はるアイコン＋吹き出し === */
+  .speak{display:flex;align-items:center;gap:1.6cqw;margin-top:2.5cqh}
+  .speak.center{justify-content:center}
+  .avatar{position:relative;width:9cqw;height:9cqw;border-radius:50%;flex-shrink:0;border:.35cqw solid var(--accent);background:var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .avatar span{color:#fff;font-size:3.4cqw;font-weight:700}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .balloon{position:relative;background:#fff;border:2px solid var(--accent);border-radius:1.2cqw;padding:2cqh 2.6cqw;font-size:1.7cqw;color:var(--navy);line-height:1.6;font-weight:700;max-width:78%}
+  .balloon::before{content:'';position:absolute;left:-1.5cqw;top:50%;margin-top:-.7cqw;border:.75cqw solid transparent;border-right-color:var(--accent)}
+  .balloon::after{content:'';position:absolute;left:-1.1cqw;top:50%;margin-top:-.6cqw;border:.65cqw solid transparent;border-right-color:#fff}
+  .balloon .accent{color:var(--accent)}
+  /* 画像枠 */
+  .imgframe{margin-top:1.2cqh;width:100%;background:#fff;border:2px solid var(--accent);border-radius:1cqw;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ph{display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--light);text-align:center;font-size:1.3cqw;line-height:1.7}
+  /* 手作り感：ステッカー風切り抜き・テープ留め写真・マーカー */
+  .cutout{filter:drop-shadow(1.6px 1.6px 0 #fff) drop-shadow(-1.6px 1.6px 0 #fff) drop-shadow(1.6px -1.6px 0 #fff) drop-shadow(-1.6px -1.6px 0 #fff) drop-shadow(0 .9cqh 1.3cqh rgba(0,0,0,.30))}
+  .polaroid{background:#fff;padding:1cqh 1cqw 2.4cqh;border-radius:.4cqw;box-shadow:0 1.2cqh 2.4cqh rgba(0,0,0,.35);position:relative}
+  .polaroid img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.2cqw}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:.5cqh;text-align:center;font-size:1.15cqw;color:#555;font-weight:700}
+  .tape{position:absolute;width:9cqw;height:2.6cqh;background:rgba(255,221,120,.7);top:-1.2cqh;left:50%;transform:translateX(-50%) rotate(-3deg);box-shadow:0 .3cqh .6cqh rgba(0,0,0,.12)}
+  .marker{background:linear-gradient(transparent 58%, rgba(0,102,255,.26) 58%);padding:0 .2cqw;font-weight:700}
+  .marker.y{background:linear-gradient(transparent 58%, rgba(255,210,80,.55) 58%)}
+  /* === 手作り感：フォント・背景リズム・付箋 === */
+  h1,.slide h2{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .agenda .tt,.actlabel,.vcard .h,.flow3 .b .v,.card .lbl{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .sectitle,.balloon,.polaroid .cap,.hand{font-family:"Yomogi","Meiryo UI",sans-serif;font-weight:400}
+  /* 背景にうっすらドット（手作り・紙っぽさ）。navyは無地、skyはドット付き水色 */
+  .slide{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--bg)}
+  .slide.sky{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--sky)}
+  .slide.navy{background:var(--navy)}
+  /* 付箋 */
+  .sticky{position:absolute;background:#fff3a8;padding:1.4cqh 1.6cqw;font-family:"Yomogi","Meiryo UI",sans-serif;font-size:1.4cqw;color:#6b5800;box-shadow:0 .6cqh 1.4cqh rgba(0,0,0,.22);line-height:1.5;z-index:6;border-radius:.2cqw}
+  .hand-c{position:absolute;pointer-events:none;z-index:5}
+
+  /* === RPAC 追加 === */
+  .logo{width:2.6cqw;height:2.6cqw;vertical-align:-.7cqw}
+  .src{position:absolute;right:5cqw;left:5cqw;text-align:right;bottom:7cqh;font-size:1cqw;color:var(--light)}
+  .slide.navy .src{color:#9eafc8}
+  .shotbox{background:#fff;border:2px solid var(--accent);border-radius:1cqw;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:.6cqh .6cqw}
+  .shotbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .todo{height:100%;box-sizing:border-box;border:3px dashed #e8891c;background:#fff8ee;border-radius:1cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b25f00;font-weight:800;font-size:1.9cqw;text-align:center;line-height:1.5;padding:2cqh 2cqw}
+  .todo small{display:block;font-size:1.3cqw;font-weight:700;color:#c07a2a;margin-top:.6cqh}
+  .tip{background:#fffbe6;border:2px solid #e8c547;border-radius:.8cqw;padding:1.4cqh 1.6cqw;font-size:1.8cqw;line-height:1.55;color:var(--navy);font-weight:700}
+  .tip b{color:#c0392b}
+  .badge2{display:inline-block;font-size:1.3cqw;font-weight:800;color:#fff;background:var(--accent);border-radius:.4cqw;padding:.3cqh .7cqw;margin-right:.6cqw;vertical-align:.2cqw}
+  .badge2.pad{background:#0066FF} .badge2.cu{background:#7a4fd6} .badge2.wait{background:#e8891c}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2cqh;align-items:stretch}
+  .card{background:#fff;border-radius:1cqw;padding:2cqh 1.6cqw;display:flex;flex-direction:column;border:3px solid #0066FF}
+  .card.cu{border-color:#7a4fd6}
+  .card .lab{display:flex;align-items:center;gap:.8cqw;font-size:2.2cqw;font-weight:800;color:var(--navy);font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .card .lab img{width:3cqw;height:3cqw}
+  .card .big{font-size:5.2cqw;font-weight:800;line-height:1.15;margin-top:1.6cqh;color:#0066FF}
+  .card.cu .big{color:#7a4fd6}
+  .card .d{font-size:2cqw;line-height:1.55;margin-top:1.4cqh;color:var(--text);font-weight:700}
+  .card .d b{color:var(--accent)}
+  .two.cmp .card{justify-content:center;text-align:center}
+  .two.cmp .card .lab{justify-content:center}
+  .steps6{display:grid;grid-template-columns:1fr;gap:.9cqh;margin-top:0}
+  .steps6 .r{display:flex;align-items:center;gap:1cqw;background:#fff;border-radius:.6cqw;padding:1cqh 1.2cqw;border-left:.6cqw solid #0066FF;font-size:1.75cqw;font-weight:700;color:var(--navy)}
+  .steps6 .n{flex:none;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#0066FF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5cqw;font-weight:800}
+  .steps6 .r small{margin-left:auto;font-size:1.25cqw;color:var(--light);font-weight:700}
+  .tbl{width:100%;border-collapse:separate;border-spacing:0 .8cqh;margin-top:1.4cqh;font-size:1.85cqw}
+  .tbl th{font-size:1.7cqw;padding:.6cqh 1cqw;text-align:left;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .tbl th.p{color:#0066FF} .tbl th.c{color:#7a4fd6}
+  .tbl th img{width:2.4cqw;height:2.4cqw;vertical-align:-.6cqw;margin-right:.4cqw}
+  .tbl td{background:#fff;padding:1.3cqh 1.2cqw;line-height:1.45;vertical-align:middle;font-weight:700}
+  .tbl td:first-child{font-weight:800;color:var(--navy);border-radius:.6cqw 0 0 .6cqw;width:18%}
+  .tbl td:last-child{border-radius:0 .6cqw .6cqw 0}
+  .tbl td.p{background:#eef4ff} .tbl td.c{background:#f5f0ff}
+  .tbl td.w{background:#fff8ee;color:#b25f00}
+  .tbl td.c{width:38%}
+  .q{font-size:4.2cqw;font-weight:800;color:var(--navy);line-height:1.45;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .arch{width:100%;height:auto;display:block;margin-top:1cqh}
+  .arch text{font-family:"Meiryo UI","Yu Gothic UI",sans-serif}
+  .demo{position:absolute;right:5cqw;top:8.5cqh;z-index:5;display:inline-flex;align-items:center;gap:.6cqw;font-size:2.2cqw;font-weight:800;color:#fff;background:#e8891c;border-radius:.8cqw;padding:.8cqh 1.4cqw;box-shadow:0 .4cqh 1cqh rgba(0,0,0,.18)}
+  .demo.rec{background:#7a4fd6}
+  .cap{font-size:1.5cqw;color:var(--text);font-weight:700;margin-top:.6cqh;text-align:center;line-height:1.4}
+  .shotcol{display:flex;flex-direction:column;min-height:0}
+  .shotcol .shotbox{flex:1;min-height:0}
+  .frames{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw;margin-top:2cqh}
+  .frames .shotbox{height:24cqh}
+  .frames .stepn{font-size:1.7cqw;font-weight:800;color:#7a4fd6;margin-top:.8cqh;line-height:1.4}
+  .frames .stepd{font-size:1.45cqw;font-weight:700;color:var(--text);line-height:1.45}
+  .rec-meta{width:100%;border-collapse:separate;border-spacing:0 .6cqh;font-size:1.8cqw;margin-top:2cqh}
+  .rec-meta td{background:#fff;padding:1cqh 1.2cqw;font-weight:700;line-height:1.4}
+  .rec-meta td:first-child{color:var(--navy);font-weight:800;width:30%;border-radius:.6cqw 0 0 .6cqw}
+  .rec-meta td:last-child{border-radius:0 .6cqw .6cqw 0}
+  .aiq{background:#f5f0ff;border:2px solid #b9a3ea;border-radius:1cqw;padding:.9cqh 1.2cqw;font-size:1.6cqw;line-height:1.55;font-weight:700;color:var(--navy);position:relative}
+  .aiq .who{display:block;font-size:1.2cqw;color:#7a4fd6;font-weight:800;margin-bottom:.3cqh}
+  .aiq b{color:#c0392b}
+  .sectitle{display:none}
+  .chapnav{position:absolute;top:2.4cqh;left:6cqw;right:12cqw;display:flex;align-items:center;gap:.5cqw;z-index:4}
+  .chapnav .c{font-size:1.15cqw;font-weight:800;color:#8a97ad;background:rgba(255,255,255,.7);border:1.5px solid #d3dbe8;border-radius:2cqw;padding:.35cqh .9cqw;white-space:nowrap}
+  .chapnav .c.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .chapnav .c.done{color:var(--navy);border-color:#9fb3d6}
+  .chapnav .sep{color:#b8c3d6;font-size:1cqw}
+  .chapnav .subs{display:flex;gap:.3cqw;margin-left:.6cqw;padding-left:.8cqw;border-left:2px solid #d3dbe8}
+  .chapnav .s{font-size:1.05cqw;font-weight:800;color:#8a97ad;border-radius:.4cqw;padding:.25cqh .6cqw;background:rgba(255,255,255,.7)}
+  .chapnav .s.on{color:#fff;background:#c0392b}
+  .slide.navy .chapnav .c{background:rgba(255,255,255,.08);border-color:#3b5584;color:#9eafc8}
+  .slide.navy .chapnav .c.on{background:var(--accent2);border-color:var(--accent2);color:var(--navy)}
+  .slide.navy .chapnav .c.done{color:#dfe7f3;border-color:#6d83ab}
+  .slide.navy .chapnav .s{background:rgba(255,255,255,.08);color:#9eafc8}
+  .chapdoor .no{font-size:2.2cqw;color:var(--accent2);font-weight:800;letter-spacing:.1em}
+  .chapdoor .qq{font-size:4cqw;line-height:1.45;color:#fff;font-weight:800;margin-top:2cqh;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .chapdoor .prev{margin-top:4cqh;font-size:1.9cqw;line-height:1.6;color:#cfd8e8;font-weight:700;border-left:.5cqw solid var(--accent2);padding-left:1.4cqw}
+  .chapdoor .prev b{color:#fff}
+  .chapdoor .prev.pts{margin-top:3cqh;display:flex;flex-direction:column;gap:1cqh}
+  .chapdoor .prev .dl{font-size:1.7cqw;color:var(--accent2)}
+  .chapdoor .prev .dp{display:flex;align-items:center;gap:1cqw;font-size:2cqw;color:#fff}
+  .chapdoor .prev .dp .k{flex:none;font-size:1.45cqw;color:var(--navy);background:var(--accent2);border-radius:.5cqw;padding:.2cqh .7cqw}
+  .chapdoor .prev .dp b{color:#ffd23f}
+  .chapend .tag{display:inline-block;font-size:1.7cqw;font-weight:800;color:#fff;background:var(--navy);border-radius:2cqw;padding:.5cqh 1.4cqw}
+  .chapend .pts{display:flex;flex-direction:column;gap:1.4cqh;margin-top:2.4cqh}
+  .chapend .pt{display:flex;align-items:center;gap:1.2cqw;background:#fff;border-radius:.8cqw;padding:1.5cqh 1.6cqw;border-left:.7cqw solid var(--accent);font-size:2.3cqw;font-weight:800;color:var(--navy);line-height:1.45}
+  .chapend .pt .k{flex:none;font-size:1.6cqw;color:#fff;background:var(--accent);border-radius:.5cqw;padding:.3cqh .7cqw}
+  .chapend .pt b{color:#c0392b}
+  .chapend .next{margin-top:2.6cqh;font-size:2cqw;font-weight:800;color:var(--accent)}
+  .chapdoor .goal{position:absolute;top:9cqh;left:6cqw;right:6cqw;font-size:1.6cqw;font-weight:800;color:#9eafc8}
+  .chapdoor .goal b{color:var(--accent2)}
+  .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1cqw;margin-top:1.6cqh}
+  .steps4 .shotbox{height:21cqh;padding:0}
+  .steps4 .shotbox img{width:100%;height:100%;object-fit:cover;object-position:left top}
+  .steps4 .n{font-size:1.9cqw;font-weight:800;color:var(--navy);margin-top:.8cqh;line-height:1.35}
+  .steps4 .n span{display:inline-block;background:#e11d48;color:#fff;border-radius:50%;width:2.4cqw;height:2.4cqw;line-height:2.4cqw;text-align:center;margin-right:.4cqw;font-size:1.5cqw}
+  .steps4 .d{font-size:1.45cqw;font-weight:700;color:var(--text);line-height:1.45}
+  .chip{display:inline-block;font-size:1.3cqw;font-weight:800;border-radius:.5cqw;padding:.3cqh .6cqw;color:#fff;white-space:nowrap}
+  .chip.ai{background:#7a4fd6} .chip.fl{background:#0066FF} .chip.hu{background:#16a34a} .chip.ng{background:#c0392b}
+  .chips2{margin-left:auto;display:flex;align-items:center;gap:.4cqw;flex:none}
+  .chips2 i{font-style:normal;color:var(--light);font-size:1.3cqw}
+  .topright{position:absolute;top:5.4cqh;right:5cqw;display:flex;gap:.8cqw;align-items:center;z-index:6}
+  .topright .demo{position:static}
+  .slide.withmascot{padding-right:17cqw}
+  .slide.withmascot h2{margin-right:-11cqw}
+  .slide.withmascot .src{right:17cqw}
+  .slide.withmascot .tbl td:first-child{white-space:nowrap}
+  .mascot{position:absolute;right:1.6cqw;bottom:6cqh;width:14cqw;height:40cqh;object-fit:contain;object-position:bottom;z-index:5;pointer-events:none;filter:drop-shadow(.25cqw .25cqw 0 #fff) drop-shadow(-.25cqw .25cqw 0 #fff) drop-shadow(.25cqw -.25cqw 0 #fff) drop-shadow(-.25cqw -.25cqw 0 #fff) drop-shadow(0 .9cqh 1.3cqh rgba(0,0,0,.30))}
+  .side{display:inline-flex;align-items:center;gap:.5cqw;font-size:1.45cqw;font-weight:800;border-radius:2cqw;padding:.4cqh 1.1cqw;border:2px solid;background:#fff}
+  .side img{width:2cqw;height:2cqw}
+  .side.pad{color:#0066FF;border-color:#0066FF}
+  .side.cu{color:#7a4fd6;border-color:#7a4fd6}
+  .side.both{color:#142A5C;border-color:#142A5C}
+  .nextbar{position:absolute;left:0;right:0;bottom:2.1cqh;text-align:center;font-size:1.4cqw;font-weight:800;color:var(--accent);z-index:4}
+  .nextbar b{color:var(--navy)}
+  .slide.navy .nextbar{color:var(--accent2)} .slide.navy .nextbar b{color:#fff}
+  .xls{width:100%;border-collapse:collapse;font-size:1.5cqw}
+  .xls th,.xls td{border:1px solid #d4dcd6;padding:.55cqh .7cqw;text-align:left;font-weight:700;color:#142A5C;white-space:nowrap}
+  .xls tr.colh th{background:#f1f3f2;color:#6b778a;text-align:center;font-size:1.3cqw;padding:.3cqh}
+  .xls th{background:#f1f3f2;color:#6b778a;text-align:center;width:2.6cqw;font-size:1.3cqw}
+  .xls tr.hd td{background:#e6f2ea;color:#107c41;font-weight:800}
+  .slide.blackout{background:#0b0b0d;overflow:hidden}
+  .slide.blackout .bo-fig{position:absolute;right:-10cqw;bottom:-6cqh;height:100cqh;width:auto;object-fit:contain;z-index:1}
+  .slide.blackout .bo-txt{position:relative;z-index:2;max-width:60cqw}
+  .slide.blackout .bo-small{font-size:2.4cqw;color:#9aa3b2;font-weight:700}
+  .slide.blackout .bo-big{white-space:nowrap;font-size:6.6cqw;color:#fff;font-weight:900;line-height:1.15;margin-top:2cqh;letter-spacing:-.04em;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .slide.blackout .bo-sub{font-size:2.4cqw;color:#cfd5de;font-weight:700;margin-top:3.6cqh}
+  .slide.blackout .nextbar{color:#9aa3b2} .slide.blackout .nextbar b{color:#fff}
+  /* ?all：台本つき一覧 */
+  body.all{overflow:auto;display:block;background:#ddd}
+  body.all .toc{display:none}
+  body.all .stage{height:auto;overflow:visible}
+  body.all .deck{height:auto}
+  body.all .slide{position:relative;display:flex;width:960px;height:540px;margin:24px auto 0;container-type:inline-size}
+  body.all .noteu{width:960px;margin:0 auto;background:#fff;padding:10px 14px;font-size:14px;line-height:1.7;border-top:3px solid var(--accent)}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+
+<!-- アイコン定義（SVGスプライト） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="14.5" cy="10.5" r="1.3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2.5"/><path d="M12 8V4.5M9.5 4.5h5"/><circle cx="9.5" cy="13" r="1.2"/><circle cx="14.5" cy="13" r="1.2"/><path d="M3 12v3M21 12v3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.5-5 11-5.5 15-1.5 1.2 1.2 2 1.5 2 1.5s-.8.3-2 1.5C13.5 17.5 6 17 2.5 12z"/><path d="M19.5 10.5L22 7v10l-2.5-3.5"/><circle cx="7.5" cy="11" r=".9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l3 3 5-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="11" width="2.6" height="7"/><rect x="12" y="7" width="2.6" height="11"/><rect x="17" y="13" width="2.6" height="5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M9 9L6 2M15 9l3-7"/><path d="M12 12.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2L9.1 14.3l2-.3z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.5c.7 5 3.3 7.6 8.3 8.3-5 .7-7.6 3.3-8.3 8.3-.7-5-3.3-7.6-8.3-8.3C8.7 9.1 11.3 6.5 12 1.5z" fill="currentColor" stroke="none"/><path d="M18.8 14.2c.3 2.2 1.4 3.3 3.6 3.6-2.2.3-3.3 1.4-3.6 3.6-.3-2.2-1.4-3.3-3.6-3.6 2.2-.3 3.3-1.4 3.6-3.6z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<!-- 目次 -->
+<aside class="toc" id="toc">
+  <h3>Contents / TABLE OF CONTENTS</h3>
+  <ol id="tocList"></ol>
+  <div class="toc-foot">
+    <kbd>←</kbd><kbd>→</kbd> Prev / next<br>
+    <kbd>Space</kbd> Next<br>
+    <kbd>F</kbd> Full screen<br>
+    <kbd>T</kbd> Toggle contents</div>
+</aside>
+
+<!-- ステージ -->
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- 1. タイトル -->
+<section class="slide navy" data-title="Title" data-note="<b>0:00</b> Introduce myself, then next. [Prep] Open these slides in Chrome. Before the PAD demo, fully close Edge (including Edge in the taskbar tray). The PAD URL is fixed to start_from=2026/10/26."><div style="position:absolute;left:0;top:47%;width:100%;height:12cqh;background:var(--accent);z-index:0"></div>
+  <div style="position:relative;z-index:2;max-width:62cqw">
+    <div style="display:flex;align-items:center;gap:1.6cqw;margin-bottom:2.5cqh">
+      <div class="avatar" style="width:8cqw;height:8cqw;border-color:var(--accent2)"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+      <div style="line-height:1.4">
+        <div style="font-size:2cqw;color:#fff;font-weight:700">Haru</div>
+        <div style="font-size:1.3cqw;color:#9eafc8">X: @isamu_Automate</div>
+      </div>
+    </div>
+    <h1 style="font-size:4.2cqw;line-height:1.35">When AI can operate the screen,<br>where does PAD still shine?</h1>
+    <p style="font-size:2.1cqw;margin-top:2.6cqh;color:#fff;font-weight:700">── The same task, PAD vs. Computer use</p>
+    <p style="font-size:1.5cqw;margin-top:2.2cqh;color:#cfd8e8">Happy Low-Code [Guest session] / 2026.10.26</p>
+  </div>
+  <div style="position:absolute;right:4cqw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2.4cqh;z-index:2;width:28cqw">
+    <div class="polaroid" style="transform:rotate(-3deg);height:22cqh"><span class="tape"></span><img src="shots/exp/pad-flow.png" alt="PAD flow" style="object-fit:cover;object-position:left top"><div class="cap">PAD</div></div>
+    <div class="polaroid" style="transform:rotate(2.5deg);height:22cqh"><span class="tape"></span><img src="shots/exp/cu-2events.png" alt="Computer use running" style="object-fit:cover;object-position:left top"><div class="cap">Computer use</div></div>
+  </div>
+<div class="nextbar">Next ▶ <b>About me</b></div>
+</section>
+<section class="slide" data-title="About me" data-note="<b>0:25</b> I'm Haru. I work in manufacturing, not in IT. At work I promote Power Platform and teach classes; outside work I run PA45, a 45-minute Power Automate class, every week. In October I became a Microsoft Certified Trainer, MCT. I also started a community called PLUG in Hiroshima."><h2 style="display:inline-block">About me</h2>
+  <div style="display:grid;grid-template-columns:auto 1fr auto;gap:3cqw;align-items:center;margin-top:3cqh">
+    <div class="avatar" style="width:17cqw;height:17cqw;border-width:.6cqw"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+    <div>
+      <div style="font-size:3.4cqw;color:var(--navy);font-weight:800">Haru</div>
+      <div style="font-size:1.8cqw;color:var(--accent);font-weight:700">X: @isamu_Automate</div>
+      <div style="display:flex;flex-direction:column;gap:1.2cqh;margin-top:2.4cqh">
+        <div class="tip" style="font-size:2cqw;padding:1cqh 1.4cqw">Started in manufacturing, <b>outside IT</b></div>
+        <div class="tip" style="font-size:2cqw;padding:1cqh 1.4cqw"><b>At work</b>: Power Platform promotion &amp; classes</div>
+        <div class="tip" style="font-size:2cqw;padding:1cqh 1.4cqw"><b>Outside</b>: run <b>PA45</b>, a weekly 45-min Power Automate class / founder of <b>PLUG</b> (Hiroshima)</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <img src="assets/mct.png" alt="Microsoft Certified Trainer" style="width:19cqw;height:19cqw;object-fit:contain">
+      <div style="font-size:1.7cqw;font-weight:800;color:var(--navy);margin-top:.4cqh">Microsoft Certified Trainer</div>
+      <div style="font-size:1.4cqw;font-weight:700;color:var(--light)">Since Oct 2026</div>
+    </div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>My journey: my automation started with PAD</b></div>
+</section>
+<section class="slide sky" data-title="My journey" data-note="<b>1:05</b> Here is my story as one graph. I joined a manufacturer in 2007 and spent 15 years in production engineering. For a long time I was stuck, wondering what my strength was. The turning point was 2022. I signed up for what I thought was an industrial robot course, and it turned out to be RPA: UiPath and PAD. I thought, this is how I can help people. So my automation started with PAD. Today I compare that PAD with Computer use, where AI operates the screen."><h2 style="display:inline-block">My journey: my automation started with PAD</h2>
+  <div style="margin-top:1cqh"><svg class="arch" viewBox="0 0 1200 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lg1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9aa6b8"/><stop offset=".36" stop-color="#9aa6b8"/><stop offset=".45" stop-color="#6b2a7a"/><stop offset=".72" stop-color="#3f4fb0"/><stop offset="1" stop-color="#0078d4"/></linearGradient>
+    <linearGradient id="lg2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e2f5" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <line x1="30" y1="390" x2="1180" y2="390" stroke="#cfd5de" stroke-width="2"/>
+  <path d="M40 250 C 150 262, 230 270, 330 284 C 400 294, 420 350, 470 352 C 540 352, 560 330, 640 318 C 700 310, 740 270, 790 232 C 860 190, 900 180, 960 172 C 1030 162, 1080 140, 1170 128 L 1170 390 L 40 390 Z" fill="url(#lg2)"/>
+  <path d="M40 250 C 150 262, 230 270, 330 284 C 400 294, 420 350, 470 352 C 540 352, 560 330, 640 318 C 700 310, 740 270, 790 232 C 860 190, 900 180, 960 172 C 1030 162, 1080 140, 1170 128" fill="none" stroke="url(#lg1)" stroke-width="7"/>
+  <g font-size="20" font-weight="700" fill="#6b778a" text-anchor="middle">
+    <text x="40" y="418">2007</text><text x="330" y="418">2016</text><text x="470" y="418">2019</text><text x="640" y="418">2021</text><text x="790" y="418">2022</text><text x="960" y="418">2023</text><text x="1170" y="418">2026</text>
+  </g>
+  <g fill="#fff" stroke-width="5"><circle cx="40" cy="250" r="9" stroke="#9aa6b8"/><circle cx="470" cy="352" r="9" stroke="#6b2a7a"/><circle cx="790" cy="232" r="13" stroke="#e8891c"/><circle cx="960" cy="172" r="9" stroke="#3f4fb0"/><circle cx="1170" cy="128" r="9" stroke="#0078d4"/></g>
+  <g font-weight="800">
+    <rect x="20" y="150" width="250" height="78" rx="12" fill="#fff" stroke="#9aa6b8" stroke-width="2"/><text x="36" y="180" font-size="20" fill="#6b778a">2007 Joined a manufacturer</text><text x="36" y="211" font-size="19" fill="#142A5C">15 years in production engineering</text>
+    <rect x="300" y="196" width="250" height="78" rx="12" fill="#fff" stroke="#6b2a7a" stroke-width="2"/><text x="316" y="226" font-size="20" fill="#6b2a7a">–2021 Stuck</text><text x="316" y="257" font-size="19" fill="#142A5C">What is my strength?</text>
+    <rect x="560" y="18" width="380" height="118" rx="14" fill="#fff8ee" stroke="#e8891c" stroke-width="4"/><text x="580" y="52" font-size="23" fill="#b25f00">2022 A lucky mistake</text><text x="580" y="86" font-size="20" fill="#142A5C">Thought it was an industrial robot course</text><text x="580" y="118" font-size="20" fill="#c0392b">It was RPA (UiPath, PAD)</text>
+    <line x1="790" y1="136" x2="790" y2="218" stroke="#e8891c" stroke-width="3" stroke-dasharray="6 5"/>
+    <rect x="860" y="232" width="200" height="78" rx="12" fill="#fff" stroke="#3f4fb0" stroke-width="2"/><text x="876" y="262" font-size="20" fill="#3f4fb0">2023 Volunteered to lead</text><text x="876" y="293" font-size="18" fill="#142A5C">From zero to in-house DX</text>
+    <rect x="960" y="20" width="230" height="96" rx="12" fill="#fff" stroke="#0078d4" stroke-width="2"/><text x="976" y="50" font-size="20" fill="#0078d4">2025-2026</text><text x="976" y="78" font-size="18" fill="#142A5C">Started PLUG and PA45</text><text x="976" y="104" font-size="18" fill="#142A5C">Became an MCT</text>
+  </g>
+</svg></div>
+  <p class="src">My ups and downs as a graph (from my talk on Ippo wo Fumidase TV, Mar 2026)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>The first thing my PAD mentor told me</b></div>
+</section>
+<section class="slide" data-title="What my mentor told me first" data-note="<b>2:20</b> When I started learning PAD, there was a PAD mentor at my company. The first thing he told me was these three things. Before you build a flow, map the business process. Then cut what you don't need. Then write each step in Excel, one by one. Down to every click. I wanted to build flows right away, so honestly it felt like a detour. This comes back at the end."><h2 style="display:inline-block">The first thing my PAD mentor told me</h2>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:2cqw;align-items:center;margin-top:1.6cqh">
+    <img src="assets/irasutoya/manual_man.png" alt="" style="height:13cqh;object-fit:contain">
+    <div class="aiq" style="font-size:2.1cqw;background:#fffbe6;border-color:#e8c547"><span class="who" style="color:#b25f00">My PAD mentor at work</span>Before you build a flow, <b>map the process</b>, <b>cut the waste</b>, and <b>write each step in Excel</b>. <b>Down to every click</b>.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 3.4cqw 1fr 3.4cqw 1fr;align-items:stretch;margin-top:2.2cqh">
+  <div class="card" style="border-color:#0066FF;padding:1.6cqh 1cqw;text-align:center"><div style="height:16cqh;display:flex;align-items:center;justify-content:center"><img src="assets/irasutoya/whiteboard_memo.png" alt="" style="height:15cqh;object-fit:contain"></div><div style="font-size:2.4cqw;font-weight:800;color:#0066FF;margin-top:.8cqh">① Map the process</div><div class="d" style="font-size:1.75cqw;margin-top:.5cqh;line-height:1.5">What you do now,<br>in what order</div></div>
+  <div style="display:flex;align-items:center;justify-content:center;font-size:3cqw;font-weight:800;color:#e8891c">▶</div>
+  <div class="card" style="border-color:#c0392b;padding:1.6cqh 1cqw;text-align:center"><div style="height:16cqh;display:flex;align-items:center;justify-content:center"><img src="assets/irasutoya/gomi.png" alt="" style="height:15cqh;object-fit:contain"></div><div style="font-size:2.4cqw;font-weight:800;color:#c0392b;margin-top:.8cqh">② Cut the waste</div><div class="d" style="font-size:1.75cqw;margin-top:.5cqh;line-height:1.5">Drop steps<br>you don't need</div></div>
+  <div style="display:flex;align-items:center;justify-content:center;font-size:3cqw;font-weight:800;color:#e8891c">▶</div>
+  <div class="card" style="border-color:#107c41;padding:1.6cqh 1cqw;text-align:center"><div style="height:16cqh;display:flex;align-items:center;justify-content:center"><div style="width:15cqh;height:13cqh"><svg viewBox="0 0 120 100" style="width:100%;height:100%">
+  <rect x="4" y="4" width="112" height="92" rx="8" fill="#fff" stroke="#107c41" stroke-width="4"/>
+  <rect x="4" y="4" width="112" height="20" rx="8" fill="#107c41"/><rect x="4" y="16" width="112" height="8" fill="#107c41"/>
+  <g stroke="#9cc7ae" stroke-width="2"><line x1="4" y1="42" x2="116" y2="42"/><line x1="4" y1="60" x2="116" y2="60"/><line x1="4" y1="78" x2="116" y2="78"/><line x1="30" y1="24" x2="30" y2="96"/><line x1="70" y1="24" x2="70" y2="96"/></g>
+  <g font-size="12" font-weight="800" fill="#107c41"><text x="13" y="37">1</text><text x="13" y="55">2</text><text x="13" y="73">3</text><text x="13" y="91">4</text></g>
+  <g fill="#cfe6d8"><rect x="36" y="30" width="28" height="8" rx="2"/><rect x="36" y="48" width="22" height="8" rx="2"/><rect x="36" y="66" width="30" height="8" rx="2"/><rect x="36" y="84" width="18" height="8" rx="2"/><rect x="76" y="30" width="34" height="8" rx="2"/><rect x="76" y="48" width="26" height="8" rx="2"/><rect x="76" y="66" width="34" height="8" rx="2"/></g>
+</svg></div></div><div style="font-size:2.4cqw;font-weight:800;color:#107c41;margin-top:.8cqh">③ One by one in Excel</div><div class="d" style="font-size:1.75cqw;margin-top:.5cqh;line-height:1.5">Write the steps<br><b>down to every click</b></div></div>
+</div>
+  <p class="src" style="text-align:left;left:6cqw">This comes back at the end</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>The table my mentor asked for (with today's task)</b></div>
+</section>
+<section class="slide" data-title="The table my mentor asked for" data-note="<b>3:20</b> Here is the table my mentor asked for, written for today's task. Just looking up the next PA45 date on connpass. Still, one action per row. Screen, action, target, value to enter, and what to check and where to stop. Down to every click. A one-minute task for a person becomes a 7-row table. (Pause) Honestly, I thought this:"><h2 style="display:inline-block">The table my mentor asked for (with today's task)</h2>
+  <p style="font-size:1.9cqw;color:var(--navy);font-weight:800;margin-top:.4cqh">Even a 1-minute task: <span class="accent">one action per row, down to every click</span></p>
+  <div style="margin-top:1.4cqh"><div style="border:2px solid #107c41;border-radius:.8cqw;overflow:hidden;background:#fff">
+  <div style="background:#107c41;color:#fff;font-size:1.5cqw;font-weight:800;padding:.6cqh 1cqw">PA45の次回を調べる_手順.xlsx</div>
+  <table class="xls">
+    <tr class="colh"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+    <tr class="hd"><th>1</th><td>Screen</td><td>Action</td><td>Target</td><td>Input / value</td><td>Check / where to stop</td></tr>
+    <tr><th>2</th><td>Edge</td><td><b>Open</b></td><td>connpass</td><td>https://connpass.com/</td><td>Top page shown?</td></tr>
+    <tr><th>3</th><td>Top</td><td><b>Click</b></td><td>Search box</td><td>―</td><td>―</td></tr>
+    <tr><th>4</th><td>Top</td><td><b>Type</b></td><td>Search box</td><td>PowerAutomate45 (do not change)</td><td>―</td></tr>
+    <tr><th>5</th><td>Top</td><td><b>Click</b></td><td>🔍 button</td><td>―</td><td>Upcoming only, 2 hits?</td></tr>
+    <tr><th>6</th><td>Results</td><td><b>Click</b></td><td>First title</td><td>―</td><td>If 0 hits, stop here</td></tr>
+    <tr><th>7</th><td>Event</td><td><b>Read</b></td><td>Date and time</td><td>―</td><td>Check it is a PA45 session</td></tr>
+    <tr><th>8</th><td>―</td><td><b>Show</b></td><td>Message</td><td>Date and URL</td><td>―</td></tr>
+  </table>
+</div></div>
+  <p class="src">Today's task, written the way my mentor taught (used again in Chapter 4)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>A bit of a hassle</b></div>
+</section>
+<section class="slide blackout" data-title="A bit of a hassle" data-note="<b>4:10</b> My honest feeling was this. A bit of a hassle... I wanted to build and run a flow, and I'm told to map, cut, and write every click in Excel. (Pause) This "bit of a hassle" connects to the end of today's talk."><img class="bo-fig" src="assets/irasutoya/unzari_man.png" alt="">
+  <div class="bo-txt">
+    <div class="bo-small">Honestly, I felt...</div>
+    <div class="bo-big">What a hassle<span style="font-size:4.4cqw;letter-spacing:-.1em">……</span></div>
+    <div class="bo-sub">I just wanted to build a flow and run it</div>
+  </div>
+<div class="nextbar">Next ▶ <b>Today's question</b></div>
+</section>
+<section class="slide sky" data-title="Today's question" data-note="<b>4:30</b> Computer use in Copilot Studio lets AI look at the screen and click and type for you. On the surface, it's almost the same as what we've done with PAD. So is PAD no longer needed? Or can we leave everything to AI? Today I think about this with results from actually running both."><h2 style="display:inline-block">Today's question</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:3cqw;align-items:center;margin-top:4cqh">
+    <img src="assets/irasutoya/kaisya_komaru_man.png" alt="" style="height:36cqh;object-fit:contain;justify-self:center">
+    <div>
+      <p style="font-size:2.2cqw;color:var(--text);font-weight:700;line-height:1.6">AI can now look at the screen and <b class="accent">click and type</b><br><span style="font-size:1.6cqw;color:var(--light)">Computer use in Copilot Studio</span></p>
+      <p class="q" style="margin-top:3cqh;font-size:3.8cqw">So is there<br><span class="accent">a point to PAD</span><br>anymore?</p>
+    </div>
+  </div>
+  <p class="src">Illustrations: Irasutoya</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>Where today's two tools sit</b></div>
+</section>
+<section class="slide" data-title="Where the two tools sit" data-note="<b>5:30</b> First, where today's two tools sit. Outlook, Teams, SharePoint and the apps we use daily are Microsoft 365. The set of tools that connect to them so you can build your own business solutions is Power Platform. Inside it is Power Automate, with cloud flows that connect email and Teams, and PAD, desktop flows that operate the PC screen. Also in Power Platform is Copilot Studio, where you build AI agents. One tool an agent can use is Computer use: AI looks at the screen and operates it. Today I compare these two: PAD and Computer use."><h2 style="display:inline-block">Where today's two tools sit</h2>
+  <div style="margin-top:.8cqh"><svg class="arch" viewBox="0 0 1200 470" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="300" height="450" rx="18" fill="#fff" stroke="#9aa6b8" stroke-width="3"/>
+  <text x="160" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#142A5C">Microsoft 365</text>
+  <text x="160" y="82" text-anchor="middle" font-size="18" font-weight="700" fill="#6b778a">Apps you use daily</text>
+  <image href="assets/outlook.png" x="40" y="108" width="60" height="60"/><text x="115" y="146" font-size="22" font-weight="800" fill="#142A5C">Outlook</text>
+  <image href="assets/teams.png" x="40" y="188" width="60" height="60"/><text x="115" y="226" font-size="22" font-weight="800" fill="#142A5C">Teams</text>
+  <image href="assets/sharepoint.png" x="40" y="268" width="60" height="60"/><text x="115" y="306" font-size="22" font-weight="800" fill="#142A5C">SharePoint</text>
+  <image href="assets/onedrive.png" x="40" y="348" width="60" height="60"/><text x="115" y="386" font-size="22" font-weight="800" fill="#142A5C">OneDrive, etc.</text>
+  <line x1="312" y1="235" x2="352" y2="235" stroke="#142A5C" stroke-width="4"/><text x="332" y="222" text-anchor="middle" font-size="16" font-weight="800" fill="#142A5C">Connect</text>
+  <rect x="355" y="10" width="835" height="450" rx="18" fill="#f6f8fc" stroke="#142A5C" stroke-width="3"/>
+  <text x="380" y="50" font-size="28" font-weight="800" fill="#142A5C">Power Platform</text>
+  <text x="640" y="50" font-size="18" font-weight="700" fill="#6b778a">Low-code tools to build your own business solutions</text>
+  <rect x="380" y="72" width="390" height="370" rx="16" fill="#eef4ff" stroke="#0066FF" stroke-width="3"/>
+  <image href="assets/powerautomate.png" x="400" y="88" width="52" height="52"/><text x="462" y="124" font-size="26" font-weight="800" fill="#0066FF">Power Automate</text>
+  <text x="400" y="164" font-size="18" font-weight="700" fill="#142A5C">Build "flows" that follow set steps</text>
+  <rect x="400" y="182" width="350" height="96" rx="12" fill="#fff" stroke="#0066FF" stroke-width="2"/>
+  <text x="418" y="216" font-size="22" font-weight="800" fill="#0066FF">Cloud flows</text><text x="418" y="250" font-size="17" font-weight="700" fill="#142A5C">Connect email, Teams, lists, etc.</text>
+  <rect x="400" y="292" width="350" height="132" rx="12" fill="#fff" stroke="#0066FF" stroke-width="5"/>
+  <text x="418" y="328" font-size="24" font-weight="800" fill="#0066FF">PAD (desktop flows)</text><text x="418" y="362" font-size="17" font-weight="700" fill="#142A5C">Clicks and types on the PC screen</text><text x="418" y="388" font-size="17" font-weight="700" fill="#142A5C">in set steps (RPA)</text>
+  <text x="418" y="414" font-size="16" font-weight="800" fill="#c0392b">← Today's comparison #1</text>
+  <rect x="790" y="72" width="385" height="370" rx="16" fill="#f5f0ff" stroke="#7a4fd6" stroke-width="3"/>
+  <image href="assets/copilotstudio.png" x="810" y="88" width="52" height="52"/><text x="872" y="124" font-size="26" font-weight="800" fill="#7a4fd6">Copilot Studio</text>
+  <text x="810" y="164" font-size="18" font-weight="700" fill="#142A5C">Build AI agents</text>
+  <rect x="810" y="182" width="345" height="96" rx="12" fill="#fff" stroke="#7a4fd6" stroke-width="2"/>
+  <image href="assets/agent.png" x="826" y="200" width="40" height="40"/><text x="876" y="228" font-size="22" font-weight="800" fill="#7a4fd6">Agents</text><text x="826" y="264" font-size="17" font-weight="700" fill="#142A5C">Do work using tools</text>
+  <rect x="810" y="292" width="345" height="132" rx="12" fill="#fff" stroke="#7a4fd6" stroke-width="5"/>
+  <text x="828" y="328" font-size="24" font-weight="800" fill="#7a4fd6">Computer use (tool)</text><text x="828" y="362" font-size="17" font-weight="700" fill="#142A5C">AI looks at the screen, decides on the spot,</text><text x="828" y="388" font-size="17" font-weight="700" fill="#142A5C">and clicks and types</text>
+  <text x="828" y="414" font-size="16" font-weight="800" fill="#c0392b">← Today's comparison #2</text>
+</svg></div>
+  <p class="src">Copilot Studio is part of Power Platform. Computer use is one of the tools a Copilot Studio agent uses (Microsoft Learn)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>PAD: operates the screen in set steps</b></div>
+</section>
+<section class="slide withmascot sky" data-title="What is PAD" data-note="<b>7:00</b> PAD is short for Power Automate for desktop. It automates PC screen operations in set steps. So-called RPA. You pick screen elements, like a search box or a button, one by one and line them up in order. On Windows 10 or 11, running it yourself on your own PC costs nothing extra. This is the PAD I met in 2022."><h2 style="display:inline-block"><img src="assets/powerautomate.png" class="logo" alt="Power Automate Desktop"> PAD: operates the screen in set steps</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:2.4cqw;margin-top:2cqh;height:48cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/pad-flow.png" alt=""></div><p class="cap">Pick elements one by one and line them up (real screen)</p></div>
+    <div style="display:flex;flex-direction:column;gap:1.4cqh;justify-content:center">
+      <div class="tip" style="font-size:2cqw">Short for <b>Power Automate for desktop</b>. So-called <b>RPA</b></div>
+      <div class="tip" style="font-size:2cqw">Search box, buttons...<br><b>a person decides where to click</b></div>
+      <div class="tip" style="font-size:2cqw">On Windows 10/11,<br><b>running it yourself costs nothing extra</b></div>
+    </div>
+  </div>
+  <p class="src">Microsoft Learn "Power Automate licensing FAQ" (checked 2026-09-22)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side pad"><img src="assets/powerautomate.png" alt="">Now: PAD</span></div>
+<img class="mascot" src="assets/irasutoya/gariben_upper.png" alt="">
+<div class="nextbar">Next ▶ <b>Computer use: AI looks at the screen and operates it</b></div>
+</section>
+<section class="slide withmascot" data-title="What is Computer use" data-note="<b>8:00</b> Computer use is one of the tools a Copilot Studio agent uses. You describe what you want in a sentence, and AI looks at the screen, decides on the spot where to click, and clicks and types. You don't specify where to click. If the screen changes, it looks and decides again. In exchange, each step costs Copilot credits. With the standard model, 5 credits per step."><h2 style="display:inline-block"><img src="assets/copilotstudio.png" class="logo" alt="Copilot Studio"> Computer use: AI looks at the screen and operates it</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:2.4cqw;margin-top:2cqh;height:48cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu-2events.png" alt=""></div><p class="cap">AI looks at the screen and picks the next click (real screen)</p></div>
+    <div style="display:flex;flex-direction:column;gap:1.4cqh;justify-content:center">
+      <div class="tip" style="font-size:2cqw">One of the <b>tools</b><br>an agent uses in <b>Copilot Studio</b></div>
+      <div class="tip" style="font-size:2cqw"><b>Ask in a sentence</b>.<br><b>AI decides on the spot</b> where to click</div>
+      <div class="tip" style="font-size:2cqw"><b>Copilot credits</b> per step<br>(5 with the standard model)</div>
+    </div>
+  </div>
+  <p class="src">Microsoft Learn "Automate web and desktop apps with computer use" (updated 2026-10-20)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>The two, as people</b></div>
+</section>
+<section class="slide blackout" data-title="The two, as people" data-note="<b>9:00</b> Both can do the same job: click and type on the screen. The difference is whether a person decides in advance where to click, or AI figures it out on the spot. As people, it looks like this. PAD is the overly serious one. Goes by the book, only does what's written. Nothing outside the set steps, and if one thing is off, it stops right there. Computer use is the one who improvises. Tries something, and if it fails, tries another way. Thinks on the spot and keeps going. (Pause) Which is better? We'll give both the same job and compare. The answer comes at the end."><div style="font-size:2cqw;color:#9aa3b2;font-weight:800;margin-top:1cqh;position:relative;z-index:1">Both can do the same job. But their personalities are totally different. As people...</div>
+  <div style="display:grid;grid-template-columns:1fr 6cqw 1fr;align-items:center;margin-top:2cqh;position:relative;z-index:1">
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+      <img src="assets/irasutoya/gariben_upper.png" alt="" style="height:44cqh;object-fit:contain;filter:drop-shadow(.3cqw .3cqw 0 #fff) drop-shadow(-.3cqw .3cqw 0 #fff) drop-shadow(.3cqw -.3cqw 0 #fff) drop-shadow(-.3cqw -.3cqw 0 #fff)">
+      <div style="margin-top:1.6cqh;font-size:4.4cqw;font-weight:900;color:#4da3ff;letter-spacing:-.02em">PAD</div>
+      <div style="font-size:2.3cqw;font-weight:800;color:#ffd23f;margin:.6cqh 0 1.2cqh">Overly serious</div>
+      <div style="font-size:2.3cqw;font-weight:800;color:#fff;line-height:1.5">Never goes beyond the set steps</div><div style="font-size:2.3cqw;font-weight:800;color:#fff;line-height:1.5">If one thing is off, it stops</div>
+    </div>
+    <div style="font-size:4cqw;font-weight:900;color:#5c6577;text-align:center">vs</div>
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+      <img src="assets/irasutoya/gal_o_man.png" alt="" style="height:44cqh;object-fit:contain;filter:drop-shadow(.3cqw .3cqw 0 #fff) drop-shadow(-.3cqw .3cqw 0 #fff) drop-shadow(.3cqw -.3cqw 0 #fff) drop-shadow(-.3cqw -.3cqw 0 #fff)">
+      <div style="margin-top:1.6cqh;font-size:4.4cqw;font-weight:900;color:#c39bff;letter-spacing:-.02em">Computer use</div>
+      <div style="font-size:2.3cqw;font-weight:800;color:#ffd23f;margin:.6cqh 0 1.2cqh">Improviser</div>
+      <div style="font-size:2.3cqw;font-weight:800;color:#fff;line-height:1.5">Tries something; if it fails, tries another way</div><div style="font-size:2.3cqw;font-weight:800;color:#fff;line-height:1.5">Thinks on the spot and keeps going</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:3cqw;bottom:6cqh;font-size:1.2cqw;color:#5c6577">Illustrations: Irasutoya</div>
+<div class="nextbar">Next ▶ <b>Road to the goal</b></div>
+</section>
+<section class="slide" data-title="Today's flow" data-note="<b>9:40</b> Today's goal is to find the point of PAD in an age when AI can operate the screen. Is PAD no longer needed? Or is there a point precisely because AI is everywhere? We look for the answer in an experiment where both did the same task. Four parts. 1, how it works: same screen actions, different things happening inside. 2, what happened when I gave Computer use a rough one-sentence request. 3, why. 4, the point of PAD, today's answer. The bar at the top shows where we are."><h2 style="display:inline-block">Road to the goal</h2>
+  <p style="font-size:2cqw;color:var(--navy);font-weight:800;margin-top:1cqh">Goal: <span class="accent">find the point of PAD when AI can operate the screen</span></p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;margin-top:4cqh">
+    <div class="card" style="border-color:var(--navy);text-align:center;padding:4cqh .8cqw"><div class="big" style="color:var(--navy);font-size:6.4cqw;margin-top:0">1</div><div class="d" style="font-size:2.6cqw;line-height:1.4;margin-top:1.4cqh">How it works<br><span style="font-size:1.8cqw;color:var(--light)">What happens inside</span></div></div>
+    <div class="card" style="border-color:var(--navy);text-align:center;padding:4cqh .8cqw"><div class="big" style="color:var(--navy);font-size:6.4cqw;margin-top:0">2</div><div class="d" style="font-size:2.6cqw;line-height:1.4;margin-top:1.4cqh">A rough request<br><span style="font-size:1.8cqw;color:var(--light)">Asked in one sentence</span></div></div>
+    <div class="card" style="border-color:var(--navy);text-align:center;padding:4cqh .8cqw"><div class="big" style="color:var(--navy);font-size:6.4cqw;margin-top:0">3</div><div class="d" style="font-size:2.6cqw;line-height:1.4;margin-top:1.4cqh">Why<br><span style="font-size:1.8cqw;color:var(--light)">Why it goes back and forth</span></div></div>
+    <div class="card" style="border-color:var(--accent);text-align:center;padding:4cqh .8cqw"><div class="big" style="color:var(--accent);font-size:6.4cqw;margin-top:0">4</div><div class="d" style="font-size:2.6cqw;line-height:1.4;margin-top:1.4cqh">The point of PAD<br><span style="font-size:1.8cqw;color:var(--light)">Today's answer</span></div></div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>Chapter 1: How it works</b></div>
+</section>
+<section data-ch="1" data-sub="0" class="slide navy chapdoor" data-title="Chapter 1: How it works" data-note="<b>10:15</b> Chapter 1, how it works. The screen actions look the same, but what happens inside is completely different. Let's start with how each is built."><div class="goal">Today's goal: <b>find the point of PAD when AI can operate the screen</b></div>
+  <div class="no">Chapter 1　How it works</div>
+  <div class="qq">Both operate the screen.<br>But inside, it's different</div>
+  <div class="prev">Next: I built the same task with both.<br>First, how they're built</div>
+  <img src="assets/irasutoya/duo_pair.png" alt="" style="position:absolute;right:4cqw;bottom:8cqh;height:24cqh;filter:drop-shadow(.25cqw .25cqw 0 #fff) drop-shadow(-.25cqw .25cqw 0 #fff) drop-shadow(.25cqw -.25cqw 0 #fff) drop-shadow(-.25cqw -.25cqw 0 #fff)">
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>The task: a 4-step screen job I do every week</b></div>
+</section>
+<section data-ch="1" data-sub="0" class="slide" data-title="The task" data-note="<b>10:35</b> The task is something I do every week. connpass is a site for signing up for study events, and every PA45 sign-up page is there. Each time I write the next announcement, I find the next PA45 here and note its date and URL. A 4-step job that takes a person under a minute. It's a public site, so I can show the screen as is, and I know the right answer. Perfect for a comparison."><h2 style="display:inline-block">The task: a 4-step screen job I do every week</h2>
+  <p style="font-size:2cqw;color:var(--navy);font-weight:800;margin-top:.6cqh">On connpass (an event sign-up site), note PA45's <span class="accent">next date and URL</span></p>
+  <div class="steps4">
+    <div><div class="shotbox"><img src="shots/connpass/s1-open.png" alt=""></div><div class="n"><span>1</span>Open connpass</div></div>
+    <div><div class="shotbox"><img src="shots/connpass/s2-search.png" alt=""></div><div class="n"><span>2</span>Type and press 🔍</div><div class="d">"PowerAutomate45"</div></div>
+    <div><div class="shotbox"><img src="shots/connpass/s3-results.png" alt=""></div><div class="n"><span>3</span>Click the first hit</div></div>
+    <div><div class="shotbox"><img src="shots/connpass/s4-event.png" alt=""></div><div class="n"><span>4</span>Note date and URL</div></div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>PAD: decide when building, click exactly that</b></div>
+</section>
+<section data-ch="1" data-sub="0" class="slide withmascot" data-title="PAD: runs and answers exactly as set" data-note="<b>11:45</b> [Before demo] Check Edge is closed, then ▶. In PAD, you pick screen elements one by one and line them up. It took 6 min 30 s to build. Where to click was all decided by me when building. When run: Edge opens, clicks the first hit on the results page, Session 33, reads the date, and shows October 29, 2026. Correct. At first I started from the search box, but the search box element would not register well, so I changed it to open the results page directly. Deciding where and how to click stays with a person to the end."><h2 style="display:inline-block"><img src="assets/powerautomate.png" class="logo" alt="Power Automate Desktop"> PAD: decide when building, click exactly that</h2>
+  <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:2cqw;margin-top:1.6cqh;height:50cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/pad-run-success.png" alt=""></div><p class="cap">Shows "2026/10/29(木)" at the end (real screen)</p></div>
+    <div style="display:flex;flex-direction:column;gap:1.6cqh;justify-content:center">
+      <div class="card" style="padding:1.4cqh 1.4cqw;text-align:center"><div class="lab" style="justify-content:center;font-size:1.8cqw">Time to build</div><div class="big" style="font-size:3.6cqw;margin-top:.2cqh">6 min 30 s</div></div>
+      <div class="card" style="padding:1.4cqh 1.4cqw;text-align:center;border-color:#16a34a"><div class="big" style="font-size:3.4cqw;color:#16a34a;margin-top:0">Correct</div><div class="d" style="font-size:1.8cqw">Session 33, Thu 10/29</div></div>
+      <div class="tip" style="font-size:1.75cqw"><b>A person changed it</b> to open the results page directly (4 actions)</div>
+    </div>
+  </div>
+  <p class="src">Power Automate for desktop, real screen (2026-10-25)</p>
+  <div style="position:absolute;left:6cqw;bottom:7.4cqh;font-size:1.05cqw;color:#9aa6b8;font-weight:700">Note: fully close Edge before ▶ / open slides in Chrome / URL fixed to 2026/10/26</div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="demo" style="background:#e8891c">▶ Demo<span style="font-size:1.5cqw;font-weight:700">Run PAD</span></span><span class="side pad"><img src="assets/powerautomate.png" alt="">Now: PAD</span></div>
+<img class="mascot" src="assets/irasutoya/gariben_upper.png" alt="">
+<div class="nextbar">Next ▶ <b>Computer use: ask in one sentence</b></div>
+</section>
+<section data-ch="1" data-sub="0" class="slide withmascot" data-title="Computer use: ask in a sentence" data-note="<b>12:45</b> In Computer use, I only wrote this one sentence in the instructions box. No elements specified. AI decides where to click by looking at the screen when it runs. It runs in a browser inside a provided virtual PC. The model is Claude Sonnet 4.5."><h2 style="display:inline-block"><img src="assets/copilotstudio.png" class="logo" alt="Copilot Studio"> Computer use: ask in one sentence</h2>
+  <div class="shotcol" style="height:20cqh;margin-top:1.6cqh"><div class="shotbox"><img src="shots/exp/cu-instr-pa45.png" alt=""></div><p class="cap">All I wrote in the instructions box: this one sentence (real screen)</p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;margin-top:2cqh;height:26cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/real/cu-home-card.png" alt=""></div><p class="cap">"コンピューターを使用するエージェント" (Computer-using agent)</p></div>
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/real/cu-machine.png" alt=""></div><p class="cap">Runs on: hosted browser (virtual PC)</p></div>
+  </div>
+  <p class="src">Copilot Studio, real screen (2026-08-14, 2026-10-24) / Model: Claude Sonnet 4.5</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>Computer use loops: capture → think → click</b></div>
+</section>
+<section data-ch="1" data-sub="0" class="slide withmascot sky" data-title="What happens inside Computer use" data-note="<b>13:45</b> [Demo] In the other Copilot Studio window, check the instructions say PowerAutomate45, then press Test directly. Note the time. Show the AI's reasoning flowing on the left for about a minute, then move on while it runs (don't stop it). → Come back to the result on slide 19. When it runs, the AI's reasoning flows on the left in English. It opened connpass. A translation popup appeared, so it closes it. It sees the search box and clicks it. Types PowerAutomate45. Capture the screen, think, click. One step at a time, until done. Where to click is decided on the spot, every run."><h2 style="display:inline-block">Computer use loops: "capture → think → click"</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:2cqw;margin-top:1.4cqh;height:52cqh;align-items:center">
+    <div><svg class="arch" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fd6"/></marker></defs>
+  <circle cx="320" cy="160" r="112" fill="none" stroke="#d9cdf6" stroke-width="14"/>
+  <rect x="235" y="8" width="170" height="64" rx="14" fill="#fff" stroke="#7a4fd6" stroke-width="3"/><text x="320" y="49" text-anchor="middle" font-size="27" font-weight="800" fill="#142A5C">① Capture screen</text>
+  <rect x="440" y="196" width="190" height="64" rx="14" fill="#fff" stroke="#7a4fd6" stroke-width="3"/><text x="535" y="237" text-anchor="middle" font-size="27" font-weight="800" fill="#142A5C">② Think</text>
+  <rect x="10" y="196" width="190" height="64" rx="14" fill="#fff" stroke="#7a4fd6" stroke-width="3"/><text x="105" y="237" text-anchor="middle" font-size="27" font-weight="800" fill="#142A5C">③ Click / type</text>
+  <path d="M410 60 Q 500 90 520 190" fill="none" stroke="#7a4fd6" stroke-width="5" marker-end="url(#al)"/>
+  <path d="M440 250 Q 320 320 205 250" fill="none" stroke="#7a4fd6" stroke-width="5" marker-end="url(#al)"/>
+  <path d="M110 190 Q 140 90 230 60" fill="none" stroke="#7a4fd6" stroke-width="5" marker-end="url(#al)"/>
+  <text x="320" y="152" text-anchor="middle" font-size="26" font-weight="800" fill="#7a4fd6">Until done</text>
+  <text x="320" y="186" text-anchor="middle" font-size="26" font-weight="800" fill="#7a4fd6">repeat</text>
+</svg></div>
+    <div class="shotcol" style="height:100%"><div class="shotbox"><img src="shots/exp/cu-log-start.png" alt=""></div><p class="cap">AI reasoning on the left (real screen)</p></div>
+  </div>
+  <p class="src">Copilot Studio test pane (2026-10-24)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="demo" style="background:#7a4fd6">▶ Demo<span style="font-size:1.5cqw;font-weight:700">Run Computer use (PowerAutomate45)</span></span><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>Chapter 2: A rough request</b></div>
+</section>
+<section data-ch="2" data-sub="0" class="slide navy chapdoor" data-title="Chapter 2: A rough request" data-note="<b>15:05</b> Three takeaways from Chapter 1. With PAD, a person decided where to click when building it. AI decides on the spot, every run. The difference is when, and who, makes the decisions. Now Chapter 2. What happens when you give Computer use a rough one-sentence request? I asked in two ways. A normal request. And a request for something that doesn't exist yet."><div class="goal">Today's goal: <b>find the point of PAD when AI can operate the screen</b></div>
+  <div class="no">Chapter 2　A rough request</div>
+  <div class="qq">I gave Computer use<br>a rough one-sentence request</div>
+  <div class="prev pts"><div class="dl">What Chapter 1 showed</div><div class="dp"><span class="k">PAD</span><span>Where to click is <b>decided by a person when building</b></span></div><div class="dp"><span class="k">AI</span><span>Where to click is <b>decided on the spot, every run</b></span></div><div class="dp"><span class="k">So</span><span>The difference: <b>when, and who, decides</b></span></div></div>
+  <img src="assets/irasutoya/duo_pair.png" alt="" style="position:absolute;right:4cqw;bottom:8cqh;height:24cqh;filter:drop-shadow(.25cqw .25cqw 0 #fff) drop-shadow(-.25cqw .25cqw 0 #fff) drop-shadow(.25cqw -.25cqw 0 #fff) drop-shadow(-.25cqw -.25cqw 0 #fff)">
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>A rough one-sentence request: the answer was right</b></div>
+</section>
+<section data-ch="2" data-sub="0" class="slide withmascot" data-title="Result of a rough request" data-note="<b>15:30</b> [Demo result] Go back to the other window and show the result of the run started on slide 17. If it's done, check whether the answer is right. If it's still running, just show where it's looking now and move on while it runs (check again after slide 20). I asked with one rough sentence. All I wrote in the instructions: open connpass, search PowerAutomate45, record the next event's date and URL. Nothing about where to click, what to do with 0 hits, or how to check. That matters later. The answer was correct. Session 33, October 29 from 20:15, the URL, even the sign-up status. 11 steps. 5 credits a step, so 55 credits. At the pack price, about 66 yen per run. A one-minute task for a person."><h2 style="display:inline-block">A rough one-sentence request: the answer was right</h2>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:1.2cqw;align-items:center;margin-top:1.2cqh;background:#fff;border:3px solid #7a4fd6;border-radius:1cqw;padding:1.1cqh 1.4cqw">
+    <div style="font-size:1.5cqw;font-weight:800;color:#fff;background:#7a4fd6;border-radius:.6cqw;padding:.6cqh .8cqw;line-height:1.4;text-align:center">The request<br>(that's all)</div>
+    <div><div style="font-size:2.05cqw;font-weight:800;color:var(--navy);line-height:1.5">Open https://connpass.com, search for "PowerAutomate45", and record the date and URL of the next event.</div>
+    <div style="font-size:1.5cqw;font-weight:700;color:#c0392b;margin-top:.3cqh">Nothing about where to click, what to do with 0 hits, or how to check</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:2cqw;margin-top:1.4cqh;height:25cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu-answer-pa45.png" alt=""></div><p class="cap">Final answer (real screen)</p></div>
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu-final-page.png" alt=""></div><p class="cap">Event page it opened</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;margin-top:1.4cqh">
+    <div class="card cu" style="padding:1cqh .8cqw;text-align:center"><div class="lab" style="justify-content:center;font-size:1.7cqw">Answer</div><div class="big" style="font-size:3cqw;margin-top:.4cqh">Correct</div></div>
+    <div class="card cu" style="padding:1cqh .8cqw;text-align:center"><div class="lab" style="justify-content:center;font-size:1.7cqw">Steps</div><div class="big" style="font-size:3cqw;margin-top:.4cqh">11</div></div>
+    <div class="card cu" style="padding:1cqh .8cqw;text-align:center"><div class="lab" style="justify-content:center;font-size:1.7cqw">Credits</div><div class="big" style="font-size:3cqw;margin-top:.4cqh">55</div><div class="d" style="font-size:1.6cqw;margin-top:.2cqh">≈¥66</div></div>
+  </div>
+  <p class="src">Measured 2026-10-24. 5 credits per step = Microsoft Learn computer-use (Claude Sonnet 4.5 = standard) / Test runs also consume credits (checked in admin center) / ¥ = pack price, 25,000 credits for ¥29,985</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="demo" style="background:#16a34a">↩ Demo result<span style="font-size:1.5cqw;font-weight:700">Run started on slide 17</span></span><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>But midway, it left the answer and went back and forth</b></div>
+</section>
+<section data-ch="2" data-sub="0" class="slide withmascot sky" data-title="Left the answer, went back and forth" data-note="<b>16:45</b> But look at the middle: it went back and forth. The first search gave 2 hits. Filtered to upcoming events only, with the answer, Session 33, at the top. It had reached the right screen. But it clicked the thumbnail instead of the title, went back, and landed on a 37-hit page without the filter. All past sessions listed. From there the AI scrolled, went to page 2, changed the sort order, and searched again while reading dates. In the address bar, the date filter is there at first, and gone later."><h2 style="display:inline-block">But midway, it left the answer and <span class="accent">went back and forth</span></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;margin-top:1.4cqh;height:44cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu-2events.png" alt=""></div><p class="cap">First search: <b class='accent'>2 hits</b> (upcoming only). The answer is here</p></div>
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu-37events.png" alt=""></div><p class="cap">Misclick, then back: <b style='color:#c0392b'>37 hits</b> (all past sessions)</p></div>
+  </div>
+  <div class="tip" style="margin-top:2cqh;font-size:2cqw">Address bar: first <b>with a date filter</b> → later <b>no filter</b>. Then it scrolled, went to page 2, re-sorted to search again</div>
+  <p class="src">Copilot Studio test pane (2026-10-24)</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>Looping, sometimes without stopping</b></div>
+</section>
+<section data-ch="2" data-sub="0" class="slide withmascot sky" data-title="Looping, sometimes without stopping" data-note="<b>18:25</b> One more. Same rough sentence, but I changed only the search word, to a course name with no events yet: コパスタ45 (Copasta 45). The right answer is "not found." But the AI went back and forth between the 0-hit screen and the search box, changing the search word, re-picking the autocomplete suggestion, and landing on 0 hits again, over and over. It showed no sign of finishing, so a person stopped it. Three runs that day: 355 credits, about 426 yen. Most of it was this back and forth. A one-minute task for a person."><h2 style="display:inline-block">Looping, <span class="accent">sometimes without stopping</span></h2>
+  <p style="font-size:1.8cqw;color:var(--navy);font-weight:800;margin-top:.2cqh">Same sentence, only the search word changed to <b>a course with no events yet</b> (コパスタ45)</p>
+  <div style="display:grid;grid-template-columns:.9fr 1.25fr;gap:2cqw;margin-top:1cqh;height:34cqh">
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu3b-log-loop.png" alt=""></div><p class="cap">The same thought repeats (real screen)</p></div>
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu3b-screen.png" alt=""></div><p class="cap">The screen stays at 0 hits</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:1.4cqw;margin-top:1.6cqh;align-items:stretch">
+    <div class="tip" style="font-size:1.8cqw">Change the search word → re-pick "コパスタ45" from suggestions → 0 hits → again... <b>No sign of finishing; a person stopped it</b></div>
+    <div class="card" style="border-color:#c0392b;padding:1cqh 1cqw;text-align:center;justify-content:center"><div class="d" style="font-size:1.5cqw;margin:0">Credits used in 3 runs that day</div><div class="big" style="font-size:3.2cqw;color:#c0392b;margin-top:.2cqh">355 (≈¥426)</div></div>
+  </div>
+  <p class="src">Copilot Studio test pane (2026-10-24, stopped around 22:0x–22:11) / usage in admin center</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>Chapter 3: Why</b></div>
+</section>
+<section data-ch="3" data-sub="0" class="slide navy chapdoor" data-title="Chapter 3: Why" data-note="<b>20:20</b> Chapter 3. Why does it go back and forth? I broke it into three points."><div class="goal">Today's goal: <b>find the point of PAD when AI can operate the screen</b></div>
+  <div class="no">Chapter 3　Why</div>
+  <div class="qq">Why does it go<br>back and forth?</div>
+  <div class="prev">What Chapter 2 showed: a rough request still reaches the answer. But it goes <b>back and forth</b>, sometimes <b>never stops</b>, and that adds <b>cost</b></div>
+  <img src="assets/irasutoya/duo_pair.png" alt="" style="position:absolute;right:4cqw;bottom:8cqh;height:24cqh;filter:drop-shadow(.25cqw .25cqw 0 #fff) drop-shadow(-.25cqw .25cqw 0 #fff) drop-shadow(.25cqw -.25cqw 0 #fff) drop-shadow(-.25cqw -.25cqw 0 #fff)">
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>AI thinks from zero every time, so the path changes every time</b></div>
+</section>
+<section data-ch="3" data-sub="1" class="slide" data-title="Point 1: AI thinks from zero every time" data-note="<b>20:40</b> Point 1. AI thinks from zero every time, so the path changes every time. Even with the rough request, it reached the answer screen once, then let go of it and took a detour. PAD does the thinking about where to click once, when it's built. After that it takes the same path every time. AI rethinks every run, so the more it gets lost, the more steps and credits it uses. At work, it's the difference between explaining to a new hire out loud every time, and writing a procedure once and handing it over."><div><span style="display:inline-block;font-size:1.7cqw;font-weight:800;color:#fff;background:#c0392b;border-radius:2cqw;padding:.5cqh 1.4cqw">Point 1</span></div>
+  <h2 style="display:inline-block;margin-top:.8cqh">AI <span class='accent'>thinks from zero every time</span>. So the path changes every time</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6cqw;margin-top:1.4cqh;height:50cqh">
+    <div style="min-height:0;display:flex;flex-direction:column"><div style="background:#fff;border-radius:1cqw;padding:1.6cqh 1.4cqw;flex:1;display:flex;flex-direction:column;justify-content:space-around">
+  <div style="font-size:1.7cqw;font-weight:800;color:#0066FF;display:flex;align-items:center;gap:.6cqw"><img src="assets/powerautomate.png" style="width:2.4cqw;height:2.4cqw" alt="Power Automate Desktop">PAD: thinks only once, when built</div>
+  <div style="display:flex;gap:.4cqw"><div style="height:4.2cqh;width:36%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">Think 6 min 30 s</div><div style="height:4.2cqh;width:15%;background:#0066FF;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">Run</div><div style="height:4.2cqh;width:15%;background:#0066FF;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">Run</div><div style="height:4.2cqh;width:15%;background:#0066FF;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">Run</div><div style="font-size:1.3cqw;font-weight:800;color:#0066FF;align-self:center">...same path every time</div></div>
+  <div style="font-size:1.7cqw;font-weight:800;color:#7a4fd6;display:flex;align-items:center;gap:.6cqw;margin-top:1cqh"><img src="assets/copilotstudio.png" style="width:2.4cqw;height:2.4cqw" alt="Copilot Studio">AI: thinks from zero on every run</div>
+  <div style="display:flex;gap:.4cqw;align-items:center"><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div></div>
+  <div style="display:flex;gap:.4cqw;align-items:center"><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div></div>
+  <div style="display:flex;gap:.4cqw;align-items:center"><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div><div style="height:4.2cqh;width:9%;background:#c0392b;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">T</div><div style="height:4.2cqh;width:9%;background:#7a4fd6;border-radius:.5cqw;color:#fff;font-size:1.4cqw;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">C</div></div>
+</div></div>
+    <div style="display:flex;flex-direction:column;gap:1cqh;justify-content:center">
+      <div style="background:#fff;border-left:.6cqw solid #7a4fd6;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#7a4fd6">What happened with the rough request</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh">Same task, but AI took <b>a different path each time</b>. It let go of the answer screen and took a detour</div></div></div>
+      <div style="background:#fff;border-left:.6cqw solid #c0392b;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#c0392b">So</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh">PAD <b>does its thinking when built</b>. AI <b>rethinks on every run</b></div></div></div>
+      <div style="background:#fff;border-left:.6cqw solid #16a34a;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#16a34a">At work, it's like</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh"><b>Explaining out loud every time</b> to a new hire, or <b>writing a procedure once</b></div></div><img src="assets/irasutoya/manual_man.png" alt="" style="height:7.4cqh;width:auto;object-fit:contain;flex:none"></div>
+    </div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>What isn't written, AI fills in on the spot</b></div>
+</section>
+<section data-ch="3" data-sub="2" class="slide withmascot sky" data-title="Point 2: AI fills in what isn't written" data-note="<b>22:10</b> Point 2. What isn't written, AI fills in on the spot. In the looping case, after seeing 0 hits, the AI changed the search word itself to "コパスタ". Why? Its reasoning says: "No results for the exact name. I'll try another search approach." The instruction was: search コパスタ45 and record the next event's date and URL. The AI read this assuming an event exists. So it took 0 hits not as the answer, but as a failed search. Trying to be helpful, it shortened the search word and kept searching. In August it opened another group's event that way; in the second October run, it kept re-picking コパスタ45 from the suggestions and landing on 0 hits, until a person stopped it. What to do with 0 hits was not in the instruction. A rough sentence doesn't say where to click, what to do with 0 hits, or how to check. AI fills that in on the spot each time, so it goes back and forth. (This is my reading of the AI's reasoning log.)"><div><span style="display:inline-block;font-size:1.7cqw;font-weight:800;color:#fff;background:#c0392b;border-radius:2cqw;padding:.5cqh 1.4cqw">Point 2</span></div>
+  <h2 style="display:inline-block;margin-top:1cqh">What isn't written, <span class="accent">AI fills in on the spot</span></h2>
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:1.8cqw;margin-top:1.2cqh">
+    <div style="display:flex;flex-direction:column;gap:1.1cqh">
+      <div class="aiq" style="font-size:1.65cqw"><span class="who">AI reasoning (Aug 14, verbatim)</span>Searching for the exact name "コパスタ45" <b>returns no results</b>. <b>I'll try another search approach</b>.</div>
+      <div class="aiq" style="font-size:1.65cqw"><span class="who">AI reasoning (Oct 24, run 2, verbatim)</span>No matching events found. <b>I'll change the search keyword. Let's search just "コパスタ".</b></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.6cqh;font-size:1.75cqw;font-weight:800;color:var(--navy)">
+      <div class="card" style="padding:1cqh 1.2cqw;border-color:#7a4fd6;font-size:1.6cqw">Instruction: "Search コパスタ45 and<br><b>record the next event's date and URL</b>"</div>
+      <div style="text-align:center;color:#e8891c">▼</div>
+      <div class="card" style="padding:1cqh 1.2cqw;border-color:#7a4fd6">AI read it <b style="color:#c0392b">assuming "an event exists"</b></div>
+      <div style="text-align:center;color:#e8891c">▼</div>
+      <div class="card" style="padding:1cqh 1.2cqw;border-color:#7a4fd6">It took 0 hits not as "the answer" but as <b style="color:#c0392b">"a failed search"</b>, and helpfully kept searching</div>
+    </div>
+  </div>
+  <div class="tip" style="margin-top:1.4cqh;font-size:1.8cqw">A rough sentence doesn't say <b>where to click, what to do with 0 hits, or how to check</b>. AI fills that in on the spot each time, so it goes <b>back and forth</b></div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>PAD stops and tells you. AI doesn't stop</b></div>
+</section>
+<section data-ch="3" data-sub="3" class="slide sky" data-title="Point 3: PAD stops and tells you" data-note="<b>24:05</b> Point 3. PAD stops and tells you. AI doesn't stop. During prep, PAD stopped because it couldn't find the search box. The error showed where it stopped, so I could fix it. AI kept going even with 0 hits, changing how it searched, until a person stopped it. Stopping means it calls out to a person: "check this." At work, it's the difference between a new hire who comes to ask when unsure, and one who silently does it their own way."><div><span style="display:inline-block;font-size:1.7cqw;font-weight:800;color:#fff;background:#c0392b;border-radius:2cqw;padding:.5cqh 1.4cqw">Point 3</span></div>
+  <h2 style="display:inline-block;margin-top:.8cqh">PAD <span class='accent'>stops and tells you</span>. AI doesn't stop</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6cqw;margin-top:1.4cqh;height:50cqh">
+    <div style="min-height:0;display:flex;flex-direction:column"><div style="display:grid;grid-template-columns:1fr 1fr;gap:1cqw;flex:1;min-height:0">
+  <div class="shotcol"><div style="font-size:1.6cqw;font-weight:800;color:#0066FF;margin-bottom:.6cqh"><img src="assets/powerautomate.png" style="width:2.2cqw;height:2.2cqw;vertical-align:-.5cqw" alt="Power Automate Desktop"> PAD: stopped and told me</div><div class="shotbox"><img src="shots/exp/pad-error-detail.png" alt=""></div><p class="cap">"フォーム フィールドが見つかりません" (Form field not found)</p></div>
+  <div class="shotcol"><div style="font-size:1.6cqw;font-weight:800;color:#7a4fd6;margin-bottom:.6cqh"><img src="assets/copilotstudio.png" style="width:2.2cqw;height:2.2cqw;vertical-align:-.5cqw" alt="Copilot Studio"> AI: kept looping at 0 hits</div><div class="shotbox"><img src="shots/exp/cu3b-screen.png" alt=""></div><p class="cap">No sign of finishing; a person stopped it</p></div>
+</div></div>
+    <div style="display:flex;flex-direction:column;gap:1cqh;justify-content:center">
+      <div style="background:#fff;border-left:.6cqw solid #7a4fd6;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#7a4fd6">What happened with the rough request</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh">In prep, PAD couldn't find the search box and <b>stopped</b>. AI <b>kept searching</b> even at 0 hits</div></div></div>
+      <div style="background:#fff;border-left:.6cqw solid #c0392b;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#c0392b">So</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh">Stopping = <b>calling out to a person: "check this"</b></div></div></div>
+      <div style="background:#fff;border-left:.6cqw solid #16a34a;border-radius:.6cqw;padding:1cqh 1.1cqw;display:flex;gap:.9cqw;align-items:center"><div style="flex:1"><div style="font-size:1.35cqw;font-weight:800;color:#16a34a">At work, it's like</div><div style="font-size:1.72cqw;font-weight:700;color:var(--navy);line-height:1.5;margin-top:.2cqh">A new hire who <b>comes to ask</b>, vs. one who <b>silently does it their own way</b></div></div><img src="assets/irasutoya/kaisya_komaru_man.png" alt="" style="height:7.4cqh;width:auto;object-fit:contain;flex:none"></div>
+    </div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>Chapter 4: The point of PAD</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide navy chapdoor" data-title="Chapter 4: The point of PAD" data-note="<b>25:45</b> Three takeaways from Chapter 3. AI thinks from zero every time, so the path changes every time. What isn't written, AI fills in on the spot. PAD stops and tells you; AI doesn't stop. Now Chapter 4. Finally, the answer to today's question. When AI can operate the screen, what is the point of PAD?"><div class="goal">Today's goal: <b>find the point of PAD when AI can operate the screen</b></div>
+  <div class="no">Chapter 4　The point of PAD</div>
+  <div class="qq">When AI can operate the screen,<br>what is the point of PAD?</div>
+  <div class="prev pts"><div class="dl">What Chapter 3 showed</div><div class="dp"><span class="k">1</span><span>AI <b>thinks from zero every time</b>. So the path changes</span></div><div class="dp"><span class="k">2</span><span>What isn't written, <b>AI fills in on the spot</b></span></div><div class="dp"><span class="k">3</span><span>PAD <b>stops and tells you</b>. AI doesn't stop</span></div></div>
+  <img src="assets/irasutoya/duo_pair.png" alt="" style="position:absolute;right:4cqw;bottom:8cqh;height:24cqh;filter:drop-shadow(.25cqw .25cqw 0 #fff) drop-shadow(-.25cqw .25cqw 0 #fff) drop-shadow(.25cqw -.25cqw 0 #fff) drop-shadow(-.25cqw -.25cqw 0 #fff)">
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="nextbar">Next ▶ <b>My mentor's words were the answer for the AI era</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide withmascot navy" data-title="My mentor's words were the answer for the AI era" data-note="<b>26:05</b> Back to my mentor's words from the start. Map the process, cut the waste, write each step in Excel, down to every click. These three, which felt like a detour back then, prevented exactly where AI stumbled in today's experiment. The skill needed in the AI era was what my mentor taught me first. In other words, the point of PAD in the age of AI is that it trains you to take stock of work, cut it down to what's right, and put it into words. People often say prompt writing is what matters in the AI era. But what goes into a prompt is exactly the words you write after doing these three."><p style="font-size:2cqw;color:#cfd8e8">Back to where we started</p>
+  <h1 style="font-size:4cqw;margin-top:1.4cqh;line-height:1.4">My mentor's words were <span class="accent">the answer for the AI era</span></h1>
+  <div style="display:grid;grid-template-columns:1fr 5cqw 1fr;gap:0;margin-top:2.6cqh;align-items:stretch">
+    <div style="background:#fffbe6;border-radius:1cqw;padding:1.6cqh 1.4cqw">
+      <div style="font-size:1.7cqw;font-weight:800;color:#b25f00">What my mentor told me when I started PAD</div>
+      <div style="display:flex;flex-direction:column;gap:1.2cqh;margin-top:1.2cqh;font-size:2.1cqw;font-weight:800;color:var(--navy)">
+        <div>① Map the process</div><div>② Cut the waste</div><div>③ Write each step in Excel<br><span style="font-size:1.6cqw;color:#b25f00">(down to every click)</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:space-around;align-items:center;font-size:3.4cqw;font-weight:800;color:var(--accent2)"><div>=</div><div>=</div><div>=</div></div>
+    <div style="background:#fff;border-radius:1cqw;padding:1.6cqh 1.4cqw">
+      <div style="font-size:1.7cqw;font-weight:800;color:#0066FF">What today's experiment showed</div>
+      <div style="display:flex;flex-direction:column;gap:1.2cqh;margin-top:1.2cqh;font-size:2.1cqw;font-weight:800;color:var(--navy)">
+        <div><span style="color:#0066FF">Take stock</span>: list everything you do</div><div><span style="color:#c0392b">Cut &amp; refine</span>: settle every ambiguity</div><div><span style="color:#16a34a">Put into words</span>: words that work the same for anyone<br><span style="font-size:1.6cqw;color:var(--light)">= good instructions for AI</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:2cqh;font-size:2cqw;font-weight:800;color:#fff;background:rgba(255,255,255,.1);border-left:.5cqw solid var(--accent2);padding:1cqh 1.4cqw">What people call "prompt writing" is <span style="color:#ffd23f">the words you write after these three</span></div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side pad"><img src="assets/powerautomate.png" alt="">Now: PAD</span></div>
+<img class="mascot" src="assets/irasutoya/gariben_upper.png" alt="">
+<div class="nextbar">Next ▶ <b>My mentor's Excel table would have prevented AI's stumbles</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide withmascot" data-title="My mentor's Excel table would have prevented AI's stumbles" data-note="<b>27:15</b> Written in Excel the way my mentor said, today's task looks like this. One row, one action, down to every click. The text to type is PowerAutomate45, and you don't change it. After searching, check there are 2 upcoming hits. If 0, stop here. After reading the date, check it's a PA45 session. The 4 colored cells are where AI stumbled today. It let go of the shortcut, changed the search word, kept looping, and answered without checking. All four were prevented the moment this table was written. And this table becomes a PAD flow as is, and also instructions for AI."><h2 style="display:inline-block">My mentor's Excel table <span class="accent">would have prevented AI's stumbles</span></h2>
+  <div style="margin-top:1.2cqh"><div style="border:2px solid #107c41;border-radius:.8cqw;overflow:hidden;background:#fff">
+  <div style="background:#107c41;color:#fff;font-size:1.5cqw;font-weight:800;padding:.6cqh 1cqw">PA45の次回を調べる_手順.xlsx</div>
+  <table class="xls">
+    <tr class="colh"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+    <tr class="hd"><th>1</th><td>Screen</td><td>Action</td><td>Target</td><td>Input / value</td><td>Check / where to stop</td></tr>
+    <tr><th>2</th><td>Edge</td><td><b>Open</b></td><td>connpass</td><td>https://connpass.com/</td><td>Top page shown?</td></tr>
+    <tr><th>3</th><td>Top</td><td><b>Click</b></td><td>Search box</td><td>―</td><td>―</td></tr>
+    <tr><th>4</th><td>Top</td><td><b>Type</b></td><td>Search box</td><td style="background:#7a4fd622;outline:3px solid #7a4fd6;outline-offset:-3px"><span style="display:inline-block;background:#7a4fd6;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;margin-right:.4cqw">②</span>PowerAutomate45 (do not change)</td><td>―</td></tr>
+    <tr><th>5</th><td>Top</td><td><b>Click</b></td><td>🔍 button</td><td>―</td><td style="background:#0066FF22;outline:3px solid #0066FF;outline-offset:-3px"><span style="display:inline-block;background:#0066FF;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;margin-right:.4cqw">①</span>Upcoming only, 2 hits?</td></tr>
+    <tr><th>6</th><td>Results</td><td><b>Click</b></td><td>First title</td><td>―</td><td style="background:#c0392b22;outline:3px solid #c0392b;outline-offset:-3px"><span style="display:inline-block;background:#c0392b;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;margin-right:.4cqw">③</span>If 0 hits, stop here</td></tr>
+    <tr><th>7</th><td>Event</td><td><b>Read</b></td><td>Date and time</td><td>―</td><td style="background:#16a34a22;outline:3px solid #16a34a;outline-offset:-3px"><span style="display:inline-block;background:#16a34a;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;margin-right:.4cqw">④</span>Check it is a PA45 session</td></tr>
+    <tr><th>8</th><td>―</td><td><b>Show</b></td><td>Message</td><td>Date and URL</td><td>―</td></tr>
+  </table>
+</div></div>
+  <div style="display:flex;gap:1.4cqw;align-items:center;margin-top:1.2cqh;white-space:nowrap">
+    <div style="font-size:1.5cqw;font-weight:800;color:#7a4fd6">AI's stumbles:</div>
+    <div style="display:flex;align-items:center;gap:.6cqw;font-size:1.6cqw;font-weight:800;color:var(--navy)"><span style="display:inline-block;background:#0066FF;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;flex:none">①</span>Let go of the shortcut</div><div style="display:flex;align-items:center;gap:.6cqw;font-size:1.6cqw;font-weight:800;color:var(--navy)"><span style="display:inline-block;background:#7a4fd6;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;flex:none">②</span>Changed the search word</div><div style="display:flex;align-items:center;gap:.6cqw;font-size:1.6cqw;font-weight:800;color:var(--navy)"><span style="display:inline-block;background:#c0392b;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;flex:none">③</span>Kept looping</div><div style="display:flex;align-items:center;gap:.6cqw;font-size:1.6cqw;font-weight:800;color:var(--navy)"><span style="display:inline-block;background:#16a34a;color:#fff;border-radius:50%;width:2.2cqw;height:2.2cqw;line-height:2.2cqw;text-align:center;font-size:1.3cqw;flex:none">④</span>Answered without checking</div>
+  </div>
+  <div class="tip" style="margin-top:1.2cqh;font-size:1.9cqw">This table becomes <b>a PAD flow</b> as is, and also <b>instructions for AI</b></div>
+  <p class="src">Today's task, written the way my mentor taught</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side pad"><img src="assets/powerautomate.png" alt="">Now: PAD</span></div>
+<img class="mascot" src="assets/irasutoya/gariben_upper.png" alt="">
+<div class="nextbar">Next ▶ <b>Given my mentor's steps, it answered without a detour</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide withmascot sky" data-title="Result with my mentor's steps (real screen)" data-note="<b>29:05</b> Finally, one more try. I turned my mentor's table into 13 steps, one action per line, and put them in the Computer use instructions box. That's the screen on the left. Same model, Claude Sonnet 4.5, same search word, PowerAutomate45. In the middle is the AI's reasoning. The search box suggested PowerAutomate45, but it said the instructions say not to pick from suggestions, and typed it itself. The search gave 2 hits. With the rough request, it clicked the thumbnail here and ended up on the 37-hit page. This time the steps say to click the title text, not the thumbnail. The first click didn't change the page, so it clicked the title text again. Then it answered: October 29 from 20:15, with the URL. It never went to the 37-hit page. (Measured by Haru, 2026-10-26 around 12:09–12:11. One run.)"><h2 style="display:inline-block">Given my mentor's steps, <span class="accent">it answered without a detour</span></h2>
+  <div style="display:grid;grid-template-columns:.95fr .85fr .75fr;gap:1.2cqw;margin-top:1.2cqh;height:44cqh">
+    <div style="display:flex;flex-direction:column;gap:.6cqh;min-height:0">
+      <div class="shotcol" style="flex:1;min-height:0"><div class="shotbox"><img src="shots/exp/cu5-instr.png" alt=""></div></div>
+      <div class="shotcol" style="flex:1;min-height:0"><div class="shotbox"><img src="shots/exp/cu5-instr2.png" alt=""></div><p class="cap">The 13 lines in the instructions box (real screen)</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.6cqh;min-height:0">
+      <div class="shotcol" style="flex:.75;min-height:0"><div class="shotbox"><img src="shots/exp/cu5-think1.png" alt=""></div></div>
+      <div class="shotcol" style="flex:1.25;min-height:0"><div class="shotbox"><img src="shots/exp/cu5-think2.png" alt=""></div><p class="cap">AI reasoning (real screen)</p></div>
+    </div>
+    <div class="shotcol" style=""><div class="shotbox"><img src="shots/exp/cu5-page.png" alt=""></div><p class="cap">Last page opened = Session 33</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;margin-top:1.6cqh">
+    <div class="card" style="padding:1cqh 1cqw;border-color:#16a34a;flex-direction:row;align-items:center;gap:.8cqw"><span style="flex:none;font-size:1.5cqw;font-weight:800;color:#fff;background:#16a34a;border-radius:50%;width:2.6cqw;height:2.6cqw;display:flex;align-items:center;justify-content:center">1</span><span style="font-size:1.6cqw;font-weight:800;color:var(--navy);line-height:1.45">Typed it instead of picking a suggestion (as instructed)</span></div>
+    <div class="card" style="padding:1cqh 1cqw;border-color:#16a34a;flex-direction:row;align-items:center;gap:.8cqw"><span style="flex:none;font-size:1.5cqw;font-weight:800;color:#fff;background:#16a34a;border-radius:50%;width:2.6cqw;height:2.6cqw;display:flex;align-items:center;justify-content:center">2</span><span style="font-size:1.6cqw;font-weight:800;color:var(--navy);line-height:1.45">Stayed on the 2-hit page and clicked the title text</span></div>
+    <div class="card" style="padding:1cqh 1cqw;border-color:#16a34a;flex-direction:row;align-items:center;gap:.8cqw"><span style="flex:none;font-size:1.5cqw;font-weight:800;color:#fff;background:#16a34a;border-radius:50%;width:2.6cqw;height:2.6cqw;display:flex;align-items:center;justify-content:center">3</span><span style="font-size:1.6cqw;font-weight:800;color:var(--navy);line-height:1.45">Correct: 10/29 from 20:15, with URL</span></div>
+  </div>
+  <p class="src">Copilot Studio test pane (2026-10-26 around 12:09–12:11, Claude Sonnet 4.5, one run). Same search word and model as the rough request</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side cu"><img src="assets/copilotstudio.png" alt="">Now: Computer use</span></div>
+<img class="mascot" src="assets/irasutoya/gal_o_man.png" alt="">
+<div class="nextbar">Next ▶ <b>My mentor's steps, given to Computer use</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide blackout" data-title="My mentor's steps, given to Computer use" data-note="<b>30:35</b> (Pause) Given my mentor's steps, Computer use got it right. The skill PAD trains, settling the work and putting it into words, becomes the skill to run AI."><img class="bo-fig" src="assets/irasutoya/duo_akusyu.png" alt="" style="height:auto;width:40cqw;right:3cqw;bottom:18cqh;filter:drop-shadow(.3cqw .3cqw 0 #fff) drop-shadow(-.3cqw .3cqw 0 #fff) drop-shadow(.3cqw -.3cqw 0 #fff) drop-shadow(-.3cqw -.3cqw 0 #fff)">
+  <div class="bo-txt" style="max-width:52cqw">
+    <div class="bo-small">So</div>
+    <div style="font-size:3.2cqw;font-weight:900;color:#fff;line-height:1.45;margin-top:1.6cqh">I gave my mentor's steps<br>to Computer use...</div>
+    <div class="bo-big" style="font-size:6.4cqw;margin-top:3cqh;color:#ffd23f">It got it right</div>
+    <div style="font-size:1.55cqw;color:#9aa3b2;font-weight:700;margin-top:3.4cqh;line-height:1.7">Turned the mentor's table into 13 steps<br>→ no suggestion picked, clicked the title, <b style="color:#fff">correct</b> (measured 10/26)</div>
+  </div>
+<div class="nextbar">Next ▶ <b>PAD won't run until you decide</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide" data-title="PAD won't run until you decide" data-note="<b>31:35</b> Why does PAD train this skill? PAD won't run until you decide. Where to start, which element to click, what to type, what to do if something is missing. If even one thing is vague, you can't build it and it won't run. This time too, it stopped just because the search box's address was vague. AI is the opposite. Even with a course name that doesn't exist, it runs on with the vagueness. So it can't notice the vagueness itself. PAD doesn't allow vagueness, so it makes you practice deciding every time. And each time it stops, you learn "if this changes, it breaks," and fix it. You repeat this with every build, so you gain the habit of thinking ahead about where it could stop and what to do then: imagining failure. AI doesn't stop, so when you hand work to AI, you have to imagine this yourself and write it down first."><h2 style="display:inline-block"><img src="assets/powerautomate.png" class="logo" alt="Power Automate Desktop"> PAD <span class="accent">won't run until you decide</span></h2>
+  <div class="two" style="margin-top:2cqh">
+    <div class="card" style="padding:1.8cqh 1.4cqw"><div style="display:flex;align-items:center;gap:1.6cqw"><img src="assets/irasutoya/tomare.png" alt="" style="height:15cqh;object-fit:contain"><div><div class="lab" style="font-size:2.1cqw"><img src="assets/powerautomate.png" alt="Power Automate Desktop">PAD</div><div class="d" style="font-size:1.9cqw;line-height:1.65;margin-top:.6cqh">If one thing is vague,<br><b>it can't be built or run</b></div></div></div>
+      <div class="tip" style="margin-top:1.4cqh;font-size:1.7cqw">This time: the search box address was vague, so it <b>stopped</b></div></div>
+    <div class="card cu" style="padding:1.8cqh 1.4cqw"><div style="display:flex;align-items:center;gap:1.6cqw"><img src="assets/irasutoya/ai_robot_pc.png" alt="" style="height:15cqh;object-fit:contain"><div><div class="lab" style="font-size:2.1cqw"><img src="assets/copilotstudio.png" alt="Copilot Studio">AI</div><div class="d" style="font-size:1.9cqw;line-height:1.65;margin-top:.6cqh">Even when vague,<br><b>it runs on plausibly</b></div></div></div>
+      <div class="tip" style="margin-top:1.4cqh;font-size:1.7cqw">This time: with a course that doesn't exist, it <b>kept going</b></div></div>
+  </div>
+  <div class="tip" style="margin-top:1.8cqh;font-size:1.95cqw">Stop → find the cause → fix, every build. So you gain <b>the habit of asking "where could it stop?" first (imagining failure)</b></div>
+  <div style="margin-top:1.2cqh;font-size:1.8cqw;font-weight:800;color:#7a4fd6">AI doesn't stop, so you must <b style="color:#c0392b">write that foresight into the instructions</b></div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>The more reliable you make AI, the closer instructions get to steps</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide" data-title="The more reliable you make AI, the closer instructions get to steps" data-note="<b>33:05</b> One step further. To prevent AI's stumbles, what if we add those four points to the instructions? Where to start, what to type, where to stop, how to check. The more we add, the closer the instructions get to PAD steps. The more reliable you want AI to be, the more a person decides in advance. So handing work to AI isn't on or off; it's a dial of how much a person decides beforehand. My view: what, where to start, how far, and how to check are for people to decide. Anyone who has built PAD flows can already think this through. What we leave to AI is where to click. Seeing the screen and judging even when it changes: that's where AI is strong."><div><span style="display:inline-block;font-size:1.7cqw;font-weight:800;color:#fff;background:#7a4fd6;border-radius:2cqw;padding:.5cqh 1.4cqw">The point of PAD</span></div>
+  <h2 style="display:inline-block;margin-top:1cqh">The more reliable you make AI, <span class="accent">the closer instructions get to steps</span></h2>
+  <div style="margin-top:1cqh"><svg class="arch" viewBox="0 0 1200 360" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="1180" y2="0"><stop offset="0" stop-color="#7a4fd6"/><stop offset="1" stop-color="#0066FF"/></linearGradient>
+  <marker id="ag3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#142A5C"/></marker></defs>
+  <g font-weight="800">
+    <rect x="10" y="230" width="220" height="110" rx="14" fill="#efe7ff" stroke="#7a4fd6" stroke-width="3"/><text x="120" y="275" text-anchor="middle" font-size="28" fill="#7a4fd6">1-sentence request</text><text x="120" y="310" text-anchor="middle" font-size="21" fill="#142A5C">This experiment</text>
+    <rect x="245" y="185" width="220" height="155" rx="14" fill="#fff" stroke="#8a62dc" stroke-width="3"/><text x="355" y="225" text-anchor="middle" font-size="26" fill="#142A5C">+ Where to start</text><text x="355" y="255" text-anchor="middle" font-size="20" fill="#6b778a">Start URL conditions</text>
+    <rect x="480" y="140" width="220" height="200" rx="14" fill="#fff" stroke="#6a72e0" stroke-width="3"/><text x="590" y="180" text-anchor="middle" font-size="26" fill="#142A5C">+ What</text><text x="590" y="210" text-anchor="middle" font-size="20" fill="#6b778a">Don't change the search word</text>
+    <rect x="715" y="95" width="220" height="245" rx="14" fill="#fff" stroke="#3f6fe6" stroke-width="3"/><text x="825" y="135" text-anchor="middle" font-size="26" fill="#142A5C">+ Where to stop</text><text x="825" y="165" text-anchor="middle" font-size="20" fill="#6b778a">Stop at 0 hits</text>
+    <rect x="950" y="50" width="240" height="290" rx="14" fill="#dbe8ff" stroke="#0066FF" stroke-width="4"/><text x="1070" y="90" text-anchor="middle" font-size="26" fill="#142A5C">+ How to check</text><text x="1070" y="120" text-anchor="middle" font-size="20" fill="#6b778a">Return it with the URL</text>
+    <image href="assets/powerautomate.png" x="1040" y="160" width="60" height="60"/><text x="1070" y="255" text-anchor="middle" font-size="26" fill="#0066FF">Nearly the same as</text><text x="1070" y="285" text-anchor="middle" font-size="26" fill="#0066FF">PAD steps</text>
+  </g>
+  <line x1="20" y1="20" x2="1180" y2="20" stroke="url(#gl)" stroke-width="8" marker-end="url(#ag3)"/>
+  <text x="20" y="48" font-size="22" font-weight="800" fill="#7a4fd6">AI decides on the spot every time</text>
+  <text x="940" y="48" font-size="22" font-weight="800" fill="#0066FF" text-anchor="end">A person decides in advance</text>
+</svg></div>
+  <div class="tip" style="margin-top:1.2cqh;font-size:1.9cqw">Handing work to AI isn't on/off. It's a dial: <b>how much a person decides in advance</b>.<br>People decide <b>"what, and how far"</b>; AI handles <b>"where to click"</b></div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>The smarter AI gets, the more the skill to decide and put into words is worth</b></div>
+</section>
+<section data-ch="4" data-sub="0" class="slide navy" data-title="The smarter AI gets, the more this skill is worth" data-note="<b>34:35</b> Let me answer a common objection. If AI gets smarter, won't it do the right thing even with vague instructions? I think it's the opposite. The smarter it gets, the more smoothly and plausibly it proceeds even with vague instructions. Like the other group's event this time, you get fewer chances to notice mistakes. So the skill of taking stock, deciding, and putting it into words before you hand it over gets more valuable as AI gets smarter."><p style="font-size:2cqw;color:#cfd8e8">Common objection: "Once AI is smarter, won't vague be fine?"</p>
+  <h1 style="font-size:3.8cqw;margin-top:1.4cqh;line-height:1.45">The smarter AI gets,<br>the more <span class="accent">deciding and putting it into words</span> is worth</h1>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:2.4cqw;align-items:center;margin-top:3cqh">
+    <img src="assets/irasutoya/man_vs_ai.png" alt="" style="height:24cqh;object-fit:contain;background:#fff;border-radius:1cqw;padding:1cqh 1cqw">
+    <div style="display:flex;flex-direction:column;gap:1.4cqh">
+      <div style="font-size:2.1cqw;color:#fff;font-weight:700;line-height:1.6">The smarter it gets, even vague instructions<br><b style="color:var(--accent2)">run smoothly and plausibly</b></div>
+      <div style="font-size:2.1cqw;color:#fff;font-weight:700;line-height:1.6">→ You get <b style="color:var(--accent2)">fewer chances to notice mistakes</b><br><span style="font-size:1.6cqw;color:#cfd8e8">(like this time's "I found another event")</span></div>
+    </div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>PAD is where you train taking stock, cutting, and putting into words. That skill becomes your instructions for AI</b></div>
+</section>
+<section data-ch="5" data-sub="0" class="slide navy" data-title="Summary" data-note="<b>35:55</b> Summary. The point of PAD when AI can operate the screen. As work: you can give it jobs that should run the same every time and stop and tell you when something unexpected happens. As a skill: it trains you to take stock of work, cut the waste, and put it into words. You can use that directly when handing work to AI. My automation also started with PAD in 2022. What I gained on the non-IT front line was exactly this skill."><p style="font-size:2cqw;color:#cfd8e8">Summary: the point of PAD when AI can operate the screen</p>
+  <h1 style="font-size:3.6cqw;margin-top:1.6cqh;line-height:1.45">PAD is where you train <span class="accent">taking stock, cutting, and putting into words</span>.<br>That skill becomes your instructions for AI</h1>
+  <div class="two" style="margin-top:3cqh">
+    <div class="card" style="background:#fff;padding:1.6cqh 1.4cqw"><div class="lab" style="font-size:2cqw"><img src="assets/powerautomate.png" alt="Power Automate Desktop">As work</div><div class="d" style="font-size:1.85cqw;margin-top:.6cqh">Jobs that run the same every time and <b>should stop and tell you when something's off</b></div></div>
+    <div class="card cu" style="background:#fff;padding:1.6cqh 1.4cqw"><div class="lab" style="font-size:2cqw"><img src="assets/copilotstudio.png" alt="Copilot Studio">As a skill</div><div class="d" style="font-size:1.85cqw;margin-top:.6cqh">Deciding the work and putting it into words. <b>Use it directly with AI</b></div></div>
+  </div>
+  <p style="font-size:1.8cqw;color:#cfd8e8;margin-top:2.4cqh;font-weight:700">My automation also started with PAD in 2022. This is the skill I gained on the non-IT front line</p>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>3 takeaways: tomorrow, pick one task</b></div>
+</section>
+<section data-ch="5" data-sub="0" class="slide sky" data-title="3 takeaways" data-note="<b>36:55</b> Three takeaways. Tomorrow, pick one of your tasks and write down every step. Look at it, drop the steps you don't need, and settle anything vague. Finally, put it into words that work the same no matter who does it. That becomes a PAD flow, and also instructions for AI."><h2 style="display:inline-block">3 takeaways: tomorrow, pick one task</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin-top:2.4cqh">
+    <div class="card" style="border-color:#0066FF;padding:1.6cqh 1cqw;text-align:center"><img src="assets/irasutoya/tanaoroshi.png" alt="" style="height:15cqh;object-fit:contain;margin:0 auto"><div style="font-size:2.3cqw;font-weight:800;color:#0066FF;margin-top:.8cqh">① Take stock</div><div class="d" style="font-size:1.8cqw;margin-top:.4cqh;line-height:1.55"><b>Write down every step</b><br><span style="font-size:1.5cqw;color:var(--light)">What you do each time, in order</span></div></div>
+    <div class="card" style="border-color:#c0392b;padding:1.6cqh 1cqw;text-align:center"><img src="assets/irasutoya/gomi.png" alt="" style="height:15cqh;object-fit:contain;margin:0 auto"><div style="font-size:2.3cqw;font-weight:800;color:#c0392b;margin-top:.8cqh">② Cut &amp; refine</div><div class="d" style="font-size:1.8cqw;margin-top:.4cqh;line-height:1.55"><b>Drop</b> steps you don't need,<br><b>settle</b> anything vague<br><span style="font-size:1.5cqw;color:var(--light)">Where to start, what, where to stop</span></div></div>
+    <div class="card" style="border-color:#16a34a;padding:1.6cqh 1cqw;text-align:center"><img src="assets/irasutoya/writing06_businessman.png" alt="" style="height:15cqh;object-fit:contain;margin:0 auto"><div style="font-size:2.3cqw;font-weight:800;color:#16a34a;margin-top:.8cqh">③ Put into words</div><div class="d" style="font-size:1.8cqw;margin-top:.4cqh;line-height:1.55"><b>Put it into words</b> that work the same for anyone<br><span style="font-size:1.5cqw;color:var(--light)">It becomes a PAD flow and AI instructions</span></div></div>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+<div class="topright"><span class="side both"><img src="assets/powerautomate.png" alt="">PAD × <img src="assets/copilotstudio.png" alt="">Computer use</span></div>
+<div class="nextbar">Next ▶ <b>Thank you</b></div>
+</section>
+<section class="slide" data-title="Thanks" data-note="<b>37:35</b> Thank you."><div style="text-align:center">
+    <div class="avatar" style="width:12cqw;height:12cqw;margin:0 auto"><span>H</span><img src="assets/haru-icon.png" alt="Haru" onerror="this.remove()"></div>
+    <h1 style="margin-top:3cqh">Thank you</h1>
+    <p style="font-size:2.2cqw;color:var(--navy);font-weight:700;margin-top:2.5cqh">X: @isamu_Automate</p>
+  </div>
+  <div class="meta">Happy Low-Code / Haru</div>
+  <div class="pageno"></div>
+</section>
+</div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const tocList=document.getElementById('tocList');
+const toc=document.getElementById('toc');
+const stage=document.getElementById('stage');
+const progress=document.getElementById('progress');
+let i=0;
+
+const tocSummaries=[
+  "Where PAD still shines when AI can operate the screen",
+  "Non-IT background. PA45, PLUG, MCT",
+  "2022: meeting PAD changed everything",
+  "Map → cut → Excel, click by click",
+  "Mentor's table: one action per row, every click",
+  "Honestly, a bit of a hassle",
+  "Is there still a point to PAD?",
+  "How M365, Power Platform, PAD and Computer use fit",
+  "RPA that operates the screen in set steps",
+  "A tool where AI sees and operates the screen",
+  "PAD = overly serious / Computer use = improviser",
+  "How it works → rough request → why → point of PAD",
+  "Different things happen inside",
+  "4 steps to note PA45's next session on connpass",
+  "6 min 30 s to build. Runs correctly",
+  "One sentence in the instructions. No elements",
+  "Capture → think → click loop",
+  "What happens with a rough one-sentence request",
+  "Correct. 11 steps, 55 credits",
+  "Reached the 2-hit page, then searched again on the 37-hit page",
+  "Same sentence, looped without stopping. 355 credits",
+  "Why does it go back and forth?",
+  "AI thinks every time = path changes every time",
+  "AI fills in what isn't written",
+  "PAD stops and tells you; AI doesn't stop",
+  "The point of PAD in the age of AI",
+  "Mentor's three = today's answer",
+  "4 cells in the Excel table = AI's 4 stumbles",
+  "Real screen with mentor's steps: typed it, clicked the title, correct",
+  "Mentor's steps × Computer use = got it right",
+  "PAD won't run until you decide",
+  "More reliable means closer to steps",
+  "Smarter AI makes putting into words worth more",
+  "PAD trains taking stock, cutting, putting into words",
+  "Take stock, cut, put into words: one task tomorrow",
+  "Thank you"
+];
+slides.forEach((s,idx)=>{
+  const li=document.createElement('li');
+  li.innerHTML='<span class="num">'+(idx+1).toString().padStart(2,'0')+'</span><span class="ttlwrap"><span class="ttl">'+(s.dataset.title||'')+'</span><span class="sub">'+(tocSummaries[idx]||'')+'</span></span>';
+  li.addEventListener('click',e=>{e.stopPropagation();show(idx)});
+  tocList.appendChild(li);
+});
+const tocItems=tocList.querySelectorAll('li');
+
+// 背景リズム：navy以外の明るいスライドを cream / 薄青 で交互に
+let _lt=0;
+slides.forEach(s=>{ if(s.classList.contains('navy'))return; _lt++; if(_lt%2===0)s.classList.add('sky'); else s.classList.remove('sky'); });
+
+const total=slides.length;
+slides.forEach((s,idx)=>{
+  const pn=s.querySelector('.pageno');
+  if(pn)pn.textContent=(idx+1)+' / '+total;
+  const b=document.createElement('div');
+  b.className='brand';
+  b.textContent='Haru';
+  s.appendChild(b);
+  const skip=['Title','Thanks'];
+  if(!skip.includes(s.dataset.title||'')){
+    const k=document.createElement('div');
+    k.className='sectitle';
+    k.textContent=s.dataset.title||'';
+    s.appendChild(k);
+  }
+});
+
+function show(n){
+  slides[i].classList.remove('active');
+  tocItems[i].classList.remove('current');
+  i=(n+slides.length)%slides.length;
+  slides[i].classList.add('active');
+  tocItems[i].classList.add('current');
+  progress.style.width=((i+1)/slides.length*100)+'%';
+  tocItems[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){show(i+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='t'||e.key==='T')toc.classList.toggle('hidden');
+  else if(e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+stage.addEventListener('click',e=>{
+  const r=stage.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  if(x>r.width*.6)show(i+1);
+  else if(x<r.width*.4)show(i-1);
+});
+
+show(0);
+(function(){
+  const CH=['How it works','Rough request','Why','Point of PAD','Summary'];
+  const SUB=['1 Thinks every time','2 Not written','3 Never stops'];
+  slides.forEach(s=>{
+    const ch=parseInt(s.dataset.ch||'0',10); if(!ch) return;
+    const sub=parseInt(s.dataset.sub||'0',10);
+    const nav=document.createElement('div'); nav.className='chapnav';
+    let h='';
+    CH.forEach((c,k)=>{ const n=k+1; h+='<span class="c'+(n===ch?' on':(n<ch?' done':''))+'">'+n+' '+c+'</span>'; if(n<CH.length) h+='<span class="sep">›</span>';
+      if(n===3 && ch===3){ h+='<span class="subs">'+SUB.map((t,j)=>'<span class="s'+(j+1===sub?' on':'')+'">'+t+'</span>').join('')+'</span>'; } });
+    nav.innerHTML=h; s.appendChild(nav);
+  });
+})();
+
+if(/[?&]all\b/.test(location.search)){
+  document.body.classList.add('all');
+  slides.forEach(s=>{s.classList.add('active');const n=document.createElement('div');n.className='noteu';n.innerHTML='<b>'+(s.dataset.title||'')+'</b><br>'+(s.dataset.note||'');s.after(n);});
+}
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

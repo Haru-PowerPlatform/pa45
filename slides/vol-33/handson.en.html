@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- generated: pac-flows/vol33-internalnames/build_vol33_handson.py（直接編集しない） -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 33 Hands-on guide | No more internal name trouble. The flow looks them up</title>
+<style>
+  .card2{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 24px;margin:34px 0;box-shadow:0 4px 14px rgba(15,23,42,.06);}
+  .card2 .part-h{display:flex;align-items:center;gap:12px;}
+  .card2 .ph-ic{width:44px;height:44px;object-fit:contain;}
+  .goal2{margin:14px 0 8px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;color:#14532d;}
+  .goal2 b,.why2 b{display:inline-block;background:#16a34a;color:#fff;border-radius:6px;padding:1px 8px;margin-right:10px;font-size:13px;}
+  .why2{margin:0 0 16px;font-size:14px;color:#475569;line-height:1.7;} .why2 b{background:#64748b;}
+  .blks{display:flex;flex-direction:column;gap:14px;}
+  .blk{display:flex;gap:14px;align-items:flex-start;background:#f8fafc;border-radius:14px;padding:14px 16px;}
+  .blk .bn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#4358c8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .blk .bc{flex:1;min-width:0;font-size:15px;line-height:1.8;}
+  .blk .bc small{color:#64748b;font-size:13px;}
+  .act{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px;}
+  .act img{width:30px;height:30px;object-fit:contain;}
+  table.kv{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 4px;font-size:14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+  table.kv th{width:34%;text-align:left;background:#eef1fc;color:#2c3a94;padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:800;vertical-align:top;}
+  table.kv td{padding:8px 12px;border-bottom:1px solid #e2e8f0;}
+  table.kv tr:last-child th,table.kv tr:last-child td{border-bottom:none;}
+  .dyn{background:#ede9fe;color:#6b21a8;border-radius:6px;padding:1px 8px;font-weight:800;white-space:nowrap;}
+  details.mihon{margin-top:14px;} details.mihon summary{cursor:pointer;font-weight:800;color:#2c3a94;}
+  .blk .codewrap{margin-top:8px;}
+  .shot{display:block;max-width:100%;border:1px solid #cbd5e1;border-radius:10px;margin:10px 0 6px;box-shadow:0 2px 8px rgba(15,23,42,.08);}
+  .src{font-size:12px;color:#64748b;margin-left:4px;}
+  .later{margin-top:10px;background:#fff7ed;border-left:5px solid #f97316;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7;color:#7c2d12;}
+  .later b{display:inline-block;background:#f97316;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:13px;}
+  table.kv3 th{width:26%;} table.kv3 td.lt{width:34%;background:#fff7ed;color:#7c2d12;font-size:13px;}
+  table.kv3 tr.kvh th,table.kv3 tr.kvh td{background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;padding:5px 12px;}
+</style>
+
+<meta name="description" content="PA45 Session 29 hands-on guide. Build a flow that, every morning at 8, gets emails with PA45 in the subject, uses expressions to get the count and the newest subject, and sends them to Teams in one message. You learn to get values that are not in the dynamic content list.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+  .chap{display:inline-block;font-size:12px;font-weight:900;background:#fbbf24;color:#1e293b;border-radius:6px;padding:2px 8px;margin-right:8px;white-space:nowrap;}
+  .whyline{margin:4px 0 10px;font-size:15px;font-weight:800;color:#9a3412;background:#fff7ed;border-left:5px solid #ea580c;border-radius:6px;padding:6px 12px;}
+</style>
+<style>.shot img{max-width:640px;margin:0 auto;}</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 33 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 home</a><span class="sep">›</span>
+    <a href="links.html">Session 33 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 33 | Hands-on guide</span>
+    <h1>No more internal name trouble. The flow looks them up<small>Have you ever seen SharePoint list column names show up in a flow as codes like _x72b6__x614b_? It is not garbled text: Japanese column names get internal names made of codes. Today, instead of looking up those internal names by hand every time, we let a flow look them up and email them to us.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>Today we build:</b> one flow. Enter a list name and run it, and a <b>table of display and internal names</b> for that list arrives by email. At the end, the instructor shows on screen how to use an internal name to <b>get only the on-loan rows</b> (how to build it: Bonus ①).
+    <div class="flowpath">
+      <span class="st">👆 Enter a list name and run</span><span class="ar">→</span>
+      <span class="st hot">📋 Read the columns into a 2-column table</span><span class="ar">→</span>
+      <span class="st end">✉️ Arrives by email</span>
+    </div>
+  </div>
+
+  <details class="callout tip mihon" style="margin-bottom:10px;" open><summary><b>■ Key points this time (4)</b></summary>
+    <ul style="margin:6px 0 0;padding-left:20px;">
+      <li><b>HTTP request</b>: write a request no ready-made action offers ("give me the internal names of the columns") and send it to SharePoint yourself. The same "ask and get a reply" a browser uses to open a web page.</li>
+      <li><b>URI</b>: an address in SharePoint + conditions. Read it left to right: "this site's, this list's, list of columns".</li>
+      <li><b>Method, headers</b>: GET = show me (read only). The Accept header asks for "the reply in JSON, without extra info".</li>
+      <li><b>Select → HTML table</b>: take only the display and internal names from the JSON reply and make a table you can read in email.</li>
+    </ul>
+  </details>
+  <div class="callout tip" style="margin-bottom:10px;"><b>📖 How to read this guide:</b> Each action has a table, in this order: <b>field / what to enter (which action's ⚡ to pick) / why, and how it helps later</b>. The orange "Passed on" box shows what that action hands to the later actions.</div>
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start here. You need a work or school account that can use SharePoint and Outlook (a personal Microsoft account won't work). All actions are standard; no premium license needed.</div>
+
+  <nav class="toc" aria-label="Contents of the steps">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">Setup: practice list</a>
+    <a href="#p1">1. Create the flow</a>
+    <a href="#p2">2. Read the columns</a>
+    <a href="#p3">3. Keep 2 columns</a>
+    <a href="#p4">4, 5. Table and send</a>
+    <a href="#p5">6. Run it</a>
+    <a href="#p6">Bonus ① Filter by internal name</a>
+    <a href="#p7">Bonus ②</a>
+  </nav>
+
+  <section class="part card2" id="p0">
+    <div class="part-h"><span class="part-badge">Setup</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Create the practice list 「備品の貸し出し」 (Equipment loans) (5 min)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Your SharePoint site has the list 「備品の貸し出し」 with 2 columns, 借りた人 (Borrower) and 状態 (Status), and 4 rows of data</div>
+    <p class="why2"><b>Why</b>Today's topic is the internal names of Japanese column names. Create the columns with Japanese names, and later let the flow find out their internal names.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Open a SharePoint site you can use (such as your team site), then <b>"+ New" → "List" → "Blank list"</b>. Copy the name below and paste it.<img class="shot" src="assets/real-sp-newlist.png" alt="SharePoint site &quot;+ New&quot; → &quot;List&quot;"><div class="codewrap"><button class="copybtn" data-code="listname">Copy</button>
+<pre id="listname">備品の貸し出し</pre></div></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">Add 2 columns with "+ Add column". Enter the column names <b>in Japanese as written</b>.<table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>借りた人 (Borrower)</th><td>Single line of text</td><td class="lt">Check its internal name later</td></tr><tr><th>状態 (Status)</th><td>Choice: <span class="k">貸出中</span>, <span class="k">返却済み</span></td><td class="lt">Used to filter in Bonus ①</td></tr></table></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Enter 4 rows (Title is a column the list already has).<table class="kv kv3"><tr><th>プロジェクター (Projector)</th><td>佐藤 (Sato) / <span class="k">貸出中</span> (On loan)</td><td class="lt"></td></tr><tr><th>ノートPC 3号機 (Laptop #3)</th><td>鈴木 (Suzuki) / 返却済み (Returned)</td><td class="lt"></td></tr><tr><th>ポケットWi-Fi</th><td>高橋 (Takahashi) / <span class="k">貸出中</span> (On loan)</td><td class="lt"></td></tr><tr><th>延長コード (Extension cord)</th><td>田中 (Tanaka) / 返却済み (Returned)</td><td class="lt"></td></tr></table><div class="later"><b>Passed on</b>List name → the input in STEP 6 / 状態 column → Filter Query in Bonus ①</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><img class="ph-ic" src="assets/pa_logo.png" alt=""><h2>Create the flow (trigger = Manually trigger a flow)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The trigger has a text input 「リスト名」 (List name)</div>
+    <p class="why2"><b>Why</b>So one flow can look up any list, you enter the list name each time you run it.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>"Create" → "Instant cloud flow"</b>. Flow name: <span class="k">列の内部名を一覧にする</span>; trigger: <b>「フローを手動でトリガーする」 (Manually trigger a flow)</b>, then "Create".</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/pa_logo.png" alt=""><b>「フローを手動でトリガーする」 (Manually trigger a flow)</b></div><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Add an input</th><td>Choose "Text"</td><td class="lt">Adds a field to type in each run</td></tr><tr><th>Name</th><td><span class="k">リスト名</span> (List name)</td><td class="lt">Appears in STEP 2 as ⚡ リスト名</td></tr></table><div class="later"><b>Passed on</b><span class="dyn">⚡ リスト名</span> → middle of the URI in STEP 2 / subject in STEP 5</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p2">
+    <div class="part-h"><span class="part-badge">STEP 2</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Read the list's columns</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The 4 fields of "Send an HTTP request to SharePoint" are filled in</div>
+    <p class="why2"><b>Why</b>SharePoint keeps a list of display and internal column names for each list. This action sends a read-only request for that list.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">"+" → "Add an action", then pick SharePoint's <b>「SharePoint に HTTP 要求を送信します」 (Send an HTTP request to SharePoint)</b>.<br><small>Type "HTTP" in search and you see the green SharePoint icon one and the globe icon "HTTP". <b>The globe one is premium</b>, so don't use it.</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_sharepoint.png" alt="">SharePoint's <b>「SharePoint に HTTP 要求を送信します」 (Send an HTTP request to SharePoint)</b></div><img class="shot" src="assets/real-t2-http.png" alt="Settings of Send an HTTP request to SharePoint"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Site Address</th><td>Pick the site where you made the list in Setup</td><td class="lt">Which site's list</td></tr><tr><th>Method</th><td><span class="k">GET</span></td><td class="lt">Read only. Does not change the list</td></tr><tr><th>URI</th><td>Paste ① below → ⚡ <span class="dyn">⚡ リスト名</span><span class="src"> (Manually trigger a flow)</span> → paste ②, in this order</td><td class="lt">That list's columns (except hidden and read-only columns)</td></tr><tr><th>Headers</th><td><b>Hidden at first.</b> Click <b>"Show all"</b> under "Advanced parameters". Left (key): <span class="k">Accept</span>, right (value): ③ below. Leave Body empty</td><td class="lt">Gets the answer back as value. <b>Forget it and STEP 3 Select stops</b></td></tr></table>① First half of the URI<div class="codewrap"><button class="copybtn" data-code="uri1">Copy</button>
+<pre id="uri1">_api/web/lists/getbytitle(&#x27;</pre></div>② Second half of the URI<div class="codewrap"><button class="copybtn" data-code="uri2">Copy</button>
+<pre id="uri2">&#x27;)/fields?$filter=Hidden eq false and ReadOnlyField eq false&amp;$select=Title,InternalName</pre></div>③ Header value<div class="codewrap"><button class="copybtn" data-code="hdr">Copy</button>
+<pre id="hdr">application/json;odata=nometadata</pre></div><div class="later"><b>Passed on</b>The answer (list of columns; Title and InternalName inside value) → STEP 3 Select</div></div></div>
+    </div>
+    <details class="callout tip mihon"><summary><b>■ Reading the URI</b></summary>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>_api/web/lists/getbytitle('リスト名')</b> = this site's list with this name</li>
+        <li><b>/fields</b> = that list's columns</li>
+        <li><b>$filter=Hidden eq false and ReadOnlyField eq false</b> = skip hidden and read-only columns (Created By, Created, etc.)</li>
+        <li><b>$select=Title,InternalName</b> = return only the display name (Title) and internal name (InternalName)</li>
+      </ul>
+    </details>
+    <details class="callout tip mihon"><summary><b>■ Reading the method and headers</b></summary>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>Method GET</b> = show me (read only). There are also POST (create), PATCH (change) and DELETE (delete), not used today</li>
+        <li><b>Accept</b> = preferred form of the reply / <b>application/json</b> = in JSON / <b>odata=nometadata</b> = no extra info, just the content</li>
+        <li>Without the header, the reply comes without value and STEP 3 Select stops</li>
+      </ul>
+    </details>
+    <div class="callout warn"><b>⚠️ Use GET only:</b> This action can send many kinds of SharePoint operations. Today we use only GET, which just reads.</div>
+  </section>
+
+  <section class="part card2" id="p3">
+    <div class="part-h"><span class="part-badge">STEP 3</span><img class="ph-ic" src="assets/pa_logo.png" alt=""><h2>Keep only display and internal names (Select)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Select's From and the 2 Map rows (表示名, 内部名) are filled in</div>
+    <p class="why2"><b>Why</b>The STEP 2 reply is JSON (text for machines), with columns listed one by one inside value. From each item, take only the display name (Title) and internal name (InternalName) and give them Japanese names. item() means "the item being looked at now".</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">"+" → "Add an action", then pick Data Operation <b>「選択」 (Select)</b>.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/pa_logo.png" alt="">Data Operation <b>「選択」 (Select)</b></div><img class="shot" src="assets/real-t3-select.png" alt="Select settings"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>From</th><td>Click fx at the right of the field → "Dynamic content" → click <b>"Body"</b> of "Send an HTTP request to SharePoint" → add <span class="k">?['value']</span> after the expression and click "Add" (or paste the expression below)</td><td class="lt">value (the list of columns) in the STEP 2 answer. After adding, it becomes a value chip</td></tr><tr><th>Map row 1</th><td>Left: <span class="k">表示名</span>; right: the Title expression below</td><td class="lt">Name shown on screen</td></tr><tr><th>Map row 2</th><td>Left: <span class="k">内部名</span>; right: the InternalName expression below</td><td class="lt">Name the flow uses</td></tr></table>From<div class="codewrap"><button class="copybtn" data-code="fxfrom">Copy</button>
+<pre id="fxfrom">body(&#x27;SharePoint_に_HTTP_要求を送信します&#x27;)?[&#x27;value&#x27;]</pre></div>表示名 (display name)<div class="codewrap"><button class="copybtn" data-code="fxt">Copy</button>
+<pre id="fxt">item()?[&#x27;Title&#x27;]</pre></div>内部名 (internal name)<div class="codewrap"><button class="copybtn" data-code="fxi">Copy</button>
+<pre id="fxi">item()?[&#x27;InternalName&#x27;]</pre></div><img class="shot" src="assets/real-t3-body.png" alt="Insert expression screen. Clicking Body in dynamic content inserts body('SharePoint_に_HTTP_要求を送信します')"><small>Clicking "Body" inserts body('SharePoint_に_HTTP_要求を送信します') (spaces in the action name become _). If you rename STEP 2, click Body again.</small><div class="later"><b>Passed on</b><span class="dyn">⚡ Output</span><span class="src"> (Select)</span> (a 2-column list of display and internal names) → STEP 4 Create HTML table</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p4">
+    <div class="part-h"><span class="part-badge">STEPS 4, 5</span><img class="ph-ic" src="assets/icon_outlook.png" alt=""><h2>Make a table and email it to yourself</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The fields of "Create HTML table" and "Send an email (V2)" are filled in</div>
+    <p class="why2"><b>Why</b>Select's output is still JSON; pasted into email it is full of symbols and hard to read. Create HTML table turns it into a table that shows as a table in the email. Send it to yourself and you can copy the internal names later.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">"+" → Data Operation <b>「HTML テーブルの作成」 (Create HTML table)</b>.<img class="shot" src="assets/real-t4-table.png" alt="Create HTML table settings"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>From</th><td><span class="dyn">⚡ Output</span><span class="src"> (Select)</span></td><td class="lt">Becomes a 2-column table</td></tr></table><div class="later"><b>Passed on</b><span class="dyn">⚡ Output</span><span class="src"> (Create HTML table)</span> → Body in STEP 5</div></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">"+" → Office 365 Outlook <b>「メールの送信 (V2)」 (Send an email (V2))</b>.<img class="shot" src="assets/real-t5-mail.png" alt="Send an email (V2) settings"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>To</th><td>Your email address</td><td class="lt">Comes to you</td></tr><tr><th>Subject</th><td><span class="dyn">⚡ リスト名</span><span class="src"> (Manually trigger a flow)</span> + <span class="k"> の内部名</span></td><td class="lt">Shows which list the table is for</td></tr><tr><th>Body</th><td><span class="dyn">⚡ Output</span><span class="src"> (Create HTML table)</span></td><td class="lt">The table goes into the email as is</td></tr></table></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p5">
+    <div class="part-h"><span class="part-badge">STEP 6</span><img class="ph-ic" src="assets/ira_computer_businesswoman4_laugh.png" alt=""><h2>Save, enter a list name and run</h2></div>
+    <div class="goal2"><b>Goal of this part</b>You get an email "備品の貸し出し の内部名" with a table of display and internal names</div>
+    <p class="why2"><b>Why</b>This flow starts when you enter a list name and run it. Run it for real and get the internal names.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Top right <b>"Save"</b> → <b>"Test"</b> → "Manually" → "Test".</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">Enter <span class="k">備品の貸し出し</span> in the input 「リスト名」 and click <b>"Run flow"</b>.</div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Open the email and check.<table class="kv kv3"><tr><th>タイトル (Title)</th><td><span class="k">Title</span></td><td class="lt">A built-in column. Screen name and internal name differ</td></tr><tr><th>借りた人 (Borrower)</th><td><span class="k">_x501f__x308a__x305f__x4eba_</span></td><td class="lt">Japanese becomes codes, one character at a time</td></tr><tr><th>状態 (Status)</th><td><span class="k">_x72b6__x614b_</span></td><td class="lt">Used in Bonus ①</td></tr><tr><th>コンテンツ タイプ (Content Type)</th><td><span class="k">ContentType</span></td><td class="lt">A column every list has. Not used today</td></tr><tr><th>添付ファイル (Attachments)</th><td><span class="k">Attachments</span></td><td class="lt">A column every list has. Not used today</td></tr></table><small>In the rehearsal on 2026-10-26, we confirmed these 5 rows arrive.</small></div></div>
+    </div>
+    <div class="callout warn"><b>⚠️ If it doesn't work:</b> check ① the list name matches the one from Setup exactly, ② Site Address is the site with the list, ③ ⚡ リスト名 is between the first and second halves of the URI.</div>
+    <div class="callout warn"><b>⚠️ If Select says "The 'from' property value … is of type 'Null'":</b> the STEP 2 header (Accept) is empty. In the HTTP request, open "Advanced parameters" → "Show all" to show Headers, enter Accept / application/json;odata=nometadata, save and test again. (This really happened in the rehearsal on 2026-10-26)</div>
+  </section>
+
+  <section class="part card2" id="p6">
+    <div class="part-h"><span class="part-badge">Bonus ①</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Use the internal name to get only the on-loan rows (on the day, watch on the instructor's screen)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The output of "Get items" in a second flow has only the 2 on-loan items (プロジェクター, ポケットWi-Fi)</div>
+    <p class="why2"><b>Why</b>Filter Query needs columns written by internal name. Writing the display name (状態) stops with a column name error. Shown on the instructor's screen on the day; this is for those who try it later.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Build one more with <b>"Create" → "Instant cloud flow"</b>. Flow name: <span class="k">貸出中だけ取り出す</span>; trigger: "Manually trigger a flow" (no input needed).</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">"+" → SharePoint <b>「複数の項目の取得」 (Get items)</b>.<table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Site Address</th><td>The site where you made the list in Setup</td><td class="lt">Which site</td></tr><tr><th>List Name</th><td><span class="k">備品の貸し出し</span> (Equipment loans)</td><td class="lt">Which list</td></tr><tr><th>Filter Query (Advanced parameters)</th><td>Copy the internal name of 状態 from the STEP 6 email table and write as below</td><td class="lt">eq means "=". Put text in ' '</td></tr></table><div class="codewrap"><button class="copybtn" data-code="filter">Copy</button>
+<pre id="filter">_x72b6__x614b_ eq &#x27;貸出中&#x27;</pre></div></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Save → Test → Run flow. In the run results, open "Get items" and check that the output value has only 2 items: <b>プロジェクター</b> and <b>ポケットWi-Fi</b>.</div></div>
+    </div>
+    <div class="callout tip"><b>💡 Try this:</b> change Filter Query to <code>状態 eq '貸出中'</code> and run it. It stops with a column name error, which shows why you use the internal name.</div>
+  </section>
+
+  <section class="part card2" id="p7">
+    <div class="part-h"><span class="part-badge">Bonus ②</span><img class="ph-ic" src="assets/ira_businesswoman2_idea.png" alt=""><h2>If you have time</h2></div>
+    <div class="goal2"><b>Goal of this part</b>(optional)</div>
+    <p class="why2"><b>Why</b>Not covered in the 45 minutes. For those who try it later.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>Look up other lists:</b> run the first flow with the name of a list you use every day. Even for a list someone handed over to you, you get the internal names right away.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><b>Sort:</b> "Order By" in Get items also takes internal names. Example: <span class="k">Modified desc</span> (newest modified first)</div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc"><b>See the types too:</b> end the STEP 2 URI with <span class="k">$select=Title,InternalName,TypeAsString</span> and add a 3rd row to Select (種類 = <span class="k">item()?['TypeAsString']</span>). The column type (Text, Choice, etc.) is added to the table.</div></div>
+    </div>
+
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 33 materials</a>
+    <a class="btn sec" href="../../">🏠 Site home</a>
+  </div>
+
+  <footer>
+    PA45 Session 33 Hands-on guide / Send an HTTP request to SharePoint × Select × Get items<br>
+    All names, companies and lists are fictional samples. Screens and steps are as of publication and may change.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

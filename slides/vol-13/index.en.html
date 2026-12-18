@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 13 Slides | Safer Flows with Try-Catch</title>
+<style>
+  :root {
+    --blue-bg: #eaf2fc;
+    --blue-mid: #2a7dd4;
+    --blue-text: #14528f;
+    --blue-light: #b8d3ef;
+    --orange: #e06030;
+    --red: #c03520;
+    --surface: #ffffff;
+    --bg: #f3f6fa;
+    --text: #1f2937;
+    --muted: #475569;
+    --hint: #94a3b8;
+    --border: #e2e8f0;
+    --green-bg: #ecfdf5;
+    --green-text: #065f46;
+    --yellow-bg: #fffbeb;
+    --yellow-text: #92400e;
+  }
+  body {
+    margin: 0; padding: 24px 24px 24px 280px;
+    background: #1a2233;
+    font-family: "Meiryo UI", "Yu Gothic UI", "Segoe UI", sans-serif;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .deck-header {
+    color: #fff; max-width: 1280px; margin: 0 auto 24px;
+    font-size: 16px; opacity: .85;
+  }
+  .deck-header h1 { margin: 0 0 4px; font-size: 24px; }
+
+  /* ===== Sidebar TOC ===== */
+  .toc {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; background: #0f172a; color: #cbd5e1;
+    padding: 22px 0; overflow-y: auto;
+    z-index: 100;
+    border-right: 1px solid #1e293b;
+    box-shadow: 4px 0 16px rgba(0,0,0,.3);
+  }
+  .toc-header {
+    padding: 0 22px 14px; border-bottom: 1px solid #1e293b; margin-bottom: 10px;
+  }
+  .toc-header .title { font-size: 14px; font-weight: 800; color: #fff; }
+  .toc-header .sub { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .toc ol {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .toc li a {
+    display: block; padding: 9px 22px 9px 18px;
+    color: #cbd5e1; text-decoration: none; font-size: 13px;
+    line-height: 1.45; border-left: 3px solid transparent;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .toc li a:hover {
+    background: #1e293b; color: #fff;
+  }
+  .toc li a.active {
+    background: #1e293b; color: #fff;
+    border-left-color: #2a7dd4;
+  }
+  .toc li a .n {
+    display: inline-block; width: 22px; color: #64748b;
+    font-weight: 700; font-size: 12px;
+  }
+  .toc li a.active .n { color: #2a7dd4; }
+  .toc-toggle {
+    position: fixed; top: 10px; left: 270px; z-index: 101;
+    background: #1e293b; color: #fff; border: none;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 600;
+  }
+  body.toc-collapsed { padding-left: 24px; }
+  body.toc-collapsed .toc { transform: translateX(-100%); }
+  body.toc-collapsed .toc-toggle { left: 10px; }
+  .toc, .toc-toggle { transition: transform .2s, left .2s; }
+  .slide {
+    width: 1280px; height: 720px;
+    margin: 0 auto 28px; background: #fff;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    border-radius: 6px; overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .slide-num {
+    position: absolute; top: 10px; right: 14px;
+    font-size: 14px; color: var(--hint);
+    background: rgba(255,255,255,.9); padding: 3px 10px; border-radius: 12px;
+    z-index: 10;
+  }
+  .slide-head {
+    padding: 24px 48px 22px;
+    background: linear-gradient(135deg, #14528f 0%, #2a7dd4 100%);
+    color: #fff;
+    border-bottom: 4px solid #fbbf24;
+  }
+  .slide-eyebrow {
+    font-size: 15px; color: #93c5fd; font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .slide-title {
+    font-size: 40px; font-weight: 800; line-height: 1.2;
+    margin: 4px 0 0; color: #fff;
+    letter-spacing: -.01em;
+  }
+  .slide-title small { font-size: 24px; color: rgba(255,255,255,.85); font-weight: 600; }
+  .concept-dot {
+    position: absolute; top: 30px; right: 60px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; color: #fbbf24; font-weight: 700;
+  }
+  .concept-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; }
+  /* Title slide & anchor slides keep their original gradient — override the dark bar */
+  .title-slide .slide-head,
+  .anchor .slide-head {
+    background: transparent;
+    color: inherit;
+    border-bottom: none;
+  }
+  .title-slide .slide-eyebrow,
+  .anchor .slide-eyebrow {
+    color: var(--blue-mid);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .anchor .slide-eyebrow { color: #92400e; }
+  .title-slide .slide-title,
+  .anchor .slide-title {
+    color: var(--text);
+  }
+  .anchor .slide-title { color: #78350f; }
+  .title-slide .slide-title small,
+  .anchor .slide-title small { color: var(--muted); }
+  .slide-body {
+    flex: 1; padding: 24px 48px 0;
+    display: flex; flex-direction: column;
+    font-size: 18px;
+  }
+  .slide-footer {
+    margin-top: auto; padding: 14px 48px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: var(--hint); background: #fff;
+  }
+  .slide-footer .chat-reminder {
+    background: var(--blue-bg); color: var(--blue-text);
+    padding: 7px 16px; border-radius: 20px; font-weight: 600; font-size: 14px;
+  }
+
+  /* Cards */
+  .cards-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px;
+  }
+  .cards-2 {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 18px;
+  }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 2px 6px rgba(0,0,0,.04);
+  }
+  .card.blue { background: var(--blue-bg); border-color: rgba(42,125,212,.25); }
+  .card.green { background: var(--green-bg); border-color: rgba(6,95,70,.25); }
+  .card.yellow { background: var(--yellow-bg); border-color: rgba(146,64,14,.25); }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--blue-mid); color: #fff; font-weight: 800; font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .card .ico {
+    font-size: 38px; margin-bottom: 10px; display: block;
+  }
+  .card h3 {
+    margin: 0 0 10px; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.35;
+  }
+  .card p, .card ul {
+    font-size: 17px; line-height: 1.75; color: var(--muted); margin: 0;
+  }
+  .card ul { padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+  code, .code {
+    font-family: "DM Mono", "Consolas", monospace;
+    background: #f1f5f9; padding: 3px 9px; border-radius: 5px;
+    font-size: 0.94em; color: #0f172a;
+  }
+  .code-block {
+    background: #0f172a; color: #e2e8f0;
+    padding: 16px 20px; border-radius: 10px;
+    font-family: "DM Mono", "Consolas", monospace;
+    font-size: 17px; line-height: 1.65;
+    margin: 14px 0; overflow-x: auto;
+    white-space: pre;
+  }
+  .code-block .hl { color: #fbbf24; }
+  .code-block .cm { color: #64748b; font-size: 14px; }
+
+  /* Title slide */
+  .title-slide {
+    background: linear-gradient(135deg, #eaf2fc 0%, #d4e6f7 100%);
+  }
+  .title-slide .badge-row {
+    display: flex; gap: 14px; margin-bottom: 22px;
+  }
+  .title-slide .pill {
+    background: rgba(255,255,255,.85); color: var(--blue-text);
+    padding: 8px 20px; border-radius: 22px; font-size: 16px; font-weight: 700;
+  }
+  .title-slide .pill.alt {
+    background: #fff; color: var(--blue-mid); border: 2px solid var(--blue-mid);
+  }
+  .title-slide h1 {
+    font-size: 58px; font-weight: 800; line-height: 1.18;
+    color: var(--blue-text); margin: 0 0 22px;
+    letter-spacing: -.02em;
+  }
+  .title-slide .lead {
+    font-size: 22px; color: var(--muted); margin: 0 0 24px; line-height: 1.6;
+  }
+  .meta-table {
+    background: rgba(255,255,255,.7); border-left: 5px solid var(--blue-mid);
+    padding: 18px 26px; border-radius: 8px; max-width: 880px;
+  }
+  .meta-table dt {
+    display: inline-block; width: 110px; color: var(--blue-mid);
+    font-weight: 700; font-size: 16px;
+  }
+  .meta-table dd {
+    display: inline; margin: 0; font-size: 18px; color: var(--text);
+  }
+  .meta-table dl { margin: 10px 0; }
+
+  /* Big text slides */
+  .big-points {
+    display: grid; grid-template-columns: 90px 1fr; gap: 18px 28px;
+    align-items: start; margin-top: 8px;
+  }
+  .big-points .pt-n {
+    font-size: 40px; font-weight: 800; color: var(--blue-mid);
+    line-height: 1; padding-top: 4px;
+  }
+  .big-points .pt-t {
+    font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .big-points .pt-d {
+    font-size: 17px; color: var(--muted); line-height: 1.7;
+    margin: 0;
+  }
+
+  /* Calendar */
+  .cal {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 8px; margin: 16px 0; max-width: 920px;
+  }
+  .cal .day {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 8px; text-align: center; font-size: 16px;
+  }
+  .cal .day .dn { font-size: 14px; color: var(--hint); }
+  .cal .day .dd { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--text); }
+  .cal .day.today { background: #fde68a; border-color: #f59e0b; }
+  .cal .day.weekend { background: #f1f5f9; color: var(--hint); }
+  .cal .day.weekend .dd { color: var(--hint); }
+  .cal .day.biz1 { background: #dbeafe; border-color: #60a5fa; }
+  .cal .day.biz2 { background: #bfdbfe; border-color: #3b82f6; }
+  .cal .day.biz3 { background: #93c5fd; border-color: var(--blue-mid); color: #fff; }
+  .cal .day.biz3 .dd, .cal .day.biz3 .dn { color: #fff; }
+  .cal .day .lbl {
+    font-size: 13px; margin-top: 6px; font-weight: 700; line-height: 1.3;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-top: 8px;
+  }
+  .flow .node {
+    background: #fff; border: 2px solid var(--blue-mid); border-radius: 10px;
+    padding: 10px 16px; font-size: 16px; color: var(--text);
+    display: flex; align-items: center; gap: 12px; font-weight: 600;
+  }
+  .flow .node.loop {
+    background: var(--yellow-bg); border-color: #f59e0b;
+    flex-direction: column; align-items: stretch;
+  }
+  .flow .arrow { text-align: center; color: var(--hint); font-size: 18px; line-height: 1; margin: 2px 0; }
+  .flow .ico-cell { font-size: 22px; width: 30px; text-align: center; }
+  .flow .nested {
+    margin: 6px 0 0 30px; display: flex; flex-direction: column; gap: 4px;
+    font-size: 14px; color: var(--muted); font-weight: 500;
+  }
+  .flow .nested .sub {
+    background: #fff; border-radius: 8px; padding: 6px 12px;
+    border-left: 3px solid #f59e0b;
+  }
+
+  ul.check { padding: 0; list-style: none; }
+  ul.check li {
+    padding-left: 32px; position: relative; font-size: 17px; line-height: 1.75;
+    margin-bottom: 10px; color: var(--text);
+  }
+  ul.check li::before {
+    content: '✓'; position: absolute; left: 6px; top: 0;
+    color: var(--blue-mid); font-weight: 800; font-size: 20px;
+  }
+  ul.cross li::before { content: '✕'; color: var(--red); }
+
+  .callout {
+    background: var(--yellow-bg); border-left: 6px solid #f59e0b;
+    padding: 14px 22px; border-radius: 6px;
+    font-size: 17px; line-height: 1.75; color: #78350f;
+    margin: 14px 0;
+  }
+  .callout strong { color: #78350f; }
+
+  /* Anchor closing slide */
+  .anchor {
+    background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+  }
+  .anchor .slide-title { color: #78350f; }
+
+  /* Haru avatar */
+  .haru-img {
+    width: 240px; height: 240px; border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(42,125,212,.3);
+  }
+  .haru-img.small {
+    width: 56px; height: 56px;
+  }
+
+  /* Opening slide */
+  .opening-bar {
+    background: var(--blue-mid); color: #fff;
+    padding: 12px 48px; display: flex; justify-content: space-between;
+    font-size: 16px; font-weight: 700;
+  }
+
+  /* Two column with image */
+  .two-col {
+    display: grid; gap: 28px; margin-top: 14px;
+  }
+  .two-col-img {
+    grid-template-columns: 300px 1fr;
+  }
+  .two-col-flow {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .two-col-code {
+    grid-template-columns: 1fr 1fr; align-items: stretch;
+  }
+
+  /* ===== Slides 5, 7: minor footer overlap fix ===== */
+  #s5 .slide-body, #s7 .slide-body { padding-top: 12px; }
+  #s5 .cards-2 .card { padding: 14px 18px; }
+  #s5 .cards-3 .card { padding: 18px 20px; }
+
+  /* ===== PA flow visualization (slide 8 overview) ===== */
+  .pa-flow-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+    align-items: stretch;
+  }
+  .pa-col { display: flex; flex-direction: column; gap: 4px; }
+  .pa-col-label {
+    font-size: 13px; font-weight: 700; color: var(--blue-mid);
+    background: var(--blue-bg); padding: 6px 10px; border-radius: 6px;
+    margin-bottom: 6px; text-align: center;
+  }
+  .pa-node {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 13px;
+    border-left: 4px solid #94a3b8;
+  }
+  .pa-node strong { font-size: 13px; line-height: 1.25; }
+  .pa-node .sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .pa-node .ico { font-size: 18px; flex-shrink: 0; }
+  .pa-node.trigger { border-left-color: #16a34a; background: #f0fdf4; }
+  .pa-node.forms { border-left-color: #7c3aed; background: #faf5ff; }
+  .pa-node.variable { border-left-color: #ec4899; background: #fdf2f8; }
+  .pa-node.teams { border-left-color: #2563eb; background: #eff6ff; }
+  .pa-arrow {
+    text-align: center; color: var(--hint); font-size: 14px; line-height: 1;
+  }
+  .pa-loop {
+    border: 2px dashed #f59e0b; border-radius: 12px; padding: 10px;
+    background: #fffbeb; display: flex; flex-direction: column; gap: 4px;
+  }
+  .pa-loop-head {
+    background: #92400e; color: #fff; padding: 6px 10px; border-radius: 6px;
+    font-size: 12px; display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px;
+  }
+  .pa-loop-head .ico { font-size: 16px; }
+  .pa-cond {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    border-left: 4px solid #6366f1;
+  }
+  .pa-cond-head {
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pa-cond-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pa-cond-branch {
+    border-radius: 8px; padding: 6px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .pa-cond-branch.true { background: #ecfdf5; border: 1px solid #6ee7b7; }
+  .pa-cond-branch.false { background: #fef2f2; border: 1px solid #fca5a5; }
+  .pa-cond-branch .branch-label {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;
+    align-self: flex-start;
+  }
+  .pa-cond-branch.true .branch-label { background: #16a34a; color: #fff; }
+  .pa-cond-branch.false .branch-label { background: #dc2626; color: #fff; }
+  .pa-no-action {
+    font-size: 12px; color: var(--hint); text-align: center; padding: 8px;
+    font-style: italic;
+  }
+
+  /* Slide 11 (handson summary): cap flow-complete image */
+  #s11 img[src*="flow-complete"] { max-height: 380px; object-fit: contain; object-position: top; }
+  /* Slide 9 (Try-Catch-Finally concept): cap wakaremichi image */
+  #s9 img[src*="wakaremichi"] { max-height: 200px; width: auto !important; }
+  /* Slide 12 (closing) image inline tight */
+  #s12 img[alt*="安心"] { max-height: 100px; width: auto !important; }
+
+  /* ===== Designer-style flow (slide 8) ===== */
+  .dz-card {
+    background: #fff; border: 1px solid #d8dde6; border-radius: 8px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 11px;
+    font-size: 14px; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .dz-card strong { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .dz-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .dz-ico {
+    width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .dz-scope {
+    border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px 12px;
+    background: #fafbfc;
+  }
+  .dz-scope-head {
+    background: #7c4a2d; color: #fff; border-radius: 7px;
+    padding: 8px 12px; font-size: 14px; font-weight: 800; margin-bottom: 10px;
+  }
+  .dz-scope-head span { font-size: 11.5px; font-weight: 600; opacity: .9; }
+  .dz-conn {
+    width: 2px; min-height: 22px; background: #c4ccd6; margin: 0 auto;
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .dz-dots { display: flex; gap: 4px; background: #fff; padding: 3px 6px; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .dz-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+  /* Helper */
+  .pull-quote {
+    font-size: 22px; font-weight: 700; color: var(--blue-text);
+    text-align: center; background: var(--blue-bg); padding: 14px;
+    border-radius: 12px; margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 13</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before we start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Ground rules</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 13 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Today's plan (3 boxes)</a></li>
+    <li><a href="#s8"><span class="n">08</span>⭐ The finished flow</a></li>
+    <li><a href="#s9"><span class="n">09</span>Roles of Try-Catch-Finally</a></li>
+    <li><a href="#s10"><span class="n">10</span>★ What goes in each box?</a></li>
+    <li><a href="#s11"><span class="n">11</span>Hands-on steps</a></li>
+    <li><a href="#s12"><span class="n">12</span>Wrap-up &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 13 Slides</h1>
+  <div>Thu, Jun 4, 2026 20:15– / No more panic when a flow stops | Intro to Try-Catch with scopes × run after</div>
+</div>
+
+<!-- ============ S1: opening ============ -->
+<section class="slide" id="s1">
+  <span class="slide-num">1 / 12</span>
+  <div class="opening-bar">
+    <span>PA45 — Power Automate 45</span><span>Session 13 / Vol.13</span>
+  </div>
+  <div class="slide-body" style="text-align:center;align-items:center;justify-content:center;display:flex;">
+    <div>
+      <div style="font-size:28px;color:var(--muted);margin-bottom:16px;">Starting soon</div>
+      <div style="font-size:160px;font-weight:900;color:var(--blue-text);line-height:1;margin:20px 0;letter-spacing:-.04em;">20:15 START</div>
+      <div style="font-size:32px;font-weight:700;color:var(--text);margin-bottom:10px;">Session 13 | No more panic when a flow stops</div>
+      <div style="font-size:22px;color:var(--muted);">45 minutes: intro to Try-Catch with scopes × run after</div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate 45 | Copyright © PA45</span><span></span>
+  </div>
+</section>
+
+<!-- ============ S2: 事前準備 ============ -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13</div>
+    <h1 class="slide-title">Before we start <small>(almost nothing needed today)</small></h1>
+  </div>
+  <div class="slide-body">
+    <p style="font-size:20px;color:var(--muted);margin:14px 0 22px;">No special prep for today's hands-on. Just check these two things.</p>
+    <div class="cards-2">
+      <div class="card blue">
+        <div style="font-size:16px;font-weight:700;color:var(--blue-mid);letter-spacing:.05em;margin-bottom:6px;">STEP 1</div>
+        <h3>You can sign in to Power Automate</h3>
+        <p style="font-size:18px;">Open <code>make.powerautomate.com</code> and make sure you can sign in.</p>
+      </div>
+      <div class="card blue">
+        <div style="font-size:16px;font-weight:700;color:var(--blue-mid);letter-spacing:.05em;margin-bottom:6px;">STEP 2</div>
+        <h3>You can use Outlook and Teams</h3>
+        <p style="font-size:18px;">We'll try sending an email and posting to Teams from a flow. Your usual work account is fine.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px;font-size:18px;">
+      <strong>💡 Watching only is fine</strong>　You don't have to build — just following along is OK. The recording goes on YouTube later.
+    </div>
+    <div class="pull-quote" style="margin-top:auto;margin-bottom:0;">
+      🛡️ Today's theme is Try-Catch — just two things, scopes and run after, make your flows safer
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S3: PA45とは ============ -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">INTRODUCTION</div>
+    <h1 class="slide-title">What is PA45<small>?</small></h1>
+    <div class="concept-dot">Concept</div>
+  </div>
+  <div class="slide-body" style="align-items:center;">
+    <div style="text-align:center;font-size:38px;font-weight:800;color:var(--blue-text);margin:14px 0 26px;line-height:1.3;">A hands-on for busy people<br><span style="color:var(--blue-mid);">in 45 minutes</span></div>
+    <div class="cards-3" style="width:100%;">
+      <div class="card" style="text-align:center;">
+        <div class="ico">⏱️</div><h3>Done in 45 min</h3>
+        <p style="font-size:17px;">No long training. Just the essentials, so you learn fast.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="ico">💻</div><h3>Hands-on practice</h3>
+        <p style="font-size:17px;">Not just lectures. Build on the spot and learn skills you can use.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="ico">👥</div><h3>Build together</h3>
+        <p style="font-size:17px;">Build from scratch together to understand how it works.</p>
+      </div>
+    </div>
+    <div style="margin-top:24px;text-align:center;font-size:20px;font-weight:700;color:var(--blue-text);background:var(--blue-bg);padding:14px 26px;border-radius:30px;display:inline-block;align-self:center;">✓ No Power Automate experience needed!</div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S4: 講師自己紹介 ============ -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">SPEAKER</div>
+    <h1 class="slide-title">Power Automate 45 <small>(PA45)</small></h1>
+    <div style="font-size:18px;color:var(--muted);margin-top:8px;">Today we dig into "just one bite" together!</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col two-col-img">
+      <div style="text-align:center;">
+        <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" class="haru-img">
+        <div style="background:var(--blue-mid);color:#fff;padding:10px 30px;border-radius:30px;font-size:32px;font-weight:800;display:inline-block;margin-top:14px;">Haru</div>
+        <div style="font-size:17px;color:var(--muted);margin-top:12px;font-weight:700;">💻 Power Platform / DX promotion</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:20px;font-weight:700;color:var(--blue-mid);">⭐ Main activities</div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">🏢 In-house courses</div>
+          <span style="font-size:16px;color:var(--muted);">Runs PA / Copilot hands-on courses to drive DX at work</span>
+        </div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">🎤 Community talks</div>
+          <span style="font-size:16px;color:var(--muted);">Runs the Hiroshima community "PLUG"; speaks at other communities</span>
+        </div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">📱 Posting on X (Twitter)</div>
+          <span style="font-size:16px;color:var(--muted);">Posts beginner PA tips every other day!</span>
+        </div>
+        <div class="card blue" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;color:var(--blue-text);">🕐 Power Automate 45 (PA45)</div>
+          <span style="font-size:16px;color:var(--muted);">Hosts the 45-min "bite-size hands-on" every week</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px;text-align:center;background:var(--blue-bg);color:var(--blue-text);padding:12px 30px;border-radius:30px;font-weight:700;font-size:19px;align-self:center;display:inline-block;">Let's make an "I did it!" together today 😊</div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S5: ご参加にあたっての (rules) ============ -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 Online Course</div>
+    <h1 class="slide-title">Before you join<small> (ground rules)</small></h1>
+    <div class="concept-dot">Guidelines</div>
+  </div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card">
+        <div class="ico">🤝</div>
+        <h3>So everyone can<br>learn comfortably</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>Insults and inappropriate remarks are <strong>not allowed</strong></li>
+          <li>Respect each other</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ico">🎥</div>
+        <h3>About the recording</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>Will be posted on YouTube later</li>
+          <li>Your display name may appear</li>
+          <li>Join anonymously to hide it</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ico">💬</div>
+        <h3>Feel free<br>to chat</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>"Done!" messages are very welcome</li>
+          <li>Small questions are <strong>OK</strong></li>
+          <li>Reactions make the instructor happy</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cards-2" style="margin-top:18px;">
+      <div class="card yellow">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+          <div style="font-size:32px;">🖌️</div>
+          <h3 style="color:var(--blue-text);margin:0;">Output helps learning stick</h3>
+        </div>
+        <ul style="font-size:16px;color:var(--muted);">
+          <li># Post with <strong>#PA45</strong>!</li>
+          <li>Flows you built, insights — anything goes</li>
+          <li>Your posts keep us going!</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+          <div style="font-size:32px;">🎓</div>
+          <h3 style="color:var(--green-text);margin:0;">Beginners are very welcome</h3>
+        </div>
+        <ul style="font-size:16px;color:var(--muted);">
+          <li>🚫 No difficult jargon</li>
+          <li>🚶 We go slowly so no one is left behind</li>
+          <li>😊 Join <strong>with confidence</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S6: タイトル （第13回） ============ -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 12</span>
+  <div class="slide-head">
+    <div class="badge-row">
+      <span class="pill">Power Automate for Beginners</span>
+      <span class="pill alt">Vol.13</span>
+    </div>
+    <div style="font-size:18px;color:var(--blue-mid);font-weight:700;margin-bottom:10px;">PA45　[Scopes × Run after × Escalation alerts]</div>
+    <h1>Session 13:<br>No more panic when a flow stops<br>Safer flows with Try-Catch</h1>
+  </div>
+  <div class="slide-body" style="display:grid;grid-template-columns:1fr 280px;gap:32px;align-items:center;">
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Intro to Try-Catch | safer operation with scopes × run after</dd></dl>
+      <dl><dt>Target</dt><dd>Anyone who wants to run the Vol.6–12 flows at work / has had a flow stop with an error</dd></dl>
+      <dl><dt>Time</dt><dd>About 25 min hands-on</dd></dl>
+    </div>
+    <div style="text-align:center;">
+      <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" class="haru-img" style="width:200px;height:200px;">
+      <div style="margin-top:10px;font-size:18px;font-weight:700;color:var(--blue-text);">Haru</div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S7: 今日やること ============ -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13</div>
+    <h1 class="slide-title">Today's plan <small>(just 3 things)</small></h1>
+    <div class="concept-dot">Agenda</div>
+  </div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card" style="text-align:center;background:#ecfdf5;border:2px solid #6ee7b7;">
+        <div class="num" style="background:#16a34a;">1</div>
+        <div class="ico">📦</div>
+        <h3 style="color:#15803d;">Try (the "try" box)</h3>
+        <p style="font-size:17px;">Put the main work here.<br><br>Actions that might fail (like sending email).</p>
+      </div>
+      <div class="card" style="text-align:center;background:#fef2f2;border:2px solid #fca5a5;">
+        <div class="num" style="background:#dc2626;">2</div>
+        <div class="ico">🚨</div>
+        <h3 style="color:#991b1b;">Catch (the "catch" box)</h3>
+        <p style="font-size:17px;">Put the backup work here.<br><br>Alert the owner about the failure. Runs only when Try fails.</p>
+      </div>
+      <div class="card" style="text-align:center;background:#eff6ff;border:2px solid #93c5fd;">
+        <div class="num" style="background:#2563eb;">3</div>
+        <div class="ico">🧹</div>
+        <h3 style="color:#1e40af;">Finally (the "always" box)</h3>
+        <p style="font-size:17px;">Put work that runs whatever happens.<br><br>Completion logs and cleanup.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px;font-size:19px;">
+      <strong>🎯 Goal:</strong> Make the 3 "boxes" with scopes and understand what goes in each. We'll build the actual steps together in the hands-on.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S8 NEW: 完成フロー全体像 ============ -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13 / Big picture</div>
+    <h1 class="slide-title">The finished flow <small>— see the goal first</small></h1>
+    <div class="concept-dot">Big Picture</div>
+  </div>
+  <div class="slide-body" style="padding-top:12px;">
+    <div style="font-size:15px;color:var(--muted);margin-bottom:8px;">This is the actual flow we build today, in the same order as the designer. Just look at the "flow" for now.</div>
+    <div style="display:grid;grid-template-columns:1fr 0.82fr;gap:24px;align-items:start;">
+
+      <!-- LEFT: actual designer-style vertical flow -->
+      <div style="display:flex;flex-direction:column;align-items:stretch;gap:0;">
+        <!-- trigger -->
+        <div class="dz-card" style="border-left:4px solid #2563eb;"><span class="dz-ico" style="background:#2563eb;">▶</span><strong>フローを手動でトリガーする (Manually trigger a flow)</strong></div>
+        <div class="dz-conn"></div>
+
+        <!-- Try scope -->
+        <div class="dz-scope">
+          <div class="dz-scope-head">📦 スコープ-Try <span>— groups work that might fail</span></div>
+          <div class="dz-card dz-in" style="border-left:4px solid #8b5cf6;"><span class="dz-ico" style="background:#8b5cf6;">{/}</span><div><strong>作成-割り算 (Compose — divide)</strong><div class="dz-sub">Expression <code style="font-size:11px;">div(1,0)</code> → always an error</div></div></div>
+        </div>
+        <div class="dz-conn"><span class="dz-dots"><i style="background:#f59e0b;"></i><i style="background:#dc2626;"></i></span></div>
+
+        <!-- Catch scope -->
+        <div class="dz-scope">
+          <div class="dz-scope-head">🚨 スコープ-Catch <span>— escalation on failure</span></div>
+          <div class="dz-card dz-in" style="border-left:4px solid #5b5fc7;"><span class="dz-ico" style="background:#5b5fc7;">T</span><div><strong>Post a message in Teams</strong><div class="dz-sub">Error alert to the owner</div></div></div>
+        </div>
+        <div class="dz-conn"><span class="dz-dots"><i style="background:#16a34a;"></i><i style="background:#f59e0b;"></i><i style="background:#64748b;"></i><i style="background:#dc2626;"></i></span></div>
+
+        <!-- Finally scope -->
+        <div class="dz-scope">
+          <div class="dz-scope-head">🧹 スコープ-Finally <span>— always runs, whatever the result</span></div>
+          <div class="dz-card dz-in" style="border-left:4px solid #5b5fc7;"><span class="dz-ico" style="background:#5b5fc7;">T</span><div><strong>Post a message in Teams</strong><div class="dz-sub">Record a completion log</div></div></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: annotations -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--blue-bg);border-radius:10px;padding:14px 16px;border-left:4px solid var(--blue-mid);">
+          <div style="font-size:14px;font-weight:700;color:var(--blue-text);margin-bottom:4px;">🎯 Today's goal</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">Build a "hard-to-break flow": even if a step fails, the flow doesn't just stop, and an escalation alert reaches the owner automatically.</div>
+        </div>
+        <div style="background:#fff7ed;border-radius:10px;padding:12px 16px;border-left:4px solid #f59e0b;">
+          <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:4px;">🔵🟠 Dots between scopes = run after settings</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:1.6;">
+            <span style="color:#dc2626;font-weight:700;">●●</span> Catch = runs only on <strong>failed / timed out</strong><br>
+            <span style="color:#16a34a;font-weight:700;">●●●●</span> Finally = <strong>all 4</strong> = always runs
+          </div>
+        </div>
+        <div style="background:#f0fdf4;border-radius:10px;padding:12px 16px;border-left:4px solid #16a34a;">
+          <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:4px;">💡 Today's "one bite"</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:1.6;">With Try-Catch-Finally you get a flow that <strong>doesn't stop silently, lets you notice, and leaves a record</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S9: Try-Catch-Finally の役割（概念） ============ -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13</div>
+    <h1 class="slide-title">Roles of Try-Catch-Finally <small>— 3 boxes to finish the job</small></h1>
+    <div class="concept-dot">Concept</div>
+  </div>
+  <div class="slide-body">
+    <div style="font-size:18px;color:var(--text);line-height:1.7;margin:8px 0 14px;">
+      Try-Catch-Finally is a design pattern that "doesn't give up on the goal". Just <strong style="color:var(--red);">line up 3 boxes in order</strong>.
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:center;">
+      <div style="display:grid;gap:10px;">
+        <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;">
+          <div style="font-size:30px;">📦</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#15803d;">Try (the "try" box)</div>
+            <div style="font-size:14px;color:var(--muted);">Main work → best if it succeeds</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:14px;color:var(--red);font-weight:700;">↓ If it fails…</div>
+        <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;">
+          <div style="font-size:30px;">🚨</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#991b1b;">Catch (the "catch" box)</div>
+            <div style="font-size:14px;color:var(--muted);">Backup work → someone notices</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:14px;color:#1e40af;font-weight:700;">↓ Success or failure…</div>
+        <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;">
+          <div style="font-size:30px;">🧹</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#1e40af;">Finally (the "always" box)</div>
+            <div style="font-size:14px;color:var(--muted);">Final work → log and clean up</div>
+          </div>
+        </div>
+      </div>
+      <img src="assets/wakaremichi_man.png" alt="Success and failure paths" style="width:200px;height:auto;justify-self:end;">
+    </div>
+
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>💡 Order is what matters.</strong> Line them up Try → Catch → Finally and the flow reaches its goal whatever happens.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S10: ★ 3つの箱に何を入れる？（メイン教材） ============ -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13 / Main</div>
+    <h1 class="slide-title">★ What goes in each box? <small>— today's core</small></h1>
+    <div class="concept-dot">Core</div>
+  </div>
+  <div class="slide-body" style="padding-top:12px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <!-- Try -->
+      <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:14px;padding:16px 18px;">
+        <div style="text-align:center;margin-bottom:10px;">
+          <div style="font-size:32px;">📦</div>
+          <div style="font-size:20px;font-weight:800;color:#15803d;">Try</div>
+          <div style="font-size:13px;color:var(--muted);">Try box</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#15803d;letter-spacing:.04em;">What goes in</div>
+          <div style="font-size:14px;color:var(--text);margin-top:4px;line-height:1.6;"><strong>Main work</strong><br>that might fail</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#15803d;letter-spacing:.04em;">Run after</div>
+          <div style="font-size:14px;color:var(--text);margin-top:4px;">Leave as is (default)</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;">
+          <div style="font-size:13px;font-weight:800;color:#15803d;letter-spacing:.04em;">Examples</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55;">✉️ Send email<br>📝 Add to SharePoint<br>🌐 Call an API</div>
+        </div>
+        <div style="background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;padding:9px 12px;margin-top:8px;">
+          <div style="font-size:12px;font-weight:800;color:#92400e;">🧪 Today's demo</div>
+          <div style="font-size:12px;color:var(--text);margin-top:3px;line-height:1.5;">A Compose with <code style="font-size:11px;">div(1,0)</code><br>→ divide by zero <strong>always fails</strong></div>
+        </div>
+      </div>
+
+      <!-- Catch -->
+      <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:14px;padding:16px 18px;">
+        <div style="text-align:center;margin-bottom:10px;">
+          <div style="font-size:32px;">🚨</div>
+          <div style="font-size:20px;font-weight:800;color:#991b1b;">Catch</div>
+          <div style="font-size:13px;color:var(--muted);">Catch box</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#991b1b;letter-spacing:.04em;">What goes in</div>
+          <div style="font-size:14px;color:var(--text);margin-top:4px;line-height:1.6;">Escalation alert so<br>someone <strong>notices</strong></div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#991b1b;letter-spacing:.04em;">Run after</div>
+          <div style="font-size:13px;color:var(--text);margin-top:4px;line-height:1.5;">☑ Failed<br>☑ Timed out<br>(uncheck succeeded/skipped)</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;">
+          <div style="font-size:13px;font-weight:800;color:#991b1b;letter-spacing:.04em;">Examples</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55;">💬 Teams alert<br>📧 Admin email<br>📝 Save a failure log</div>
+        </div>
+        <div style="background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;padding:9px 12px;margin-top:8px;">
+          <div style="font-size:12px;font-weight:800;color:#92400e;">🧪 Today's demo</div>
+          <div style="font-size:12px;color:var(--text);margin-top:3px;line-height:1.5;">💬 Teams post<br>"<strong>The process failed</strong>" to the owner</div>
+        </div>
+      </div>
+
+      <!-- Finally -->
+      <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:16px 18px;">
+        <div style="text-align:center;margin-bottom:10px;">
+          <div style="font-size:32px;">🧹</div>
+          <div style="font-size:20px;font-weight:800;color:#1e40af;">Finally</div>
+          <div style="font-size:13px;color:var(--muted);">Always box</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#1e40af;letter-spacing:.04em;">What goes in</div>
+          <div style="font-size:14px;color:var(--text);margin-top:4px;line-height:1.6;">Work that <strong>always runs</strong><br>whatever the result</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:800;color:#1e40af;letter-spacing:.04em;">Run after</div>
+          <div style="font-size:13px;color:var(--text);margin-top:4px;line-height:1.5;">☑ Succeeded / failed<br>☑ Timed out<br>☑ Skipped (all 4)</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:10px 12px;">
+          <div style="font-size:13px;font-weight:800;color:#1e40af;letter-spacing:.04em;">Examples</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55;">📝 Completion log<br>🧹 Delete temp files<br>📊 Audit log</div>
+        </div>
+        <div style="background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;padding:9px 12px;margin-top:8px;">
+          <div style="font-size:12px;font-weight:800;color:#92400e;">🧪 Today's demo</div>
+          <div style="font-size:12px;color:var(--text);margin-top:3px;line-height:1.5;">💬 Teams post<br>records "<strong>The process completed</strong>"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:16px;">
+      <strong>🎯 That's all you need to remember.</strong> Once you know what goes in each box, we'll build it together in the hands-on.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S11: ハンズオン手順（1枚） ============ -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 13</div>
+    <h1 class="slide-title">Hands-on steps <small>— let's build it together</small></h1>
+    <div class="concept-dot">Hands-on</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--blue-text);margin-bottom:10px;">📝 Step overview</div>
+        <ol style="font-size:16px;line-height:1.9;padding-left:24px;margin:0;">
+          <li>Start with the <strong>manual trigger</strong> 「フローを手動でトリガーします」 (Manually trigger a flow)</li>
+          <li>Make a <strong>Try scope</strong> and add a <strong>Compose</strong><br><span style="font-size:14px;color:var(--muted);">Expression <code>div(1,0)</code> → always fails</span></li>
+          <li>Make a <strong>Catch scope</strong> and add a Teams alert<br><span style="font-size:14px;color:var(--muted);">Run after = failed, timed out</span></li>
+          <li>Make a <strong>Finally scope</strong> and add a completion log<br><span style="font-size:14px;color:var(--muted);">Run after = check all 4</span></li>
+          <li><strong>Failure test</strong>: Try ❌ / Catch ✅ / Finally ✅</li>
+          <li><strong>Success test</strong>: change to <code>div(10,2)</code> → Try ✅ / Catch ⏭️ / Finally ✅</li>
+        </ol>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--blue-text);margin-bottom:8px;">📸 The finished flow</div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.08);">
+          <img src="assets/flow-complete.png" alt="The finished Try-Catch-Finally flow" style="width:100%;height:auto;display:block;border-radius:6px;max-height:400px;object-fit:contain;object-position:top;">
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>💪 Stuck? Just say so.</strong> We go together, and solve it as a group with screen sharing.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S12: 活用事例 + チェックポイント + アンケート ============ -->
+<section class="slide anchor" id="s12">
+  <span class="slide-num">12 / 12</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow" style="color:#92400e;">Closing</div>
+    <h1 class="slide-title">Use cases and common snags</h1>
+  </div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px;">
+      <div class="card" style="background:#fff;">
+        <h3 style="color:var(--blue-text);font-size:21px;">💼 Where you can use this</h3>
+        <ul class="check" style="font-size:17px;">
+          <li>When <strong>adding to SharePoint fails</strong>, save the data elsewhere + alert the owner</li>
+          <li>On <strong>external API errors / timeouts</strong>, send to a retry queue</li>
+          <li>When an <strong>approval flow fails</strong>, escalate to the manager</li>
+          <li>When <strong>getting or converting a file fails</strong>, alert "it failed" right away</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#fff;">
+        <h3 style="color:var(--red);font-size:21px;">⚠️ Checks when it doesn't work</h3>
+        <ul class="check cross" style="font-size:15px;">
+          <li><strong>Catch doesn't run</strong> → check you unchecked "is successful" in the run after settings</li>
+          <li><strong>Sending email doesn't fail</strong> → even with a bad address it counts as "accepted" = success. Bounces only come back later by email. That's why today we force a failure with <code>div(1,0)</code></li>
+          <li><strong>Catch always runs</strong> → check only "has failed" and "has timed out"; uncheck the rest</li>
+          <li><strong>Error after renaming a scope</strong> → ASCII letters and numbers recommended. Reselect in later expressions to update them</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:auto;background:#fff;border-radius:16px;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:24px;box-shadow:0 6px 20px rgba(146,64,14,.18);">
+      <div style="display:flex;align-items:center;gap:18px;">
+        <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:80px;height:80px;border-radius:50%;">
+        <div>
+          <div style="font-size:24px;font-weight:800;color:#78350f;margin-bottom:6px;">🎁 Thank you for joining!</div>
+          <div style="font-size:16px;color:var(--muted);">Survey respondents get a badge. Hope to see you next time.</div>
+        </div>
+        <img src="assets/shigoto_desk_nobi_woman.png" alt="Work with peace of mind" style="width:140px;height:auto;">
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <a href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank" rel="noopener" style="background:#f59e0b;color:#fff;padding:14px 30px;border-radius:26px;font-weight:800;font-size:18px;display:inline-block;text-decoration:none;box-shadow:0 4px 12px rgba(245,158,11,.4);transition:transform .15s, box-shadow .15s;">📝 Take the survey →</a>
+        <div style="font-size:14px;color:var(--muted);margin-top:8px;">Session 13 | Scopes × Run after × Try-Catch</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer" style="background:transparent;">
+    <span style="color:#78350f;">Power Automate for Beginners</span>
+    <span class="chat-reminder" style="background:rgba(255,255,255,.7);">💬 Post with #PA45 Session 13!</span>
+  </div>
+</section>
+
+<script>
+  // Scroll spy: highlight current slide in TOC
+  (function () {
+    const tocLinks = document.querySelectorAll('.toc a');
+    const slides = document.querySelectorAll('section.slide');
+    const setActive = (id) => {
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.4) setActive(e.target.id);
+      });
+    }, { threshold: [0.4, 0.6] });
+    slides.forEach(s => io.observe(s));
+    // initial highlight
+    if (slides[0]) setActive(slides[0].id);
+
+    // Toggle sidebar
+    document.getElementById('tocToggle').addEventListener('click', () => {
+      document.body.classList.toggle('toc-collapsed');
+    });
+
+    // Smooth scroll
+    tocLinks.forEach(a => {
+      a.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Keyboard navigation: ← / → to move between slides
+    let currentIdx = 0;
+    const idToIdx = new Map([...slides].map((s, i) => [s.id, i]));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.target.matches('input, textarea')) return;
+      const activeLink = document.querySelector('.toc a.active');
+      if (activeLink) currentIdx = idToIdx.get(activeLink.getAttribute('href').slice(1)) ?? currentIdx;
+      if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') {
+        ev.preventDefault();
+        const next = slides[Math.min(currentIdx + 1, slides.length - 1)];
+        next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') {
+        ev.preventDefault();
+        const prev = slides[Math.max(currentIdx - 1, 0)];
+        prev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  })();
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

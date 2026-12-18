@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 17 Slides | Deadline Watchdog (Daily Morning Alerts)</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:#2a7dd4;}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#2a7dd4;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;
+    font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  .title-slide .slide-head,.anchor .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow,.anchor .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .anchor .slide-eyebrow{color:#92400e;}
+  .title-slide .slide-title,.anchor .slide-title{color:var(--text);}
+  .anchor .slide-title{color:#78350f;}
+  .title-slide .slide-title small,.anchor .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;
+    border-radius:20px;font-weight:600;font-size:14px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--blue-mid);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .code-block{background:#0f172a;color:#e2e8f0;padding:14px 18px;border-radius:10px;
+    font-family:"DM Mono","Consolas",monospace;font-size:18px;line-height:1.6;margin:12px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+  .code-block .hl{color:#fbbf24;}.code-block .key{color:#7dd3fc;}.code-block .str{color:#86efac;}
+  .code-block .br{color:#fca5a5;font-weight:700;}.code-block .cm{color:#64748b;font-size:14px;}
+  .title-slide{background:linear-gradient(135deg,#eaf2fc 0%,#d4e6f7 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;}
+  .title-slide .pill{background:rgba(255,255,255,.85);color:var(--blue-text);padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--blue-mid);border:2px solid var(--blue-mid);}
+  .title-slide h1{font-size:44px;font-weight:800;line-height:1.18;color:var(--blue-text);margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.7);border-left:5px solid var(--blue-mid);padding:16px 26px;border-radius:8px;max-width:900px;}
+  .meta-table dt{display:inline-block;width:110px;color:var(--blue-mid);font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  ul.cross li::before{content:'✕';color:var(--red);}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;
+    font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.red{background:#fff1f2;border-left-color:#e11d48;color:#9f1239;}
+  .callout.red strong{color:#9f1239;}
+  .anchor{background:linear-gradient(135deg,#fde68a 0%,#fcd34d 100%);}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .opening-bar{background:var(--blue-mid);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .pull-quote{font-size:22px;font-weight:700;color:var(--blue-text);text-align:center;background:var(--blue-bg);padding:14px;border-radius:12px;margin:12px 0;}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;}
+  .stepflow{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:stretch;gap:6px;margin-top:16px;}
+  .stepflow .arr{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--hint);}
+  .stepbox{border-radius:14px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;border:2px solid;}
+  .stepbox .badge{font-size:15px;font-weight:800;letter-spacing:.04em;padding:3px 14px;border-radius:12px;margin-bottom:10px;}
+  .stepbox h3{margin:0 0 8px;font-size:23px;line-height:1.3;}
+  .stepbox p{margin:0;font-size:17px;line-height:1.55;color:var(--muted);}
+  .stepbox .act{font-family:"DM Mono","Consolas",monospace;font-size:14px;background:#0f172a;color:#7dd3fc;padding:4px 11px;border-radius:6px;margin-top:10px;}
+  .ba{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:8px;margin-top:14px;}
+  .ba .arrow{text-align:center;font-size:28px;color:var(--blue-mid);font-weight:800;}
+  .ba .box{border-radius:12px;padding:16px 20px;font-size:19px;line-height:1.65;}
+  .ba .bad{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  .ba .good{background:var(--green-bg);border:1px solid #86efac;color:#065f46;}
+  .ba .lab{font-weight:800;font-size:16px;display:block;margin-bottom:5px;}
+  .maillink{color:#1d4ed8;text-decoration:underline;font-weight:700;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:17px;line-height:1.55;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;
+    background:var(--blue-mid);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .steplist li:last-child{border-bottom:none;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  /* ===== Excel風テーブル ===== */
+  .xtbl{width:100%;border-collapse:collapse;font-size:18px;margin-top:6px;background:#fff;border:1px solid #cbd5e1;}
+  .xtbl th{background:#217346;color:#fff;padding:11px 14px;text-align:left;font-weight:700;font-size:17px;border:1px solid #1a5c38;}
+  .xtbl td{padding:10px 14px;border:1px solid #d7dde3;color:var(--text);}
+  .xtbl tr:nth-child(even) td{background:#f3f7f4;}
+  .xtbl .hit{background:#fff1f2 !important;color:#9f1239;font-weight:700;}
+  .xtbl .tag-soon{background:#dc2626;color:#fff;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;}
+  .xtbl .tag-ok{background:#e2e8f0;color:#475569;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;}
+  /* ===== Teams風カード ===== */
+  .teams{background:#f5f6fa;border:1px solid var(--border);border-radius:14px;padding:14px 16px;}
+  .teams .tmsg{display:flex;gap:10px;align-items:flex-start;margin-top:8px;}
+  .teams .tav{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b5fc7,#7b83eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;}
+  .teams .tbody{background:#fff;border:1px solid var(--border);border-left:4px solid #dc2626;border-radius:8px;padding:14px 18px;font-size:19px;line-height:1.7;flex:1;}
+  .teams .tname{font-size:16px;font-weight:700;color:#5b5fc7;margin-bottom:4px;}
+  /* slide16は6カードで密なので少しだけ詰める */
+  #s16 .card{padding:15px 20px;}
+  #s16 .card .ico{font-size:33px;margin-bottom:5px;}
+  #s16 .card h3{font-size:22px;margin-bottom:7px;}
+  #s16 .card p{font-size:17px;line-height:1.55;}
+  /* 見切れ微調整 */
+  #s10 .code-block{font-size:16px;}
+  #s12 .ba .box{font-size:18px;padding:14px 18px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 17</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before we start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Ground rules</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 17 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Today's 3 goals</a></li>
+    <li><a href="#s8"><span class="n">08</span>The problem</a></li>
+    <li><a href="#s9"><span class="n">09</span>The big picture</a></li>
+    <li><a href="#s10"><span class="n">10</span>★ Part 1: Run on a schedule</a></li>
+    <li><a href="#s11"><span class="n">11</span>★ Part 2: Read the Excel table</a></li>
+    <li><a href="#s12"><span class="n">12</span>★ Part 3: Check each row</a></li>
+    <li><a href="#s13"><span class="n">13</span>★ "3 days from now" in Japan time</a></li>
+    <li><a href="#s14"><span class="n">14</span>★ Part 4: Notify in Teams</a></li>
+    <li><a href="#s15"><span class="n">15</span>★ Let's build it together</a></li>
+    <li><a href="#s16"><span class="n">16</span>Use cases</a></li>
+    <li><a href="#s17"><span class="n">17</span>⚠️ Things to watch</a></li>
+    <li><a href="#s18"><span class="n">18</span>Wrap-up &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 17 Slides</h1>
+  <div>Thu, Jul 2, 2026 20:15– / Deadline Watchdog — a daily morning Teams alert when Excel deadlines get close</div>
+</div>
+
+<!-- ===== S1: 20:15 START ===== -->
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 18</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 17 / Vol.17</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--blue-mid);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:var(--blue-text);font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:36px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 17 | Deadline Watchdog ⏰</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">We'll start in just a moment ☕</p>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<!-- ===== S2: 事前準備 ===== -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17</div><h1 class="slide-title">Before we start <small>(just sign in)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_businessman.png" alt="">
+      <p style="font-size:21px;color:var(--muted);margin:0;line-height:1.75;">Today we build <strong>a flow that runs by itself every morning</strong>. It finds tasks with close deadlines in Excel and <strong>sends an alert to Teams</strong>. Watching only is welcome too. <strong>No premium — standard connectors only</strong>.</p>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num">1</div><h3>Sign in to Power Automate</h3><p>Open <span class="pathpill">make.powerautomate.com</span> and make sure you can sign in. Today we build <strong>one flow from scratch</strong>.</p></div>
+      <div class="card green"><div class="num">2</div><h3>One practice Excel file <span style="font-size:18px;color:var(--muted);">(optional)</span></h3><p>If you have a table with task name, due date and status in OneDrive/SharePoint, you can follow along. If not, <strong>just watch</strong>.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px;"><strong>📥 Today's goal:</strong> "Alert Teams at 8 AM every morning about <strong>tasks due within 3 days</strong>" — build this one flow yourself.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S3: PA45とは？ ===== -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45? </h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">A 45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p>No long training. <strong>Just the essentials</strong>, so you learn fast. You can use one flow the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Hands-on practice</h3><p>Not just lectures. <strong>Build on the spot</strong> and learn skills you can use. Watching only is welcome too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Build together</h3><p>Building <strong>from scratch together</strong> helps you understand how it works. Once you see why it works, you can adapt it yourself.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No Power Automate experience needed! Take home one "I did it!" today.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S4: 講師自己紹介（Haru） ===== -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA / Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG" and speaks at other communities</li>
+          <li style="margin-bottom:16px;">📱 Shares beginner Power Automate tips on X</li>
+          <li>🕐 Hosts PA45 (a 45-min "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's make another "I did it!" together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S5: ご参加にあたって ===== -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Before you join <small>(ground rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn in a good atmosphere</h3><ul><li>No insults or inappropriate remarks</li><li>Respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>About recording</h3><ul><li>Will be posted on YouTube later</li><li>You can join anonymously to hide your name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Feel free to chat</h3><ul><li>"Done!" messages are welcome</li><li>Small questions are OK</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output helps it stick</h3><p>Post with <strong>#PA45</strong>! Insights, "this is handy!" — anything goes.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners welcome</h3><p>🚫 No difficult jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S6: 第17回タイトル ===== -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">Power Automate for Beginners</div><h1 class="slide-title">Vol.17 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Scheduled run</span><span class="pill alt">Excel</span><span class="pill alt">Teams alert</span><span class="pill alt">No premium</span></div>
+    <h1>Session 17: Deadline Watchdog<br>A Teams alert every morning when deadlines get close</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Schedule × Excel × Teams — daily alerts for tasks due within 3 days</dd></dl>
+      <dl><dt>Target</dt><dd>Anyone who forgets deadlines / wants to build a flow that runs every morning on its own (no experience needed)</dd></dl>
+      <dl><dt>Time</dt><dd>Explanation + build together, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_businessman.png" alt="" style="right:46px;bottom:24px;height:190px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S7: 今日やること（3つ） ===== -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17</div><h1 class="slide-title">Today's plan <small>(just 3 things)</small></h1><div class="concept-dot">Agenda</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="num">1</div><div class="ico">⏰</div><h3>Start by itself every morning</h3><p>The <strong>Recurrence (schedule)</strong> trigger starts the flow at 8 AM every day. It runs without you doing anything.</p></div>
+      <div class="card purple"><div class="num">2</div><div class="ico">🔎</div><h3>Find rows due soon</h3><p>Check the <strong>Excel table</strong> row by row and pick only tasks <strong>due within 3 days</strong>. Finished tasks are skipped.</p></div>
+      <div class="card green"><div class="num">3</div><div class="ico">📣</div><h3>Notify in Teams</h3><p>If any are found, send <strong>"⚠️ Deadline coming up"</strong> to Teams automatically, with the task name and due date.</p></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>🎯 Today's motto:</strong> "<strong>No more missed deadlines.</strong>" — you don't have to watch; the flow checks deadlines for you every morning.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S8: こんな困りごと ===== -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17 / Introduction</div><h1 class="slide-title">Sound familiar? <small>— deadline troubles</small></h1><div class="concept-dot">Why</div></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_search.png" alt="">
+      <p style="margin:0;color:var(--muted);">"Wait, it was due tomorrow!?" "The contract renewal already passed…" It's in Excel, but <strong>you only notice if you go and look</strong>. Hand that <strong>"watching" job</strong> to a flow.</p>
+    </div>
+    <div class="cards-3">
+      <div class="card"><h3 style="color:#991b1b;">You notice too late</h3><p>The list exists, but you forget to open it and miss the deadline.</p></div>
+      <div class="card"><h3 style="color:#92400e;">Daily checks are a pain</h3><p>Checking "anything due today?" by hand every morning doesn't last.</p></div>
+      <div class="card green"><h3 style="color:#15803d;">So: automatic alerts</h3><p>It checks the table <strong>every morning on its own</strong> and sends only the close ones to Teams.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>🎯 Today's goal:</strong> From "<strong>going to check</strong>" to "<strong>being told</strong>". In 45 minutes, take home <strong>a watchdog that runs every morning</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S9: 仕組みの全体像 ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17</div><h1 class="slide-title">The big picture <small>— made of 4 parts</small></h1><div class="concept-dot">Overview</div></div>
+  <div class="slide-body">
+    <div class="stepflow">
+      <div class="stepbox" style="border-color:#2a7dd4;background:var(--blue-bg);">
+        <div class="badge" style="background:#2a7dd4;color:#fff;">① Start</div>
+        <h3>⏰ 8 AM daily</h3><p>The flow starts automatically on time</p><span class="act">Recurrence</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#217346;background:#eef7f1;">
+        <div class="badge" style="background:#217346;color:#fff;">② Read</div>
+        <h3>📗 Excel table</h3><p>Get the whole task list at once</p><span class="act">List rows</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#7c3aed;background:#f5f3ff;">
+        <div class="badge" style="background:#7c3aed;color:#fff;">③ Pick</div>
+        <h3>🔎 Check each row</h3><p>Get "3 days from now" in Japan time and compare with the due date. Only unfinished tasks pass</p><span class="act">Condition</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#dc2626;background:#fff1f2;">
+        <div class="badge" style="background:#dc2626;color:#fff;">④ Notify</div>
+        <h3>📣 Teams alert</h3><p>Alert Teams only about the close ones</p><span class="act">Post message</span></div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card blue" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>🧩 All parts are standard</strong><br>No premium. Only built-in actions.</p></div>
+      <div class="card green" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>🔁 Build once, runs every morning</strong><br>You build it once. Then it watches deadlines every morning.</p></div>
+      <div class="card purple" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>📚 A review</strong><br>③ and ④ combine Vol.3 + Vol.4. Today puts it all together.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>It may look hard, but there are only 4 steps: start → read → pick → notify.</strong> We'll build each part, then connect them into one flow.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S10: ★ 部品① スケジュールで起こす ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part 1 TRIGGER</div><h1 class="slide-title">Start every morning on its own <small>— Recurrence (schedule)</small></h1><div class="concept-dot">Schedule</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card blue"><h3>What is the Recurrence trigger?</h3>
+        <p>Before, it was "when a form arrives" or "when a file arrives". This time <strong>time itself is the trigger</strong>. It <strong>starts on its own</strong> at the interval you set.</p>
+        <ul class="check" style="font-size:20px;">
+          <li>Trigger: <strong>繰り返し (Recurrence)</strong></li>
+          <li>Interval: <strong>every 1 day</strong></li>
+          <li>Time: <strong>8:00 AM</strong> (watch the time zone)</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Example settings</h3>
+        <div class="code-block" style="font-size:16px;"><span class="cm"># 繰り返し (Recurrence)</span>
+<span class="key">間隔 (Interval)</span>     : <span class="str">1</span>
+<span class="key">頻度 (Frequency)</span>     : <span class="str">日 (Day)</span>
+<span class="key">タイムゾーン (Time zone)</span> : <span class="str">(UTC+09:00) 大阪、札幌、東京</span>
+<span class="key">設定時刻（時） (At these hours)</span> : <span class="str">8</span>
+<span class="key">設定時刻（分） (At these minutes)</span> : <span class="str">0</span></div>
+        <p style="font-size:18px;color:var(--muted);margin-top:8px;">💡 Set the time zone to Tokyo, and you can just write "8" without thinking about time differences.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Point:</strong> Just set the trigger to Recurrence, and <strong>the flow goes to work every morning even while you sleep</strong>. To run on weekdays only, you can also set the days of the week.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S11: ★ 部品② Excelの表を読む ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part 2 READ EXCEL</div><h1 class="slide-title">Read the Excel table <small>— List rows present in a table</small></h1><div class="concept-dot">Excel</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.15fr;">
+      <div class="card"><h3>Action to use</h3>
+        <p><strong>Excel Online (Business)</strong>: <br><span class="pathpill" style="font-size:16px;">表内に存在する行を一覧表示 (List rows present in a table)</span></p>
+        <ul class="check" style="font-size:21px;">
+          <li>File: the task list <strong>.xlsx</strong></li>
+          <li>Table: one already <strong>formatted as a table</strong> in Excel</li>
+        </ul>
+        <p style="font-size:18px;color:var(--muted);margin-top:8px;">⚠️ Tip: make it a real <strong>table</strong>, not just a range (Insert → Table).</p>
+      </div>
+      <div class="card green"><h3 style="margin-bottom:6px;">The table it reads <span style="font-size:15px;color:var(--muted);font-weight:600;">(today's hands-on data)</span></h3>
+        <table class="xtbl" style="font-size:17px;">
+          <tr><th>タスク名 (Task)</th><th>担当 (Owner)</th><th>期限 (Due)</th><th>状態 (Status)</th></tr>
+          <tr><td class="hit">Submit invoice</td><td class="hit">Tanaka</td><td class="hit">2026-06-27</td><td class="hit">進行中 (In progress)</td></tr>
+          <tr><td class="hit">Check contract renewal</td><td class="hit">Sato</td><td class="hit">2026-06-28</td><td class="hit">進行中 (In progress)</td></tr>
+          <tr><td class="hit">Share minutes</td><td class="hit">Suzuki</td><td class="hit">2026-07-04</td><td class="hit">進行中 (In progress)</td></tr>
+          <tr><td>Order supplies</td><td>Takahashi</td><td>2026-06-25</td><td>完了 (Done)</td></tr>
+          <tr><td>Order business cards</td><td>Yamada</td><td>2026-07-15</td><td>未着手 (Not started)</td></tr>
+        </table>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 0;"><span style="color:#9f1239;font-weight:700;">■ Pink</span> = rows alerted today (due within 3 days &amp; not done).</p>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>This action returns every row in the table (5).</strong> The next step filters down to the <strong>3</strong> that are due soon and not done.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S12: ★ 部品③ 1行ずつ見て条件分岐 ===== -->
+<section class="slide" id="s12">
+  <span class="slide-num">12 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part 3 LOOP + CONDITION</div><h1 class="slide-title">Check each row and filter <small>— Apply to each + Condition</small></h1><div class="concept-dot">Review of Vol.3 / 4</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card purple"><h3>What to do</h3>
+        <p>Take the rows one by one with <strong>Apply to each</strong>, and use a <strong>Condition</strong> to decide "should we alert?"</p>
+        <ul class="check" style="font-size:21px;">
+          <li><strong>Apply to each</strong>: process table rows in order</li>
+          <li><strong>Condition</strong>: filter with two "AND" rules</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Two rules (only rows that meet both pass)</h3>
+        <div class="ba" style="grid-template-columns:1fr;gap:10px;">
+          <div class="box good"><span class="lab">Rule 1: Due soon</span>「期限」 &lt; 3 days from now (Japan time = 算出時間)</div>
+          <div class="box good"><span class="lab">Rule 2: Not done yet</span>「状態」 ≠ 完了</div>
+        </div>
+        <p style="font-size:18px;color:var(--muted);margin-top:10px;">Rows where both are <strong>yes</strong> = alert targets. <strong>How to make the "3 days later" date is on the next slide</strong>.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Point:</strong> Adding <strong>状態 ≠ 完了 (status is not done)</strong> so finished tasks aren't alerted is small but important. Keep alerts to <strong>only what is really needed</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S13: ★ 「あと3日」を日本時間で用意する ===== -->
+<section class="slide" id="s13">
+  <span class="slide-num">13 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Today's highlight / Japan time</div><h1 class="slide-title">Make "3 days from now" in Japan time <small>— no expressions, just 3 actions</small></h1><div class="concept-dot">JST</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.18fr;">
+      <div class="card"><h3>The idea is simple</h3>
+        <p>"<strong>Within 3 days</strong>" = is it before <strong>today (Japan time) plus 3 days</strong>? Picture a sticky note <strong>3 days ahead</strong> on the calendar, and pick only deadlines before it.</p>
+        <div class="callout blue" style="font-size:20px;padding:13px 18px;margin:12px 0 0;"><strong>No hard expressions.</strong> Just add the 3 actions below in order to get the "3 days later" date.</div>
+      </div>
+      <div class="card blue" style="padding:20px 24px;"><h3 style="margin-bottom:8px;">Add these 3 (top to bottom)</h3>
+        <ol class="steplist" style="font-size:18px;">
+          <li style="padding:6px 0 6px 44px;"><strong>現在の時刻 (Current time)</strong><br><span style="color:var(--muted);font-size:15px;">Get the current time (in UTC)</span></li>
+          <li style="padding:6px 0 6px 44px;"><strong>タイム ゾーンの変換 (Convert time zone)</strong><br><span style="color:var(--muted);font-size:15px;">UTC → (UTC+9) Tokyo. Format <code>yyyy-MM-dd</code> gives "today in Japan"</span></li>
+          <li style="padding:6px 0 6px 44px;"><strong>時間への追加 (Add to time)</strong><br><span style="color:var(--muted);font-size:15px;">Converted time +<strong>3 days</strong> = "3 days later" (output: <strong>算出時間 (Calculated time)</strong>)</span></li>
+        </ol>
+        <p style="font-size:17px;margin:8px 0 0;color:var(--muted);">For the right side of the condition, just pick this <strong>算出時間</strong>. <code>期限 ＜ 算出時間</code></p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;font-size:19px;padding:13px 22px;"><strong>Why convert?</strong> <code>現在の時刻</code> is in <strong>UTC</strong>, 9 hours behind Japan. Used as is, the date can be off by one at night and alerts go wrong. So <strong>convert to "today in Japan" first</strong>, then add 3 days. <span style="color:var(--muted);">💡 Renaming the action, e.g. 「タイム ゾーンの変換_日本時間の今日にする」, makes it easier to read later.</span></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S14: ★ 部品④ Teamsで知らせる ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part 4 NOTIFY</div><h1 class="slide-title">Notify in Teams <small>— only the close ones</small></h1><div class="concept-dot">Teams</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.1fr;">
+      <div class="card"><h3>Action to use</h3>
+        <p><strong>Microsoft Teams</strong>:<br>「<strong>チャットまたはチャネルでメッセージを投稿する</strong>」 (Post message in a chat or channel)</p>
+        <ul class="check" style="font-size:21px;">
+          <li>Post to: a chat with yourself or the team channel</li>
+          <li>Insert the <strong>task name and due date</strong> into the message</li>
+        </ul>
+        <p style="font-size:18px;color:var(--muted);margin-top:8px;">Place it on the <strong>yes</strong> side of the condition, so only matching rows are sent.</p>
+      </div>
+      <div class="teams">
+        <div class="tname">⏰ Deadline Watchdog (Power Automate)</div>
+        <div class="tmsg">
+          <div class="tav">⚠️</div>
+          <div class="tbody"><strong>A task is due soon</strong><br>📌 Task: <strong>Submit invoice</strong><br>👤 Owner: Tanaka<br>📅 Due: <strong>2026-06-27</strong><br>Please take care of it soon 🙏</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Insert tip:</strong> Fill the "Submit invoice" and "2026-06-27" parts with the row values (task name, due date) from <strong>dynamic content</strong>. Then you see <strong>which task is due</strong> at a glance.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S15: ★ いっしょにやってみよう ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">15 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ HANDS-ON</div><h1 class="slide-title">Let's build it together <small>— the full walk-through</small></h1><div class="concept-dot">Let's build</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card"><ul class="check" style="font-size:20px;">
+        <li><strong>①</strong> New flow → pick the 「<strong>繰り返し</strong>」 (Recurrence) trigger</li>
+        <li><strong>②</strong> Set every 1 day, Tokyo, <strong>8:00 AM</strong></li>
+        <li><strong>③</strong> Read Excel with 「<strong>表内に存在する行を一覧表示</strong>」 (List rows present in a table)</li>
+        <li><strong>④</strong> 「<strong>現在の時刻</strong>」 → 「<strong>タイム ゾーンの変換</strong>」 → 「<strong>時間への追加 (+3 days)</strong>」 to get <strong>"3 days from now in Japan time"</strong></li>
+      </ul></div>
+      <div class="card"><ul class="check" style="font-size:20px;">
+        <li><strong>⑤</strong> Take rows one by one with 「<strong>Apply to each</strong>」</li>
+        <li><strong>⑥</strong> Inside, a 「<strong>条件</strong>」 (Condition): 期限 &lt; <strong>算出時間</strong> <strong>AND</strong> 状態 ≠ 完了</li>
+        <li><strong>⑦</strong> On the yes side, <strong>post to Teams</strong> (insert task name and due date)</li>
+        <li><strong>⑧</strong> 「<strong>テスト</strong>」 (Test) → run manually to check 🎉 → post on #PA45</li>
+      </ul></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>⚠️ Common snags:</strong> 1) No alert → check <strong>there is a row due soon at test time</strong> (if not, widen the condition to 7 days). 2) Wrong time → set the trigger <strong>time zone</strong> to Tokyo. 3) Can't pick the Excel table → check you made it a <strong>table</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S16: 活用事例（応用） ===== -->
+<section class="slide" id="s16">
+  <span class="slide-num">16 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17</div><h1 class="slide-title">Use cases <small>— a "watchdog" fits almost anything</small></h1><div class="concept-dot">Use cases</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">📑</div><h3 style="font-size:20px;">Contracts &amp; renewals</h3><p>Check contracts ending soon every morning. No missed renewals.</p></div>
+      <div class="card green"><div class="ico">🔧</div><h3 style="font-size:20px;">Inspections &amp; stocktaking</h3><p>List equipment due for inspection and notify the owner.</p></div>
+      <div class="card yellow"><div class="ico">🎂</div><h3 style="font-size:20px;">Anniversaries &amp; birthdays</h3><p>Get notified of upcoming celebrations ahead of time. Automated thoughtfulness.</p></div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card"><div class="ico">📦</div><h3 style="font-size:20px;">Stock &amp; ordering</h3><p>Pick low-stock items every morning and send an order reminder.</p></div>
+      <div class="card"><div class="ico">📝</div><h3 style="font-size:20px;">Chasing submissions</h3><p>Find only those who haven't submitted and send a gentle reminder.</p></div>
+      <div class="card"><div class="ico">📊</div><h3 style="font-size:20px;">Daily report</h3><p>Share today's to-dos with the team every morning.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>The common pattern: "check dates or numbers in Excel every morning and notify only what matches."</strong> Learn today's pattern and just swap the contents to build <strong>all kinds of watchdogs</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S17: ⚠️ 使うときの注意 ===== -->
+<section class="slide" id="s17">
+  <span class="slide-num">17 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 17 / Important</div><h1 class="slide-title">Things to watch <small>— keep these in mind</small></h1><div class="concept-dot">Cautions</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card"><div class="ico">🕘</div><h3 style="font-size:24px;color:#991b1b;">Watch the time zone</h3><p>Recurrence may be <strong>based on UTC</strong>. Pick <strong>Tokyo</strong>, or remember the 9-hour shift. "It came at 5 PM, not 8 AM" is caused by this.</p></div>
+      <div class="card"><div class="ico">📨</div><h3 style="font-size:24px;color:#92400e;">Don't over-notify</h3><p>Sending every row every morning is noisy. Filter well with <strong>状態 ≠ 完了</strong> and <strong>the date range</strong>. Too many alerts and soon nobody reads them.</p></div>
+      <div class="card green"><div class="ico">📋</div><h3 style="font-size:24px;color:#15803d;">Make it a "table"</h3><p>Rows can be read only if the Excel data is <strong>a table</strong>. Keep column names (期限, 状態) fixed too. With a plain range you can't pick it in the action.</p></div>
+    </div>
+    <div class="callout red" style="margin-top:auto;"><strong>Motto:</strong> Alerts should be <strong>few and to the point</strong>. Because only what matters arrives, the watchdog becomes <strong>your daily helper</strong>. Test with alerts to yourself first, then expand to your team.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S18: クロージング＆アンケート ===== -->
+<section class="slide anchor" id="s18">
+  <span class="slide-num">18 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Great work! <small>— please fill in the survey</small></h1></div>
+  <div class="slide-body">
+    <div class="pull-quote" style="background:rgba(255,255,255,.6);font-size:26px;padding:18px;">⏰ Watching deadlines every morning on its own — you just removed one "oops" from your life!</div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3>📝 Please fill in the survey</h3>
+        <p style="margin:0 0 12px;">It takes 2 minutes. Respondents get a <strong>participation badge</strong> 🏅 Comments and "this part was confusing" are very welcome. It helps make the next session better.</p>
+        <p style="margin:0;font-size:22px;">▶ <a class="maillink" href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank">Answer the survey</a></p>
+      </div>
+      <div class="card blue"><h3>📚 Review &amp; book the next one</h3>
+        <p style="margin:0 0 10px;font-size:20px;">📚 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/" target="_blank">Participant site (all session slides)</a></p>
+        <p style="margin:0 0 10px;font-size:20px;">🌐 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/slides/vol-17/" target="_blank">Today's slides (for review)</a></p>
+        <p style="margin:0;font-size:20px;">📅 <a class="maillink" href="https://powerautomate-create.connpass.com/event/399388/" target="_blank">Check the next session (Session 18)</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;color:#78350f;font-weight:700;margin-top:auto;line-height:1.5;">
+      <div style="font-size:25px;">From tomorrow, today's flow goes to work for you every morning ⏰</div>
+      <div style="font-size:22px;margin-top:6px;">See you next time — let's make another "I did it!" together 😊</div>
+    </div>
+  </div>
+  <img class="deco" src="assets/irasutoya_businessman.png" alt="" style="left:34px;bottom:24px;height:150px;">
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+
+<script>
+  var toc=document.getElementById('toc');
+  var toggle=document.getElementById('tocToggle');
+  toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var slides=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){var y=window.scrollY+140;var idx=0;
+    for(var i=0;i<slides.length;i++){if(slides[i]&&slides[i].offsetTop<=y)idx=i;}
+    links.forEach(function(a){a.classList.remove('active');});
+    if(links[idx])links[idx].classList.add('active');}
+  window.addEventListener('scroll',onScroll);onScroll();
+  var cur=0;
+  function go(n){cur=Math.max(0,Math.min(slides.length-1,n));
+    if(slides[cur])slides[cur].scrollIntoView({behavior:'smooth'});}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(cur+1);}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(cur-1);}});
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

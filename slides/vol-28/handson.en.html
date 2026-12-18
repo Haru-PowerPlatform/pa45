@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 28 Hands-on guide | Mark tasks done in bulk with Copilot and one card</title>
+<meta name="description" content="PA45 Session 28 hands-on guide. Build a flow that gets 3 open items from the SharePoint list 今日のやること, sends Teams an adaptive card with 3 checkboxes, and marks only the checked ones done. Ask Copilot for the card JSON and expressions that slow you down.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+</style>
+<style>.shot img{max-width:640px;margin:0 auto;}</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 28 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 top</a><span class="sep">›</span>
+    <a href="links.html">Session 28 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 28 | Hands-on guide</span>
+    <h1>Mark tasks done in bulk with Copilot and one notification card<small>Show 3 to-dos on one card, check the finished ones and submit once to mark them all done. Ask Copilot for the card JSON and expressions that slow you down. Follow the steps in order and you'll get there.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow that, at the press of a button, gets <b>3 items not done yet</b> from the SharePoint list 今日のやること, sends Teams <b>a card with 3 checkboxes</b>, and sets <b>only the checked ones</b> to "完了" (Done).
+    <div class="flowpath">
+      <span class="st">🔘 Start with a button</span><span class="ar">→</span>
+      <span class="st">📋 Get 3 open items</span><span class="ar">→</span>
+      <span class="st hot">🗂️ Send card and wait</span><span class="ar">→</span>
+      <span class="st end">✅ Mark the checked ones done</span>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start from this session. You don't need earlier sessions. <b>You can test just by sending the card to yourself</b>. The hard parts (card JSON, the expression that reads the answer, reading errors) are done <b>by asking Copilot</b>.</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Prep (create the list)</a>
+    <a href="#p1">1. Start with a button</a>
+    <a href="#p2">2. Get 3 open items</a>
+    <a href="#p3">3. Send the card and wait</a>
+    <a href="#p3b">4. Run once before the condition</a>
+    <a href="#p4">5. Mark the checked ones done</a>
+    <a href="#pt">6. Test again</a>
+    <a href="#pc">+ 4 things to ask Copilot</a>
+  </nav>
+
+  <!-- ===== 0. 準備 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge sp">STEP 0</span><h2>Prep (create the 今日のやること list)</h2></div>
+    <p class="part-note">You create just one thing: <b>a SharePoint list</b>. If you get <b>the column naming</b> wrong here, none of the later steps will work. This is the most important prep.</p>
+    <ol class="steps sp">
+      <li>On your SharePoint site, choose <b>「新規」 (New) → 「リスト」 (List)</b> → blank list. Name it <span class="k">今日のやること</span>.</li>
+      <li>Add one column. <b>Name it <span class="k">Done</span> in half-width letters here</b>, type <b>「はい/いいえ」 (Yes/No)</b>.<ul class="sub"><li>Don't switch to Japanese yet. The name at this point becomes the "internal name," which can't be changed later.</li></ul></li>
+      <li>After creating it, <b>change only that column's display name to "完了"</b>.<ul class="sub"><li>The name on screen is "完了"; the name the flow uses is <span class="k">Done</span>. Two names for one column.</li></ul></li>
+      <li>In the <b>Title</b> column, enter 3 to-dos.<ul class="sub"><li>e.g., 見積書を送る / 議事録を共有する / 請求書を確認する</li></ul></li>
+    </ol>
+    <figure class="shot"><img src="assets/shot-list.png" alt="List 今日のやること with 3 items in the Title and 完了 columns"><figcaption>The real screen: 3 items entered, with display name "完了" and internal name Done.</figcaption></figure>
+    <div class="callout warn"><b>⚠️ Why create it in half-width letters, then rename?</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>A SharePoint column has two names, a <b>display name</b> and an <b>internal name</b>. <b>The internal name is set by the name at creation and never changes</b>.</li>
+        <li>If you create it in Japanese as "完了" from the start, the internal name becomes something like <span class="k">_x5b8c__x4e86_</span>.</li>
+        <li>The flow's <b>Filter Query</b> and <b>Update item</b> use the <b>internal name</b>. Left in Japanese, it won't work even if you type it.</li>
+      </ul>
+    </div>
+    <div class="callout tip"><b>💡 Already created it in Japanese?</b> Recreating the column is fastest (only 3 items, so deleting and recreating takes seconds).</div>
+  </section>
+
+  <!-- ===== 1. トリガー ===== -->
+  <section class="part" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><h2>Start with a button</h2></div>
+    <p class="part-note">In Power Automate, choose <b>「作成」 (Create) → 「インスタント クラウド フロー」 (Instant cloud flow)</b>. Today we run it by <b>pressing a button ourselves</b>, not on a schedule (so you can try it as many times as you like).</p>
+    <ol class="steps">
+      <li>For the trigger, choose <b>「フローを手動でトリガーする」 (Manually trigger a flow)</b>.</li>
+      <li><b>Don't</b> add inputs. It runs with just a press.</li>
+      <li>Give the flow a clear name, such as <span class="k">やることをまとめて完了にする</span>.</li>
+    </ol>
+    <div class="callout tip"><b>💡 Today, don't rename the actions you add.</b> Later, expressions refer to results <b>by action name</b>, so renaming means fixing the expressions too. Once you're used to it, feel free.</div>
+  </section>
+
+  <!-- ===== 2. 取得 ===== -->
+  <section class="part" id="p2">
+    <div class="part-h"><span class="part-badge sp">STEP 2</span><h2>Get 3 items that aren't done yet</h2></div>
+    <p class="part-note">Add SharePoint <b>「複数の項目の取得」 (Get items)</b>. The point is to narrow it to <b>only items not done yet</b>, not to get everything.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → <b>SharePoint</b> → add <b>「複数の項目の取得」 (Get items)</b>.</li>
+      <li>Fill in 4 fields. Open <b>詳細オプション (Advanced parameters)</b> to see the bottom two.<div class="setrow"><span class="kv"><span class="kk">Site Address</span><span class="vv">the site with your list</span></span><span class="kv"><span class="kk">List Name</span><span class="vv">今日のやること</span></span><span class="kv"><span class="kk">Filter Query</span><span class="vv">Done eq 0</span></span><span class="kv"><span class="kk">Top Count</span><span class="vv">3</span></span></div></li>
+    </ol>
+    <figure class="shot"><img src="assets/shot-getitems.png" alt="Get items settings: list name, Filter Query Done eq 0, Top Count 3"><figcaption>The real screen (site address blurred). Open Advanced parameters to see Filter Query and Top Count.</figcaption></figure>
+    <div class="callout sp"><b>■ Reading the Filter Query:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><span class="k">Done</span> = the <b>internal name</b> you created in half-width letters in STEP 0. Japanese won't work here.</li>
+        <li><span class="k">eq</span> = "equals." The rule is to write this, not <b>=</b>.</li>
+        <li><span class="k">0</span> = <b>No</b> in Yes/No. So <b>items not done yet</b>.</li>
+        <li><b>Top Count = 3</b>: the card has exactly 3 checkboxes, so get only 3 items.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 3. カード ===== -->
+  <section class="part" id="p3">
+    <div class="part-h"><span class="part-badge tm">STEP 3</span><h2>Send a card with 3 checkboxes and wait until it's submitted</h2></div>
+    <p class="part-note">Add Teams <b>「アダプティブ カードを投稿して応答を待機する」 (Post adaptive card and wait for a response)</b>. Pick the one whose name includes <b>"wait for a response"</b>. The others just send and can't receive a reply.</p>
+    <ol class="steps tm">
+      <li><b>+ New step</b> → <b>Microsoft Teams</b> → <b>「アダプティブ カードを投稿して応答を待機する」</b>.</li>
+      <li>Fill in 3 fields.<div class="setrow"><span class="kv"><span class="kk">Post as</span><span class="vv">フロー ボット (Flow bot)</span></span><span class="kv"><span class="kk">Post in</span><span class="vv">フロー ボットとチャットをする (Chat with Flow bot)</span></span><span class="kv"><span class="kk">Recipient</span><span class="vv">yourself</span></span></div></li>
+      <li>Paste the card JSON into the <b>Message</b> field. Either <b>have Copilot produce it</b> (paste the prompt below as is) or copy the <b>ready-made JSON</b> below that.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Prompt to paste into Copilot as is (returns this card's JSON)</span>
+      <button class="copybtn" data-code="ask2">Copy</button>
+<pre id="ask2">Give me only the JSON for Adaptive Card 1.4. I will paste it as is into the Message field of Power Automate's "アダプティブ カードを投稿して応答を待機する" action.
+Elements:
+- Heading "今日のやること" (bold, large)
+- Below it, a small description "終わったものにチェックを入れて、まとめて送ってください。" (subtle color)
+- 3 checkboxes (Input.Toggle). ids are t1 / t2 / t3; values are the strings "true" / "false" (valueOn / valueOff)
+- For the title of the 3 checkboxes, use these expressions as is
+　t1: @{body('複数の項目の取得')?['value'][0]?['Title']}
+　t2: @{body('複数の項目の取得')?['value'][1]?['Title']}
+　t3: @{body('複数の項目の取得')?['value'][2]?['Title']}
+- One submit button (Action.Submit, label "チェックしたものを完了にする")
+No explanation needed. Return only the JSON.</pre>
+    </div>
+    <figure class="shot narrow"><img src="assets/card-target.png" alt="The 今日のやること card with 3 checkboxes and a submit button"><figcaption>Paste the returned JSON and this card arrives in Teams.</figcaption></figure>
+    <div class="codewrap">
+      <span class="lbl">Ready-made card JSON (if Copilot's reply doesn't paste well)</span>
+      <button class="copybtn" data-code="cardjson">Copy</button>
+<pre id="cardjson">{"$schema":"http://adaptivecards.io/schemas/adaptive-card.json","type":"AdaptiveCard","version":"1.4","body":[{"type":"TextBlock","text":"今日のやること","weight":"Bolder","size":"Large","wrap":true},{"type":"TextBlock","text":"終わったものにチェックを入れて、まとめて送ってください。","isSubtle":true,"wrap":true,"spacing":"None"},{"type":"Input.Toggle","id":"t1","title":"@{body('複数の項目の取得')?['value'][0]?['Title']}","valueOn":"true","valueOff":"false"},{"type":"Input.Toggle","id":"t2","title":"@{body('複数の項目の取得')?['value'][1]?['Title']}","valueOn":"true","valueOff":"false"},{"type":"Input.Toggle","id":"t3","title":"@{body('複数の項目の取得')?['value'][2]?['Title']}","valueOn":"true","valueOff":"false"}],"actions":[{"type":"Action.Submit","title":"チェックしたものを完了にする"}]}</pre>
+    </div>
+    <figure class="shot"><img src="assets/shot-card.png" alt="Card JSON pasted into the Message field"><figcaption>The real screen. Once pasted, the title expressions turn into purple fx body(...) tokens. These are the list item names.</figcaption></figure>
+    <div class="callout tm"><b>★ Only 3 things to know in this JSON:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><span class="k">Input.Toggle</span> = the checkbox element. <b>There are 3 of them, so 3 checkboxes appear</b>.</li>
+        <li><span class="k">id</span> (t1 / t2 / t3) = the name used to receive the answer. <b>Used later as <span class="k">body/data/t1</span></b>.</li>
+        <li><span class="k">valueOn</span> / <span class="k">valueOff</span> = the value sent when checked / unchecked. Here they send <b>the text "true" / "false"</b>.</li>
+      </ul>
+    </div>
+    <div class="callout warn"><b>⚠️ About the expressions in title:</b> each of the 3 titles holds an expression like <span class="k">body('複数の項目の取得')?['value'][0]?['Title']</span>. <b>[0] is item 1, [1] is item 2, [2] is item 3</b>. If you keep the STEP 2 action name <b>as 「複数の項目の取得」</b>, the expressions work as is. If you renamed it, change the name inside the expressions to match.</div>
+  </section>
+
+  <!-- ===== 3b. 条件の前に1回動かす ===== -->
+  <section class="part" id="p3b">
+    <div class="part-h"><span class="part-badge">STEP 4</span><h2>Run once and look at the answer before adding conditions</h2></div>
+    <p class="part-note">You can't build the next STEP's expression without knowing <b>the shape of the answer the card returns</b>. Run it once first and look at the answer. <b>There are no conditions yet, so the list won't change.</b></p>
+    <ol class="steps">
+      <li>Top right: <b>「保存」 (Save)</b> → <b>「テスト」 (Test) → 「手動」 (Manually) → 「フローの実行」 (Run flow)</b>.</li>
+      <li>On the card in Teams, check <b>only 2 of the 3 items</b> and submit.</li>
+      <li>On the flow run results screen, click the <b>card action</b> and copy the <b>outputs</b>.</li>
+      <li><b>Delete headers and responder</b> and keep <b>only the body and data structure</b> (it should look like the example below).</li>
+      <li>In M365 Copilot Chat, <b>paste the prompt below as is</b> and ask for the expression that gets t1.</li>
+    </ol>
+    <figure class="shot narrow"><img src="assets/card-real.png" alt="Card in Teams with 2 of 3 items checked"><figcaption>The real screen: submitted with 2 items checked.</figcaption></figure>
+    <div class="codewrap">
+      <span class="lbl">Prompt to paste into Copilot as is (asks for the t1 expression)</span>
+      <button class="copybtn" data-code="ask3">Copy</button>
+<pre id="ask3">I'm using the "アダプティブ カードを投稿して応答を待機する" action in Power Automate.
+Here is the output from a test run (unrelated parts removed).
+
+{
+  "body": {
+    "data": {
+      "t1": "true",
+      "t2": "false",
+      "t3": "true"
+    }
+  }
+}
+
+Give me one line of Power Automate expression that gets the value of t1.
+The action name is "アダプティブ カードを投稿して応答を待機する". No explanation needed.</pre>
+    </div>
+    <ul class="sub" style="font-size:14px;">
+      <li>You may replace the JSON part with <b>your own output with headers and responder deleted</b> (only the true / false for t1–t3 differ).</li>
+      <li>If you renamed the action, replace both "アダプティブ カードを…待機する" with <b>your action name</b>.</li>
+      <li>Paste the returned expression into <b>the left side of the condition in the next STEP</b>.</li>
+    </ul>
+    <div class="callout warn"><b>⚠️ Don't paste the output as is:</b> it contains <b>the submitter's name, email address and tenant ID</b>, and <b>URLs with a signature (sig=)</b>. Paste <b>only the body and data structure</b> to Copilot. <b>If you delete body</b>, the expression Copilot returns will be missing <span class="k">body</span>, so keep body.</div>
+  </section>
+
+  <!-- ===== 4. 更新 ===== -->
+  <section class="part" id="p4">
+    <div class="part-h"><span class="part-badge sp">STEP 5</span><h2>Mark only the checked ones done</h2></div>
+    <p class="part-note">Below the card, add a <b>「条件」 (Condition)</b>, and put <b>「項目の更新」 (Update item)</b> in its "If yes" branch. Line up <b>3 of these</b>.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → add <b>「条件」 (Condition)</b>.</li>
+      <li>On the left, put the card answer <span class="k">t1</span> (paste the expression Copilot gave in STEP 4, or the one below).</li>
+      <li>In the middle choose <b>「次の値に等しい」 (is equal to)</b>; on the right, <b>type</b> <b>true</b> by hand.<ul class="sub"><li><b>Type the 4 letters true, not "Yes/No".</b> The card returns text.</li></ul></li>
+      <li>Inside <b>「はいの場合」 (If yes)</b>, add <b>SharePoint 「項目の更新」 (Update item)</b>.<div class="setrow"><span class="kv"><span class="kk">Site Address / List Name</span><span class="vv">same as STEP 2</span></span><span class="kv"><span class="kk">ID</span><span class="vv">item 1's ID (expression below)</span></span><span class="kv"><span class="kk">完了</span><span class="vv">Yes</span></span></div></li>
+      <li><b>Leave 「いいえの場合」 (If no) empty</b>. It's not finished, so do nothing.</li>
+      <li><b>Copy the whole condition to make 2 more</b>, change <span class="k">t1</span> to <span class="k">t2</span> / <span class="k">t3</span>, and the ID's <span class="k">[0]</span> to <span class="k">[1]</span> / <span class="k">[2]</span>.</li>
+    </ol>
+    <figure class="shot"><img src="assets/shot-condition.png" alt="Condition settings: body/data/t1 is equal to true"><figcaption>The real screen. Hover over the left value to see the expression inside in a tooltip.</figcaption></figure>
+    <figure class="shot"><img src="assets/shot-update.png" alt="Update item settings: expression in ID, 完了 set to Yes"><figcaption>The 「項目の更新」 (Update item) in If yes. Expression in ID; 完了 is "Yes".</figcaption></figure>
+    <div class="codewrap">
+      <span class="lbl">Expression for the left side of the condition (item 1)</span>
+      <button class="copybtn" data-code="ex1">Copy</button>
+<pre id="ex1">outputs('アダプティブ カードを投稿して応答を待機する')?['body/data/t1']</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">Expression for the ID field of 「項目の更新」 (item 1)</span>
+      <button class="copybtn" data-code="ex2">Copy</button>
+<pre id="ex2">body('複数の項目の取得')?['value'][0]?['ID']</pre>
+    </div>
+    <div class="callout warn"><b>⚠️ Match the action names in expressions to your own screen.</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>The action name in an expression must be <b>exactly the same as the name used in the flow</b>. Even if it looks like a space on screen, inside it may be <span class="k">_</span> (underscore).</li>
+        <li><b>How to check</b>: open the action's "…" → <b>「コードの表示」 (Peek code)</b> to see the name used inside. The same goes for <span class="k">body('複数の項目の取得')</span> in the card JSON.</li>
+        <li>How action names display can vary by environment. <b>If a reference doesn't work, picking it from the dynamic content list</b> is the sure way.</li>
+        <li>Still stuck? <b>Do one test run, copy the outputs, and paste them to Copilot to build the expression</b> (③ in "4 things to ask Copilot" below).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 5. テスト ===== -->
+  <section class="part" id="pt">
+    <div class="part-h"><span class="part-badge">STEP 6</span><h2>Test again (finished)</h2></div>
+    <ol class="steps">
+      <li>Top right: <b>「保存」 (Save)</b> → <b>「テスト」 (Test) → 「手動」 (Manually)</b> to run.</li>
+      <li>The card arrives in Teams. Check <b>only 2 of the 3 items</b> and press the button at the bottom.</li>
+      <li>Open the SharePoint list 今日のやること: <b>only the 2 checked items are done</b>, and <b>the other one is unchanged</b>.</li>
+      <li>Run it again and <b>only the remaining item</b> appears on the card (finished items are excluded by <span class="k">Done eq 0</span>).</li>
+    </ol>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>No card arrives → is the <b>"Workflows" app</b> installed in Teams? Is Recipient set to yourself?</li>
+        <li>Filter Query error → is the column's <b>internal name</b> <span class="k">Done</span>? (STEP 0)</li>
+        <li>Checked but not marked done → is the right side of the condition <b>true</b> (text)? Not "Yes".</li>
+        <li>Item names on the card are blank → the list has fewer than 3 open items. Add more to-dos.</li>
+        <li><b>Error shown in English</b> → don't read it; copy and paste it to Copilot as is (④ below).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Copilot ===== -->
+  <section class="part" id="pc">
+    <div class="part-h"><span class="part-badge tm">+</span><h2>4 things to ask Copilot (ready to paste)</h2></div>
+    <p class="part-note">Today's stumbling points are mostly these 4. <b>You do the building</b> and ask only about what you don't understand. Open <b>M365 Copilot Chat</b> and paste there, not the Copilot built into Power Automate.</p>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">① Ask why Japanese column names don't work</h3>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp1">Copy</button>
+<pre id="cp1">I created a SharePoint column with the Japanese name "完了".
+I can't refer to it from the Power Automate Filter Query.
+Why? How should I recreate it?</pre>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">② Have it produce the card JSON</h3>
+    <p class="part-note">The trick is to <b>specify the format</b>. Otherwise you get a long explanation and can't tell what to paste.</p>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp2">Copy</button>
+<pre id="cp2">Give me only the JSON for Adaptive Card 1.4. I will paste it as is into the Message field of Power Automate's "アダプティブ カードを投稿して応答を待機する" action.
+Elements:
+- Heading "今日のやること" (bold, large)
+- Below it, a small description "終わったものにチェックを入れて、まとめて送ってください。" (subtle color)
+- 3 checkboxes (Input.Toggle). ids are t1 / t2 / t3; values are the strings "true" / "false" (valueOn / valueOff)
+- For the title of the 3 checkboxes, use these expressions as is
+　t1: @{body('複数の項目の取得')?['value'][0]?['Title']}
+　t2: @{body('複数の項目の取得')?['value'][1]?['Title']}
+　t3: @{body('複数の項目の取得')?['value'][2]?['Title']}
+- One submit button (Action.Submit, label "チェックしたものを完了にする")
+No explanation needed. Return only the JSON.</pre>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">③ Have it build the expression that gets the answer (show the data first)</h3>
+    <p class="part-note">The trick is to <b>paste the test run output first</b>. If you ask without it, you get an expression with guessed field names that won't work as is.</p>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp3">Copy</button>
+<pre id="cp3">I'm using the "アダプティブ カードを投稿して応答を待機する" action in Power Automate.
+Here is the output from a test run (unrelated parts removed).
+
+{
+  "body": {
+    "data": {
+      "t1": "true",
+      "t2": "false",
+      "t3": "true"
+    }
+  }
+}
+
+Give me one line of Power Automate expression that gets the value of t1.
+The action name is "アダプティブ カードを投稿して応答を待機する". No explanation needed.</pre>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">④ Paste error messages as is, without translating</h3>
+    <p class="part-note">Error messages contain <b>the action name, location and type</b>. Translating loses those clues. Paste the full text in English.</p>
+    <div class="codewrap">
+      <button class="copybtn" data-code="cp4">Copy</button>
+<pre id="cp4">I got this error in Power Automate.
+
+(paste the full error message as is)
+
+What does it mean, and where should I fix it?</pre>
+    </div>
+    <div class="callout warn"><b>⚠️ Check once before pasting:</b> make sure there's nothing you shouldn't share, like company, people or client names. If there is, replace it with sample text before pasting.</div>
+    <div class="callout tip"><b>💡 It's normal not to get it in one go.</b> Try what comes back, and if it's wrong, paste the result again. <b>Continuing the conversation is the right way to use it</b>.</div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 28 materials</a>
+    <a class="btn sec" href="../../">🏠 Site top</a>
+  </div>
+
+  <footer>
+    PA45 Session 28 Hands-on guide / Adaptive Cards × SharePoint × Copilot<br>
+    All names and numbers are fictional samples. Screens and steps are as of the publication date and may change.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

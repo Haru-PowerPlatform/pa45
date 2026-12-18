@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 14 Slides | How to Read JSON</title>
+<style>
+  :root {
+    --blue-bg: #eaf2fc;
+    --blue-mid: #2a7dd4;
+    --blue-text: #14528f;
+    --blue-light: #b8d3ef;
+    --orange: #e06030;
+    --red: #c03520;
+    --surface: #ffffff;
+    --bg: #f3f6fa;
+    --text: #1f2937;
+    --muted: #475569;
+    --hint: #94a3b8;
+    --border: #e2e8f0;
+    --green-bg: #ecfdf5;
+    --green-text: #065f46;
+    --yellow-bg: #fffbeb;
+    --yellow-text: #92400e;
+  }
+  body {
+    margin: 0; padding: 24px 24px 24px 280px;
+    background: #1a2233;
+    font-family: "Meiryo UI", "Yu Gothic UI", "Segoe UI", sans-serif;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .deck-header {
+    color: #fff; max-width: 1280px; margin: 0 auto 24px;
+    font-size: 16px; opacity: .85;
+  }
+  .deck-header h1 { margin: 0 0 4px; font-size: 24px; }
+
+  /* ===== Sidebar TOC ===== */
+  .toc {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; background: #0f172a; color: #cbd5e1;
+    padding: 22px 0; overflow-y: auto;
+    z-index: 100;
+    border-right: 1px solid #1e293b;
+    box-shadow: 4px 0 16px rgba(0,0,0,.3);
+  }
+  .toc-header {
+    padding: 0 22px 14px; border-bottom: 1px solid #1e293b; margin-bottom: 10px;
+  }
+  .toc-header .title { font-size: 14px; font-weight: 800; color: #fff; }
+  .toc-header .sub { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .toc ol {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .toc li a {
+    display: block; padding: 9px 22px 9px 18px;
+    color: #cbd5e1; text-decoration: none; font-size: 13px;
+    line-height: 1.45; border-left: 3px solid transparent;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .toc li a:hover {
+    background: #1e293b; color: #fff;
+  }
+  .toc li a.active {
+    background: #1e293b; color: #fff;
+    border-left-color: #2a7dd4;
+  }
+  .toc li a .n {
+    display: inline-block; width: 22px; color: #64748b;
+    font-weight: 700; font-size: 12px;
+  }
+  .toc li a.active .n { color: #2a7dd4; }
+  .toc-toggle {
+    position: fixed; top: 10px; left: 270px; z-index: 101;
+    background: #1e293b; color: #fff; border: none;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 600;
+  }
+  body.toc-collapsed { padding-left: 24px; }
+  body.toc-collapsed .toc { transform: translateX(-100%); }
+  body.toc-collapsed .toc-toggle { left: 10px; }
+  .toc, .toc-toggle { transition: transform .2s, left .2s; }
+  .slide {
+    width: 1280px; height: 720px;
+    margin: 0 auto 28px; background: #fff;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    border-radius: 6px; overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .slide-num {
+    position: absolute; top: 10px; right: 14px;
+    font-size: 14px; color: var(--hint);
+    background: rgba(255,255,255,.9); padding: 3px 10px; border-radius: 12px;
+    z-index: 10;
+  }
+  .slide-head {
+    padding: 24px 48px 22px;
+    background: linear-gradient(135deg, #14528f 0%, #2a7dd4 100%);
+    color: #fff;
+    border-bottom: 4px solid #fbbf24;
+  }
+  .slide-eyebrow {
+    font-size: 15px; color: #93c5fd; font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .slide-title {
+    font-size: 40px; font-weight: 800; line-height: 1.2;
+    margin: 4px 0 0; color: #fff;
+    letter-spacing: -.01em;
+  }
+  .slide-title small { font-size: 24px; color: rgba(255,255,255,.85); font-weight: 600; }
+  .concept-dot {
+    position: absolute; top: 30px; right: 60px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; color: #fbbf24; font-weight: 700;
+  }
+  .concept-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; }
+  /* Title slide & anchor slides keep their original gradient — override the dark bar */
+  .title-slide .slide-head,
+  .anchor .slide-head {
+    background: transparent;
+    color: inherit;
+    border-bottom: none;
+  }
+  .title-slide .slide-eyebrow,
+  .anchor .slide-eyebrow {
+    color: var(--blue-mid);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .anchor .slide-eyebrow { color: #92400e; }
+  .title-slide .slide-title,
+  .anchor .slide-title {
+    color: var(--text);
+  }
+  .anchor .slide-title { color: #78350f; }
+  .title-slide .slide-title small,
+  .anchor .slide-title small { color: var(--muted); }
+  .slide-body {
+    flex: 1; padding: 24px 48px 0;
+    display: flex; flex-direction: column;
+    font-size: 18px;
+  }
+  .slide-footer {
+    margin-top: auto; padding: 14px 48px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: var(--hint); background: #fff;
+  }
+  .slide-footer .chat-reminder {
+    background: var(--blue-bg); color: var(--blue-text);
+    padding: 7px 16px; border-radius: 20px; font-weight: 600; font-size: 14px;
+  }
+
+  /* Cards */
+  .cards-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px;
+  }
+  .cards-2 {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 18px;
+  }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 2px 6px rgba(0,0,0,.04);
+  }
+  .card.blue { background: var(--blue-bg); border-color: rgba(42,125,212,.25); }
+  .card.green { background: var(--green-bg); border-color: rgba(6,95,70,.25); }
+  .card.yellow { background: var(--yellow-bg); border-color: rgba(146,64,14,.25); }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--blue-mid); color: #fff; font-weight: 800; font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .card .ico {
+    font-size: 38px; margin-bottom: 10px; display: block;
+  }
+  .card h3 {
+    margin: 0 0 10px; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.35;
+  }
+  .card p, .card ul {
+    font-size: 17px; line-height: 1.75; color: var(--muted); margin: 0;
+  }
+  .card ul { padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+  code, .code {
+    font-family: "DM Mono", "Consolas", monospace;
+    background: #f1f5f9; padding: 3px 9px; border-radius: 5px;
+    font-size: 0.94em; color: #0f172a;
+  }
+  .code-block {
+    background: #0f172a; color: #e2e8f0;
+    padding: 16px 20px; border-radius: 10px;
+    font-family: "DM Mono", "Consolas", monospace;
+    font-size: 17px; line-height: 1.65;
+    margin: 14px 0; overflow-x: auto;
+    white-space: pre;
+  }
+  .code-block .hl { color: #fbbf24; }
+  .code-block .key { color: #7dd3fc; }
+  .code-block .str { color: #86efac; }
+  .code-block .br { color: #fca5a5; font-weight: 700; }
+  .code-block .cm { color: #64748b; font-size: 14px; }
+
+  /* Title slide */
+  .title-slide {
+    background: linear-gradient(135deg, #eaf2fc 0%, #d4e6f7 100%);
+  }
+  .title-slide .badge-row {
+    display: flex; gap: 14px; margin-bottom: 22px;
+  }
+  .title-slide .pill {
+    background: rgba(255,255,255,.85); color: var(--blue-text);
+    padding: 8px 20px; border-radius: 22px; font-size: 16px; font-weight: 700;
+  }
+  .title-slide .pill.alt {
+    background: #fff; color: var(--blue-mid); border: 2px solid var(--blue-mid);
+  }
+  .title-slide h1 {
+    font-size: 50px; font-weight: 800; line-height: 1.18;
+    color: var(--blue-text); margin: 0 0 22px;
+    letter-spacing: -.02em;
+  }
+  .title-slide .lead {
+    font-size: 22px; color: var(--muted); margin: 0 0 24px; line-height: 1.6;
+  }
+  .meta-table {
+    background: rgba(255,255,255,.7); border-left: 5px solid var(--blue-mid);
+    padding: 18px 26px; border-radius: 8px; max-width: 880px;
+  }
+  .meta-table dt {
+    display: inline-block; width: 110px; color: var(--blue-mid);
+    font-weight: 700; font-size: 16px;
+  }
+  .meta-table dd {
+    display: inline; margin: 0; font-size: 18px; color: var(--text);
+  }
+  .meta-table dl { margin: 10px 0; }
+
+  /* Big text slides */
+  .big-points {
+    display: grid; grid-template-columns: 90px 1fr; gap: 18px 28px;
+    align-items: start; margin-top: 8px;
+  }
+  .big-points .pt-n {
+    font-size: 40px; font-weight: 800; color: var(--blue-mid);
+    line-height: 1; padding-top: 4px;
+  }
+  .big-points .pt-t {
+    font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .big-points .pt-d {
+    font-size: 17px; color: var(--muted); line-height: 1.7;
+    margin: 0;
+  }
+
+  /* Flow / tree diagram */
+  .flow {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-top: 8px;
+  }
+  .flow .arrow { text-align: center; color: var(--hint); font-size: 18px; line-height: 1; margin: 2px 0; }
+
+  ul.check { padding: 0; list-style: none; }
+  ul.check li {
+    padding-left: 32px; position: relative; font-size: 17px; line-height: 1.75;
+    margin-bottom: 10px; color: var(--text);
+  }
+  ul.check li::before {
+    content: '✓'; position: absolute; left: 6px; top: 0;
+    color: var(--blue-mid); font-weight: 800; font-size: 20px;
+  }
+  ul.cross li::before { content: '✕'; color: var(--red); }
+
+  .callout {
+    background: var(--yellow-bg); border-left: 6px solid #f59e0b;
+    padding: 14px 22px; border-radius: 6px;
+    font-size: 17px; line-height: 1.75; color: #78350f;
+    margin: 14px 0;
+  }
+  .callout strong { color: #78350f; }
+
+  /* Anchor closing slide */
+  .anchor {
+    background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+  }
+  .anchor .slide-title { color: #78350f; }
+
+  /* Haru avatar */
+  .haru-img {
+    width: 240px; height: 240px; border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(42,125,212,.3);
+  }
+  .haru-img.small {
+    width: 56px; height: 56px;
+  }
+
+  /* Opening slide */
+  .opening-bar {
+    background: var(--blue-mid); color: #fff;
+    padding: 12px 48px; display: flex; justify-content: space-between;
+    font-size: 16px; font-weight: 700;
+  }
+
+  /* Two column with image */
+  .two-col {
+    display: grid; gap: 28px; margin-top: 14px;
+  }
+  .two-col-img {
+    grid-template-columns: 300px 1fr;
+  }
+
+  #s5 .slide-body, #s7 .slide-body { padding-top: 12px; }
+  #s5 .cards-2 .card { padding: 14px 18px; }
+  #s5 .cards-3 .card { padding: 18px 20px; }
+
+  /* JSON building-block visual */
+  .json-block {
+    background: #fff; border: 2px solid var(--border); border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .kv-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 17px;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-key {
+    background: #e0f2fe; color: #075985; font-weight: 700;
+    padding: 3px 10px; border-radius: 6px; font-family: "DM Mono","Consolas",monospace;
+  }
+  .kv-val {
+    background: #dcfce7; color: #166534; font-weight: 700;
+    padding: 3px 10px; border-radius: 6px; font-family: "DM Mono","Consolas",monospace;
+  }
+  .kv-arrow { color: var(--hint); }
+
+  /* nested house */
+  .house {
+    display: flex; flex-direction: column; gap: 0; max-width: 420px;
+  }
+  .floor {
+    border: 2px solid var(--blue-mid); border-bottom-width: 0;
+    padding: 10px 16px; background: #fff; font-size: 16px;
+  }
+  .floor:last-child { border-bottom-width: 2px; border-radius: 0 0 10px 10px; }
+  .floor:first-child { border-radius: 10px 10px 0 0; }
+  .floor .lvl { font-size: 12px; font-weight: 800; color: var(--blue-mid); letter-spacing: .04em; }
+  .floor.f1 { background: #eff6ff; }
+  .floor.f2 { background: #e0f2fe; }
+  .floor.f3 { background: #dcfce7; }
+
+  .pull-quote {
+    font-size: 22px; font-weight: 700; color: var(--blue-text);
+    text-align: center; background: var(--blue-bg); padding: 14px;
+    border-radius: 12px; margin: 12px 0;
+  }
+  .pathpill {
+    display: inline-block; background: #0f172a; color: #fbbf24;
+    font-family: "DM Mono","Consolas",monospace; font-weight: 700;
+    padding: 4px 12px; border-radius: 8px; font-size: 16px;
+  }
+  /* ===== per-slide density tuning: fill whitespace with larger text/figures ===== */
+  #s3 .slide-body > div:first-child { font-size: 46px !important; margin: 20px 0 34px !important; }
+  #s3 .card h3 { font-size: 26px; }
+  #s3 .card p { font-size: 19px; line-height: 1.85; }
+  #s3 .card .ico { font-size: 46px; margin-bottom: 12px; }
+  #s3 .cards-3 { margin-top: 16px; }
+  #s3 .slide-body > div:last-child { font-size: 24px !important; padding: 18px 34px !important; }
+  #s7 .card h3 { font-size: 26px; }
+  #s7 .card p { font-size: 23px; line-height: 1.9; }
+  #s7 .card .num { width: 56px; height: 56px; font-size: 28px; }
+  #s7 .card .ico { font-size: 52px; }
+  #s7 .cards-3 { margin-top: 26px; }
+  #s7 .callout { font-size: 23px !important; }
+  #s9 .kv-row { font-size: 23px; }
+  #s9 .kv-key, #s9 .kv-val { font-size: 20px; padding: 5px 14px; }
+  #s9 .json-block > div:first-child { font-size: 15px; }
+  #s11 .floor { font-size: 21px; padding: 15px 20px; }
+  #s11 .pathpill { font-size: 21px; }
+  #s12 ol { font-size: 19px !important; }
+  #s12 ol li { margin-bottom: 4px; }
+  #s13 .check li { font-size: 19px; margin-bottom: 11px; line-height: 1.85; }
+  #s13 .card h3 { font-size: 25px !important; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 14</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before we start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Ground rules</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 14 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Today's 3 goals</a></li>
+    <li><a href="#s7b"><span class="n">08</span>Where it shows up, why read it</a></li>
+    <li><a href="#s7c"><span class="n">09</span>Today's story (roles)</a></li>
+    <li><a href="#s8"><span class="n">10</span>[ ] vs { }</a></li>
+    <li><a href="#s9"><span class="n">11</span>What is JSON?</a></li>
+    <li><a href="#s10"><span class="n">12</span>★ Arrays as shelves &amp; drawers</a></li>
+    <li><a href="#s11"><span class="n">13</span>★ Reading nested JSON</a></li>
+    <li><a href="#s12"><span class="n">14</span>Read the real thing in run history</a></li>
+    <li><a href="#s13"><span class="n">15</span>★ Hands-on 1: build</a></li>
+    <li><a href="#s14"><span class="n">16</span>★ Hands-on 2: read</a></li>
+    <li><a href="#s15"><span class="n">17</span>So, why does it help?</a></li>
+    <li><a href="#s15b"><span class="n">18</span>What is dynamic content?</a></li>
+    <li><a href="#s16"><span class="n">19</span>★ Hands-on 3: get values with expressions</a></li>
+    <li><a href="#s17"><span class="n">20</span>Wrap-up &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 14 Slides</h1>
+  <div>Thu, Jun 11, 2026 20:15– / How to Read JSON | make sense of that "mystery text" in run history</div>
+</div>
+
+<!-- ============ S1: opening ============ -->
+<section class="slide" id="s1">
+  <span class="slide-num">1 / 20</span>
+  <div class="opening-bar">
+    <span>PA45 — Power Automate 45</span><span>Session 14 / Vol.14</span>
+  </div>
+  <div class="slide-body" style="text-align:center;align-items:center;justify-content:center;display:flex;">
+    <div>
+      <div style="font-size:28px;color:var(--muted);margin-bottom:16px;">Starting soon</div>
+      <div style="font-size:160px;font-weight:900;color:var(--blue-text);line-height:1;margin:20px 0;letter-spacing:-.04em;">20:15 START</div>
+      <div style="font-size:32px;font-weight:700;color:var(--text);margin-bottom:10px;">Session 14 | How to Read JSON</div>
+      <div style="font-size:22px;color:var(--muted);">45 minutes to make sense of that "mystery text" in run history</div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate 45 | Copyright © PA45</span><span></span>
+  </div>
+</section>
+
+<!-- ============ S2: 事前準備 ============ -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14</div>
+    <h1 class="slide-title">Before we start <small>(almost nothing needed today)</small></h1>
+  </div>
+  <div class="slide-body">
+    <p style="font-size:20px;color:var(--muted);margin:14px 0 22px;">Today we <strong>build a simple flow together on the spot</strong> and read the JSON in its run history. The only prep is signing in (STEP 1).</p>
+    <div class="cards-2">
+      <div class="card blue">
+        <div style="font-size:16px;font-weight:700;color:var(--blue-mid);letter-spacing:.05em;margin-bottom:6px;">STEP 1</div>
+        <h3>You can sign in to Power Automate</h3>
+        <p style="font-size:18px;">Open <code>make.powerautomate.com</code> and make sure you can sign in.</p>
+      </div>
+      <div class="card blue">
+        <div style="font-size:16px;font-weight:700;color:var(--blue-mid);letter-spacing:.05em;margin-bottom:6px;">STEP 2</div>
+        <h3>Then just build it with us</h3>
+        <p style="font-size:18px;">We <strong>build and run a simple flow together</strong>, then read the JSON (run history) as a group. Nothing to prepare.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px;font-size:18px;">
+      <strong>💡 Watching only is fine</strong>　Just following the screen is enough to get it today. The recording goes on YouTube later.
+    </div>
+    <div style="text-align:center;margin-top:6px;"><img src="assets/irasutoya_programming.png" alt="Build a flow together on the day" style="height:88px;width:auto;object-fit:contain;"></div>
+    <div class="pull-quote" style="margin-top:auto;margin-bottom:0;">
+      🔤 Today's theme is JSON — only two symbols to learn: <code style="background:#fff;">[ ]</code> and <code style="background:#fff;">{ }</code>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S3: PA45とは ============ -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">INTRODUCTION</div>
+    <h1 class="slide-title">What is PA45<small>?</small></h1>
+    <div class="concept-dot">Concept</div>
+  </div>
+  <div class="slide-body" style="align-items:center;">
+    <div style="text-align:center;font-size:38px;font-weight:800;color:var(--blue-text);margin:14px 0 26px;line-height:1.3;">A hands-on for busy people<br><span style="color:var(--blue-mid);">in 45 minutes</span></div>
+    <div class="cards-3" style="width:100%;">
+      <div class="card" style="text-align:center;">
+        <div class="ico">⏱️</div><h3>Done in 45 min</h3>
+        <p style="font-size:17px;">No long training. Just the essentials, so you learn fast.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="ico">💻</div><h3>Hands-on practice</h3>
+        <p style="font-size:17px;">Not just lectures. Build on the spot and learn skills you can use.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="ico">👥</div><h3>Build together</h3>
+        <p style="font-size:17px;">Build from scratch together to understand how it works.</p>
+      </div>
+    </div>
+    <div style="margin-top:24px;text-align:center;font-size:20px;font-weight:700;color:var(--blue-text);background:var(--blue-bg);padding:14px 26px;border-radius:30px;display:inline-block;align-self:center;">✓ No Power Automate experience needed!</div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S4: 講師自己紹介 ============ -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">SPEAKER</div>
+    <h1 class="slide-title">Power Automate 45 <small>(PA45)</small></h1>
+    <div style="font-size:18px;color:var(--muted);margin-top:8px;">Today we dig into "just one bite" together!</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col two-col-img">
+      <div style="text-align:center;">
+        <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" class="haru-img">
+        <div style="background:var(--blue-mid);color:#fff;padding:10px 30px;border-radius:30px;font-size:32px;font-weight:800;display:inline-block;margin-top:14px;">Haru</div>
+        <div style="font-size:17px;color:var(--muted);margin-top:12px;font-weight:700;">💻 Power Platform / DX promotion</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:20px;font-weight:700;color:var(--blue-mid);">⭐ Main activities</div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">🏢 In-house courses</div>
+          <span style="font-size:16px;color:var(--muted);">Runs PA / Copilot hands-on courses to drive DX at work</span>
+        </div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">🎤 Community talks</div>
+          <span style="font-size:16px;color:var(--muted);">Runs the Hiroshima community "PLUG"; speaks at other communities</span>
+        </div>
+        <div class="card" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;">📱 Posting on X (Twitter)</div>
+          <span style="font-size:16px;color:var(--muted);">Posts beginner PA tips every other day!</span>
+        </div>
+        <div class="card blue" style="padding:14px 18px;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px;color:var(--blue-text);">🕐 Power Automate 45 (PA45)</div>
+          <span style="font-size:16px;color:var(--muted);">Hosts the 45-min "bite-size hands-on" every week</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px;text-align:center;background:var(--blue-bg);color:var(--blue-text);padding:12px 30px;border-radius:30px;font-weight:700;font-size:19px;align-self:center;display:inline-block;">Let's make an "I did it!" together today 😊</div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S5: ご参加にあたっての (rules) ============ -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 Online Course</div>
+    <h1 class="slide-title">Before you join<small> (ground rules)</small></h1>
+    <div class="concept-dot">Guidelines</div>
+  </div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card">
+        <div class="ico">🤝</div>
+        <h3>So everyone can<br>learn comfortably</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>Insults and inappropriate remarks are <strong>not allowed</strong></li>
+          <li>Respect each other</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ico">🎥</div>
+        <h3>About the recording</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>Will be posted on YouTube later</li>
+          <li>Your display name may appear</li>
+          <li>Join anonymously to hide it</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ico">💬</div>
+        <h3>Feel free<br>to chat</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>"Done!" messages are very welcome</li>
+          <li>Small questions are <strong>OK</strong></li>
+          <li>Reactions make the instructor happy</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cards-2" style="margin-top:18px;">
+      <div class="card yellow">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+          <div style="font-size:32px;">🖌️</div>
+          <h3 style="color:var(--blue-text);margin:0;">Output helps learning stick</h3>
+        </div>
+        <ul style="font-size:16px;color:var(--muted);">
+          <li># Post with <strong>#PA45</strong>!</li>
+          <li>Insights, "found the value here!" — anything goes</li>
+          <li>Your posts keep us going!</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+          <div style="font-size:32px;">🎓</div>
+          <h3 style="color:var(--green-text);margin:0;">Beginners are very welcome</h3>
+        </div>
+        <ul style="font-size:16px;color:var(--muted);">
+          <li>🚫 No difficult jargon</li>
+          <li>🚶 We go slowly so no one is left behind</li>
+          <li>😊 Join <strong>with confidence</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S6: タイトル （第14回） ============ -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 20</span>
+  <div class="slide-head">
+    <div class="badge-row">
+      <span class="pill">Power Automate for Beginners</span>
+      <span class="pill alt">Vol.14</span>
+    </div>
+    <div style="font-size:18px;color:var(--blue-mid);font-weight:700;margin-bottom:10px;">PA45　[JSON | [ ] and { } | Reading run history]</div>
+    <h1>Session 14: How to Read JSON<br>Make sense of that "mystery text"<br>in run history</h1>
+  </div>
+  <div class="slide-body" style="display:grid;grid-template-columns:1fr 260px;gap:32px;align-items:center;">
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Intro to JSON | [ ] (arrays), { } (objects) and reading nested data</dd></dl>
+      <dl><dt>Target</dt><dd>Anyone put off by walls of English in run history / who wants values missing from dynamic content</dd></dl>
+      <dl><dt>Time</dt><dd>Mostly explanation + reading run history together, about 25 min</dd></dl>
+    </div>
+    <div style="text-align:center;">
+      <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" class="haru-img" style="width:200px;height:200px;">
+      <div style="margin-top:10px;font-size:18px;font-weight:700;color:var(--blue-text);">Haru</div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S7: 今日やること ============ -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14</div>
+    <h1 class="slide-title">Today's plan <small>(just 3 things)</small></h1>
+    <div class="concept-dot">Agenda</div>
+  </div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card" style="text-align:center;background:#eff6ff;border:2px solid #93c5fd;">
+        <div class="num" style="background:#2563eb;">1</div>
+        <div class="ico">📝</div>
+        <h3 style="color:#1e40af;">What is JSON?</h3>
+        <p style="font-size:17px;">A note listing dishes<br>(name: value) in a bento box.<br>Learn it's not scary.</p>
+      </div>
+      <div class="card" style="text-align:center;background:#f5f3ff;border:2px solid #c4b5fd;">
+        <div class="num" style="background:#7c3aed;">2</div>
+        <div class="ico">🔣</div>
+        <h3 style="color:#5b21b6;">[ ] vs { }</h3>
+        <p style="font-size:17px;">Square brackets = a row of similar items.<br>Curly braces = one set.<br>Tell the two apart.</p>
+      </div>
+      <div class="card" style="text-align:center;background:#ecfdf5;border:2px solid #6ee7b7;">
+        <div class="num" style="background:#16a34a;">3</div>
+        <div class="ico">🔍</div>
+        <h3 style="color:#15803d;">Read the real thing in run history</h3>
+        <p style="font-size:17px;">Be able to trace<br>where the value<br>you want is.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px;font-size:19px;">
+      <strong>🎯 Goal:</strong> Look at the "mystery text" in run history and <strong>point to it</strong>: "Oh, the requester's name is here!" No hard actions like Parse JSON.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S7b: JSONはどこで出てくる・なぜ読む（動機） ============ -->
+<section class="slide" id="s7b">
+  <span class="slide-num">8 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Introduction</div>
+    <h1 class="slide-title">What is JSON, anyway? <small>— where it shows up, why read it</small></h1>
+    <div class="concept-dot">Intro</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="font-size:20px;color:var(--text);line-height:1.7;margin-bottom:14px;">JSON is something <strong>you always meet somewhere in Power Automate</strong>. Let's start gently with "<strong>where does it show up?</strong>" and "<strong>why read it?</strong>"</div>
+    <div class="cards-3">
+      <div class="card" style="background:#eff6ff;border:2px solid #93c5fd;">
+        <div class="ico" style="font-size:0;"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg></div>
+        <h3 style="color:#1e40af;font-size:21px;">Where does it show up?</h3>
+        <p style="font-size:16px;">When a flow runs, a record stays in the <strong>run history</strong>. Open a step's <strong>Outputs</strong> and… a string full of English and symbols. <strong>That's JSON</strong>.</p>
+      </div>
+      <div class="card" style="background:#fff1f2;border:2px solid #fca5a5;">
+        <div class="ico" style="font-size:0;"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="7.5" x2="12" y2="13"/><circle cx="12" cy="16.3" r="0.6" fill="#dc2626" stroke="none"/></svg></div>
+        <h3 style="color:#991b1b;font-size:21px;">A common problem</h3>
+        <p style="font-size:16px;">Sometimes the value you need <strong>isn't in the dynamic content list</strong>. "Huh, I can't pick it…" and you're stuck.</p>
+      </div>
+      <div class="card" style="background:#ecfdf5;border:2px solid #6ee7b7;">
+        <div class="ico" style="font-size:0;"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg></div>
+        <h3 style="color:#15803d;font-size:21px;">That's why reading it helps</h3>
+        <p style="font-size:16px;">If you can read JSON, you can <strong>pull the value you want out yourself</strong> and use it in emails and alerts.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:18px;">
+      <strong>🎯 Today's goal:</strong> Read the "mystery text (JSON)" in run history and <strong>get the value you want</strong>. No hard knowledge needed.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S7c: 今日のストーリー（役割分担） ============ -->
+<section class="slide" id="s7c">
+  <span class="slide-num">9 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Introduction</div>
+    <h1 class="slide-title">Today's story <small>— confirm Mr. Yamada's order in Teams</small></h1>
+    <div class="concept-dot">Story</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="font-size:18px;color:var(--text);line-height:1.6;margin-bottom:10px;">Today we build a flow that <strong>takes a bento order and sends a confirmation automatically</strong>. There are 3 roles.</div>
+    <div style="display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch;gap:6px;">
+      <!-- 注文者 -->
+      <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;">
+        <img src="assets/irasutoya_order_man.png" alt="Mr. Yamada" style="height:104px;width:auto;object-fit:contain;">
+        <div style="font-size:17px;font-weight:800;color:#9a3412;margin-top:4px;">① Mr. Yamada (customer)</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.5;margin-top:3px;">"One karaage bento, please!"</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;">
+          <img src="assets/irasutoya_obentou.png" alt="Karaage bento" style="height:44px;width:auto;object-fit:contain;">
+          <img src="assets/irasutoya_obentou.png" alt="Karaage bento" style="height:44px;width:auto;object-fit:contain;">
+          <span style="font-size:16px;font-weight:800;color:#9a3412;">× 2</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:5px;">→ Order data (JSON) is created</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--hint);">▶</div>
+      <!-- フロー -->
+      <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;position:relative;">
+        <div style="position:absolute;top:8px;right:8px;background:#fbbf24;color:#78350f;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;">Today's topic</div>
+        <img src="assets/irasutoya_robot.png" alt="Flow" style="height:128px;width:auto;object-fit:contain;">
+        <div style="font-size:18px;font-weight:800;color:#1e40af;margin-top:6px;">② Flow (automation)</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.55;margin-top:4px;"><strong>Reads</strong> the order JSON, <strong>pulls out</strong> the bento name and quantity → builds a thank-you message</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--hint);">▶</div>
+      <!-- 担当者 Teams -->
+      <div style="background:#f3e8ff;border:2px solid #c4b5fd;border-radius:14px;padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;">
+        <img src="assets/irasutoya_teams_man.png" alt="Staff" style="height:128px;width:auto;object-fit:contain;">
+        <div style="font-size:18px;font-weight:800;color:#5b21b6;margin-top:6px;">③ Staff (you)</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.55;margin-top:4px;">A <strong>confirmation</strong> arrives in <strong>Teams</strong>: "からあげ弁当 を 2個 承りました" (2 karaage bento received)</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>🎯 Today's star is ②:</strong> the flow reading the order JSON and pulling out the value it needs. So let's learn to read that "mystery text".
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S8: [ ] と { } の違い ============ -->
+<section class="slide" id="s8">
+  <span class="slide-num">10 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14</div>
+    <h1 class="slide-title">[ ] vs { } <small>— the only two symbols to learn</small></h1>
+    <div class="concept-dot">Concept</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div class="cards-2" style="margin-top:6px;">
+      <div class="card" style="background:#fff7ed;border:2px solid #fdba74;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+          <div style="text-align:center;">
+            <div style="font-size:40px;font-family:monospace;font-weight:900;color:#ea580c;line-height:1;">[ ]</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;">Square brackets<br><span style="font-size:10px;">bracket</span></div>
+          </div>
+          <div>
+            <h3 style="margin:0;color:#9a3412;">Array (list)</h3>
+            <div style="font-size:14px;color:var(--muted);">= a "shelf" of bentos</div>
+          </div>
+        </div>
+        <p style="font-size:15px;">Similar items in order. <strong>Get them by number (0, 1, 2…)</strong>.</p>
+        <div class="code-block" style="font-size:15px;margin:8px 0 0;"><span class="br">[</span> <span class="str">"Karaage bento"</span>, <span class="str">"Salmon bento"</span>, <span class="str">"Makunouchi"</span> <span class="br">]</span></div>
+      </div>
+      <div class="card" style="background:#f5f3ff;border:2px solid #c4b5fd;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+          <div style="text-align:center;">
+            <div style="font-size:40px;font-family:monospace;font-weight:900;color:#7c3aed;line-height:1;">{ }</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;">Curly braces<br><span style="font-size:10px;">brace</span></div>
+          </div>
+          <div>
+            <h3 style="margin:0;color:#5b21b6;">Object</h3>
+            <div style="font-size:14px;color:var(--muted);">= one "bento box"</div>
+          </div>
+        </div>
+        <p style="font-size:15px;">Holds dishes (name: value). <strong>Get them by name</strong>.</p>
+        <div class="code-block" style="font-size:15px;margin:8px 0 0;"><span class="br">{</span> <span class="key">"karaage"</span>:<span class="str">3</span>, <span class="key">"rice"</span>:<span class="str">"large"</span> <span class="br">}</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;">
+      <div style="font-size:15px;color:var(--muted);line-height:1.6;text-align:center;background:#fff7ed;border-radius:10px;padding:10px;">
+        Get by number → <span class="pathpill" style="font-size:14px;">bento <b>[0]</b></span> = Karaage bento
+      </div>
+      <div style="font-size:15px;color:var(--muted);line-height:1.6;text-align:center;background:#faf5ff;border-radius:10px;padding:10px;">
+        Get by name → <span class="pathpill" style="font-size:14px;">bento / <b>karaage</b></span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;align-items:center;">
+      <div style="text-align:center;"><img src="assets/irasutoya_tana.png" alt="Shelf = array" style="height:104px;width:auto;object-fit:contain;"></div>
+      <div style="text-align:center;"><img src="assets/irasutoya_obentou.png" alt="Bento box = object" style="height:104px;width:auto;object-fit:contain;"></div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>🔑 How to tell:</strong> If you see <code>[</code>, "get by number" (which bento). If you see <code>{</code>, "get by name" (which dish). Keep just these two in mind and you can read most JSON.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S9: JSONって何？ ============ -->
+<section class="slide" id="s9">
+  <span class="slide-num">11 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Basics</div>
+    <h1 class="slide-title">What is JSON? <small>— dishes lined up in a bento box</small></h1>
+    <div class="concept-dot">Basics</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="font-size:22px;color:var(--text);line-height:1.75;margin-bottom:14px;">
+      JSON is <strong style="color:var(--blue-mid);">just pairs of "name (key)" and "value" in a row</strong>. Picture <strong>dishes (name: value) lined up in a bento box</strong> and it suddenly gets easy.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;">
+      <div class="code-block" style="margin:6px 0;font-size:21px;line-height:1.7;">{
+  <span class="key">"karaage"</span>: <span class="str">3</span>,
+  <span class="key">"rice"</span>: <span class="str">"large"</span>,
+  <span class="key">"dessert"</span>: <span class="str">"pudding"</span>
+}</div>
+      <div class="json-block">
+        <div style="font-size:13px;font-weight:800;color:var(--blue-mid);margin-bottom:8px;letter-spacing:.04em;">Reading it = just make a table of dishes</div>
+        <div class="kv-row"><span class="kv-key">karaage</span><span class="kv-arrow">→</span><span class="kv-val">3 pieces</span></div>
+        <div class="kv-row"><span class="kv-key">rice</span><span class="kv-arrow">→</span><span class="kv-val">large</span></div>
+        <div class="kv-row"><span class="kv-key">dessert</span><span class="kv-arrow">→</span><span class="kv-val">pudding</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:8px;"><img src="assets/irasutoya_obentou.png" alt="JSON = dishes lined up in a bento box" style="height:92px;width:auto;object-fit:contain;"></div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>💡 Point:</strong> After <code>"dish name"</code> comes <code>:</code> (colon), then the content (value). Dishes are just separated by <code>,</code> (commas).<br><span style="font-size:14px;color:var(--muted);">* Keys can be in Japanese too (still valid JSON). But in real run history most are English, like <code>body</code>.</span>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S10: ★ 配列のたとえ（棚・引き出し・お弁当箱） ============ -->
+<section class="slide" id="s10">
+  <span class="slide-num">12 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Analogy</div>
+    <h1 class="slide-title">★ Arrays as everyday things <small>— shelf, drawers, bento box</small></h1>
+    <div class="concept-dot">Image</div>
+  </div>
+  <div class="slide-body" style="padding-top:12px;">
+    <div style="font-size:19px;color:var(--text);margin-bottom:10px;line-height:1.6;"><code>[ ]</code> (array) is a <strong>chest of drawers</strong>. Numbered <strong>drawers</strong> are lined up, and each holds a <code>{ }</code> (object) = a <strong>bento box</strong>. Picture it this way and it gets easy.</div>
+    <div style="display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;gap:4px;">
+      <!-- 棚 -->
+      <div class="card" style="text-align:center;padding:12px 14px;background:#fff7ed;border:2px solid #fdba74;">
+        <img src="assets/irasutoya_tana.png" alt="Shelf" style="height:124px;width:auto;object-fit:contain;">
+        <div style="font-size:23px;font-weight:800;color:#9a3412;margin-top:8px;">Shelf = array <code>[ ]</code></div>
+        <div style="font-size:16px;color:var(--muted);line-height:1.55;margin-top:4px;">The "whole" that holds same-shaped containers</div>
+      </div>
+      <div style="text-align:center;font-size:28px;color:var(--hint);">▶</div>
+      <!-- 引き出し -->
+      <div class="card" style="text-align:center;padding:12px 14px;background:#eff6ff;border:2px solid #93c5fd;">
+        <img src="assets/irasutoya_tansu.png" alt="Drawer" style="height:124px;width:auto;object-fit:contain;">
+        <div style="font-size:23px;font-weight:800;color:#1e40af;margin-top:8px;">Drawer = each item</div>
+        <div style="font-size:16px;color:var(--muted);line-height:1.55;margin-top:4px;">Open it by <strong>number</strong> <code>[0][1][2]…</code></div>
+      </div>
+      <div style="text-align:center;font-size:28px;color:var(--hint);">▶</div>
+      <!-- お弁当箱 -->
+      <div class="card" style="text-align:center;padding:12px 14px;background:#ecfdf5;border:2px solid #6ee7b7;">
+        <img src="assets/irasutoya_obentou.png" alt="Bento box" style="height:124px;width:auto;object-fit:contain;">
+        <div style="font-size:23px;font-weight:800;color:#15803d;margin-top:8px;">Content = bento box <code>{ }</code></div>
+        <div style="font-size:16px;color:var(--muted);line-height:1.55;margin-top:4px;"><strong>One dish = "name: value"</strong>. Many can line up</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:12px;align-items:center;">
+      <div class="code-block" style="margin:0;font-size:16px;"><span class="br">[</span>                       <span class="cm">← shelf</span>
+  <span class="br">{</span> <span class="key">"karaage"</span>:<span class="str">3</span>, <span class="key">"rice"</span>:<span class="str">"large"</span> <span class="br">}</span>,   <span class="cm">← bento box [0]</span>
+  <span class="br">{</span> <span class="key">"karaage"</span>:<span class="str">5</span>, <span class="key">"rice"</span>:<span class="str">"regular"</span> <span class="br">}</span>    <span class="cm">← bento box [1]</span>
+<span class="br">]</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="background:#eff6ff;border-left:5px solid #2563eb;border-radius:8px;padding:7px 14px;font-size:17px;color:#1e40af;font-weight:700;line-height:1.4;">Get from an array by <strong>number</strong><br><span style="font-size:14px;color:var(--muted);font-weight:400;">"the 2nd drawer from the top" = <code>bento[1]</code></span></div>
+        <div style="background:#ecfdf5;border-left:5px solid #16a34a;border-radius:8px;padding:7px 14px;font-size:17px;color:#15803d;font-weight:700;line-height:1.4;">Get from an object by <strong>name</strong><br><span style="font-size:14px;color:var(--muted);font-weight:400;">"pass the karaage" = <code>karaage</code></span></div>
+        <div style="background:#fffbeb;border-left:5px solid #f59e0b;border-radius:8px;padding:7px 14px;font-size:14px;color:#78350f;line-height:1.5;">💡 A drawer may hold a <code>{ }</code> or <strong>just one apple (a plain value)</strong>. Combined → <span class="pathpill" style="font-size:13px;">bento[0] / karaage</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S11: ★ ネストの読み方（メイン教材） ============ -->
+<section class="slide" id="s11">
+  <span class="slide-num">13 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Main</div>
+    <h1 class="slide-title">★ Reading nested JSON <small>— bento boxes inside bento boxes</small></h1>
+    <div class="concept-dot">Core</div>
+  </div>
+  <div class="slide-body" style="padding-top:12px;">
+    <div style="font-size:21px;color:var(--text);margin-bottom:12px;line-height:1.7;">JSON often has a <code>{ }</code> inside a <code>{ }</code> — this is "nesting". Picture <strong>a smaller bento box inside a bento box</strong>. Just <strong>open them from the outside in</strong>.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+      <div class="code-block" style="margin:4px 0;font-size:20px;line-height:1.7;">{
+  <span class="key">"body"</span>: <span class="br">{</span>          <span class="cm">← outermost bento box</span>
+    <span class="key">"responder"</span>: <span class="str">"yamada@…"</span>,
+    <span class="key">"answers"</span>: <span class="br">{</span>       <span class="cm">← small box inside</span>
+      <span class="key">"name"</span>: <span class="str">"からあげ弁当"</span>,  <span class="cm">← the dish (bento ordered)</span>
+      <span class="key">"amount"</span>: <span class="str">2</span>
+    <span class="br">}</span>
+  <span class="br">}</span>
+}</div>
+      <div>
+        <div class="house">
+          <div class="floor f1"><span class="lvl">Big box (bento box)</span> <code>body</code> … holds everything</div>
+          <div class="floor f2"><span class="lvl">Small box inside</span> <code>answers</code> … a group of dishes</div>
+          <div class="floor f3"><span class="lvl">The dish inside</span> <code>name</code> → <strong>からあげ弁当 (karaage bento)</strong></div>
+        </div>
+        <div style="text-align:center;margin:12px 0 0;">
+          <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">Trace it from the top…</div>
+          <span class="pathpill">body / answers / name</span>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;background:#ecfdf5;border-left-color:#16a34a;color:#065f46;">
+      <strong style="color:#065f46;">🎉 Today's highlight:</strong> If you can <strong>point and say</strong> "Oh, the bento ordered (<code>name</code>) is here!", you've got it. Just open from the outer bento box (<code>body</code>) inward. Next page: real run history.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S11: 実行履歴で実物を読む（ハンズオン） ============ -->
+<section class="slide" id="s12">
+  <span class="slide-num">14 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14</div>
+    <h1 class="slide-title">Read the real thing in run history <small>— let's try it</small></h1>
+    <div class="concept-dot">Hands-on</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--blue-text);margin-bottom:10px;">📝 Steps</div>
+        <ol style="font-size:16px;line-height:1.85;padding-left:24px;margin:0;">
+          <li>Open the <strong>run history</strong> of a flow you ran before</li>
+          <li>Click <strong>Outputs</strong> on a trigger or action<br><span style="font-size:14px;color:var(--muted);">→ that "mystery text" (JSON) appears</span></li>
+          <li>Use <code>{ }</code> and <code>[ ]</code> to <strong>trace where</strong> the value is</li>
+          <li>For values <strong>not in dynamic content</strong>, get them precisely with an expression</li>
+          <li><strong>Point to it</strong>: "The name is here!" 🎉</li>
+        </ol>
+        <div style="margin-top:12px;background:#eff6ff;border-radius:10px;padding:10px 14px;font-size:14px;color:var(--text);">
+          Expression shape (example):<br><span class="pathpill" style="font-size:13px;">triggerOutputs()?['body']?['answers']?['name']</span><br><span style="font-size:12px;color:var(--muted);">* Chain <code>?['…']</code> to reach deeper values</span>
+        </div>
+        <div style="text-align:center;margin-top:12px;"><img src="assets/irasutoya_search.png" alt="Find the value you want in JSON" style="height:88px;width:auto;object-fit:contain;"></div>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--blue-text);margin-bottom:8px;">🔍 Example of Outputs in run history</div>
+        <div class="code-block" style="font-size:17px;margin:0;line-height:1.6;">{
+  <span class="key">"body"</span>: <span class="br">{</span>
+    <span class="key">"responder"</span>: <span class="str">"yamada@…"</span>,
+    <span class="key">"submitDate"</span>: <span class="str">"2026-06-11"</span>,
+    <span class="key">"answers"</span>: <span class="br">{</span>
+      <span class="key">"name"</span>: <span class="str">"からあげ弁当"</span>,  <span class="cm">← this is what we want</span>
+      <span class="key">"amount"</span>: <span class="str">2</span>
+    <span class="br">}</span>
+  <span class="br">}</span>
+}</div>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);line-height:1.6;">🍱 Same as a bento box: <code>body</code> = big box / <code>answers</code> = small box / <code>name</code> = dish. Approval results and SharePoint columns read the same way.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S13: ハンズオン① フローを作る ============ -->
+<section class="slide" id="s13">
+  <span class="slide-num">15 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Hands-on</div>
+    <h1 class="slide-title">Hands-on 1 <small>— build this simple flow together</small></h1>
+    <div class="concept-dot">Build</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="background:linear-gradient(135deg,#5b5fc7,#7c4dff);color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(91,95,199,.3);">
+      <div style="font-size:30px;flex-shrink:0;">🎯</div>
+      <div style="font-size:17px;line-height:1.5;"><strong>Goal (send this when done)</strong><br>Post <strong style="font-size:19px;">「からあげ弁当 を 2個 承りました」</strong> (2 karaage bento received) to Teams automatically!</div>
+    </div>
+    <div style="font-size:15px;color:var(--text);margin-bottom:8px;line-height:1.5;">We use a <strong>manual trigger + 3 Compose actions + a Teams post</strong>. Pull values from the order JSON → make a sentence → send to Teams.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <div style="background:#dbeafe;border:1.5px solid #93c5fd;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;color:#1e40af;">① フローを手動でトリガーします (Manually trigger a flow)</div>
+        <div style="text-align:center;font-size:13px;color:var(--hint);">▼</div>
+        <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;color:#1e40af;">② 作成（注文データ JSON） (Compose — order data)<span style="font-size:12px;font-weight:400;color:var(--muted);"> / paste the JSON on the right</span></div>
+        <div style="text-align:center;font-size:13px;color:var(--hint);">▼</div>
+        <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;color:#15803d;">③ 作成 1 (Compose — get the bento name)<span style="font-size:12px;font-weight:400;color:var(--muted);"> / with an expression</span></div>
+        <div style="text-align:center;font-size:13px;color:var(--hint);">▼</div>
+        <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;color:#78350f;">④ 作成 2 (Compose — build the thank-you text)<span style="font-size:12px;font-weight:400;color:var(--muted);"> / concat</span></div>
+        <div style="text-align:center;font-size:13px;color:var(--hint);">▼</div>
+        <div style="background:#f3e8ff;border:1.5px solid #c4b5fd;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:700;color:#5b21b6;">⑤ チャットまたはチャネルにメッセージを投稿 (Post message in a chat or channel)<span style="font-size:12px;font-weight:400;color:var(--muted);"> / send to yourself (ixa) as Flow bot</span></div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--blue-text);margin-bottom:5px;">Paste into ② 「作成（注文データ JSON）」 (copy-paste OK)</div>
+        <div class="code-block" style="margin:0;font-size:16px;line-height:1.55;">{
+  <span class="key">"responder"</span>: <span class="str">"yamada@example.com"</span>,
+  <span class="key">"answers"</span>: <span class="br">{</span>
+    <span class="key">"name"</span>: <span class="str">"からあげ弁当"</span>,
+    <span class="key">"amount"</span>: <span class="str">2</span>
+  <span class="br">}</span>
+}</div>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted);line-height:1.55;">Think of it as a bento order form. We build ③④⑤ on the next page. Done when it reaches Teams!</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S14: ハンズオン② JSONを読む ============ -->
+<section class="slide" id="s14">
+  <span class="slide-num">16 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Hands-on</div>
+    <h1 class="slide-title">Hands-on 2 <small>— read the JSON that comes out</small></h1>
+    <div class="concept-dot">Read</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+      <div>
+        <div style="font-size:17px;font-weight:700;color:var(--blue-text);margin-bottom:8px;">📝 Steps</div>
+        <ol style="font-size:18px;line-height:1.95;padding-left:24px;margin:0;">
+          <li>Open the <strong>run history</strong> and click <strong>「作成（注文データ JSON）」</strong></li>
+          <li>The JSON from before appears in <strong>Outputs</strong></li>
+          <li>Follow <code>{ }</code> to <code>answers</code> → <code>name</code></li>
+          <li>Point to 「<strong>からあげ弁当</strong>」 to confirm 🎉</li>
+        </ol>
+        <div style="margin-top:12px;background:#eff6ff;border-radius:10px;padding:10px 14px;font-size:14px;color:var(--text);">If it's not in dynamic content, use an expression:<br><span class="pathpill" style="font-size:12px;">outputs('作成（注文データ_JSON）')?['answers']?['name']</span></div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--blue-text);margin-bottom:6px;">🔍 Run history screen (example)</div>
+        <div style="border:1px solid #d8dde6;border-radius:10px;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.10);">
+          <div style="display:flex;align-items:center;gap:9px;background:#faf5ff;padding:9px 13px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#5b21b6;"><span style="background:#8b5cf6;color:#fff;border-radius:5px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">{}</span> 作成（注文データ JSON） (Compose)<span style="margin-left:auto;color:#16a34a;font-weight:800;">✓ 0s</span></div>
+          <div style="padding:9px 13px;background:#fff;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700;">出力 (Outputs)</div>
+            <div class="code-block" style="margin:0;font-size:17px;line-height:1.6;">{
+  <span class="key">"responder"</span>: <span class="str">"yamada@…"</span>,
+  <span class="key">"answers"</span>: <span class="br">{</span>
+    <span class="key">"name"</span>: <span class="str">"からあげ弁当"</span>,  <span class="cm">← this!</span>
+    <span class="key">"amount"</span>: <span class="str">2</span>
+  <span class="br">}</span>
+}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted);">🍱 <code>answers</code> = the small box inside, <code>name</code> = the dish (bento ordered).</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:18px;">
+      <strong>✅ If you can do this, you've graduated!</strong> At work the steps are exactly the same: run history → Outputs → trace <code>{ }</code>/<code>[ ]</code>.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S15: なぜ役立つ？（ペイオフ） ============ -->
+<section class="slide" id="s15">
+  <span class="slide-num">17 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Why</div>
+    <h1 class="slide-title">So, why does reading it help? <small>— the real goal</small></h1>
+    <div class="concept-dot">Payoff</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="text-align:center;font-size:23px;font-weight:800;color:var(--blue-text);background:var(--blue-bg);padding:14px;border-radius:12px;margin-bottom:14px;line-height:1.5;">The biggest benefit:<br>you can get and use <span style="color:var(--orange);">values that aren't in dynamic content</span> yourself</div>
+    <div class="cards-2" style="margin-top:0;">
+      <div class="card" style="background:#fff1f2;border:2px solid #fca5a5;">
+        <h3 style="color:#991b1b;font-size:21px;">❌ If you can't read it…</h3>
+        <ul class="check cross" style="font-size:17px;">
+          <li>The value you want <strong>isn't in the dynamic content list</strong></li>
+          <li>"Huh, I can't get it…" and the flow stalls</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#f0fdf4;border:2px solid #6ee7b7;">
+        <h3 style="color:#15803d;font-size:21px;">✅ If you can read it…</h3>
+        <ul class="check" style="font-size:17px;">
+          <li>Trace the JSON and <strong>get it precisely with an expression</strong></li>
+          <li><strong>Insert that value into the next action</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card" style="text-align:center;"><div class="ico">📧</div><h3 style="font-size:18px;">Insert into emails &amp; alerts</h3><p style="font-size:15px;">Auto-reply "We received your order for <strong>karaage bento</strong>"</p></div>
+      <div class="card" style="text-align:center;"><div class="ico">🔀</div><h3 style="font-size:18px;">Branch on values</h3><p style="font-size:15px;">Route by what was ordered</p></div>
+      <div class="card" style="text-align:center;"><div class="ico">📝</div><h3 style="font-size:18px;">Copy to other services</h3><p style="font-size:15px;">To SharePoint, Teams, APIs</p></div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:18px;">
+      <strong>💡 In short:</strong> reading JSON = <strong>using any value you want without relying on dynamic content</strong>. The 「からあげ弁当」 you just pulled out becomes a "usable value" this way.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S15b: 動的コンテンツって？ ============ -->
+<section class="slide" id="s15b">
+  <span class="slide-num">18 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14</div>
+    <h1 class="slide-title">What is dynamic content? <small>— handy, but "deep values" don't show</small></h1>
+    <div class="concept-dot">Key</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="font-size:18px;color:var(--text);line-height:1.65;margin-bottom:12px;"><strong>Dynamic content</strong> = a <strong>list of results from earlier steps you can click to insert</strong>. Handy, but it only goes as far as <strong>"one chunk"</strong> like <code>出力</code> (Outputs). The <strong>deeper values inside</strong> (<code>name</code>, <code>amount</code>) aren't listed.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--blue-text);margin-bottom:6px;">📋 The dynamic content list (screen example)</div>
+        <div style="border:1px solid #d8dde6;border-radius:10px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.10);overflow:hidden;">
+          <div style="display:flex;border-bottom:1px solid #e2e8f0;font-size:14px;">
+            <div style="padding:9px 16px;border-bottom:2px solid #8b5cf6;color:#5b21b6;font-weight:700;">動的なコンテンツ (Dynamic content)</div>
+            <div style="padding:9px 16px;color:var(--muted);">式 (Expression)</div>
+          </div>
+          <div style="padding:10px 12px 4px;"><div style="background:#f1f5f9;border-radius:6px;padding:7px 12px;color:var(--hint);font-size:13px;">🔍 Search</div></div>
+          <div style="padding:6px 12px 14px;">
+            <div style="font-size:12px;font-weight:800;color:#5b21b6;margin:6px 0 6px;letter-spacing:.03em;">作成（注文データ JSON） (Compose)</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:15px;"><span style="background:#8b5cf6;color:#fff;border-radius:5px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">{}</span> 出力 (Outputs)</div>
+            <div style="margin-top:10px;background:#fff1f2;border:1px dashed #fca5a5;border-radius:7px;padding:8px 12px;font-size:13px;color:#991b1b;font-weight:700;">✕ "name" and "amount" are not in this list</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#ecfdf5;border-radius:10px;padding:12px 16px;font-size:16px;color:#15803d;line-height:1.55;">🟢 <strong>Shown</strong>: <code>出力</code> (Outputs) as "one chunk"</div>
+        <div style="background:#fff1f2;border-radius:10px;padding:12px 16px;font-size:16px;color:#991b1b;line-height:1.55;">🔴 <strong>Not shown</strong>: <strong>deeper values</strong> inside, like <code>answers</code> → <code>name</code> / <code>amount</code></div>
+        <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:12px 16px;font-size:16px;color:#1e40af;line-height:1.55;">🎯 So <strong>read the JSON and write the address in an expression to get it</strong> (demo on the next page!)</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;margin-bottom:0;font-size:17px;">
+      <strong>In a word:</strong> dynamic content is a "shortcut list" of common values. For deeper values not listed, write the address (path) yourself.
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S16: ハンズオン③ 式で取り出す ============ -->
+<section class="slide" id="s16">
+  <span class="slide-num">19 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow">PA45 | Session 14 / Hands-on</div>
+    <h1 class="slide-title">Hands-on 3 <small>— get values not in dynamic content with expressions</small></h1>
+    <div class="concept-dot">Extract</div>
+  </div>
+  <div class="slide-body" style="padding-top:14px;">
+    <div style="font-size:18px;color:var(--text);margin-bottom:12px;line-height:1.6;">For values not in dynamic content, <strong>write the "address (path)" in an expression</strong>. <strong>Change only the last key</strong> to get other values the same way.</div>
+
+    <div style="display:grid;grid-template-columns:118px 1fr 158px;gap:10px 14px;align-items:center;">
+      <div style="font-size:18px;font-weight:800;color:#15803d;">① Bento name<div style="font-size:13px;color:var(--muted);font-weight:400;">Key: name</div></div>
+      <div class="code-block" style="margin:0;font-size:17px;">outputs('作成（注文データ_JSON）')?['answers']?[<span class="hl">'name'</span>]</div>
+      <div style="font-size:19px;font-weight:800;color:#15803d;">→ からあげ弁当 (karaage bento)</div>
+
+      <div style="font-size:18px;font-weight:800;color:#1e40af;">② Quantity<div style="font-size:13px;color:var(--muted);font-weight:400;">Key: amount</div></div>
+      <div class="code-block" style="margin:0;font-size:17px;">outputs('作成（注文データ_JSON）')?['answers']?[<span class="hl">'amount'</span>]</div>
+      <div style="font-size:19px;font-weight:800;color:#1e40af;">→ 2</div>
+    </div>
+
+    <div class="callout" style="margin:12px 0;font-size:17px;background:#eff6ff;border-left-color:#2563eb;color:#1e40af;">
+      <strong>💡 The trick:</strong> Keep the same address and <strong>just change</strong> the last <code>['name']</code> to <code>['amount']</code> to get "2". Numbers need no quotes (" ").
+    </div>
+
+    <div style="font-size:16px;font-weight:700;color:#78350f;margin-bottom:5px;">③ 作成 2: combine ① and ② into one sentence with <code>concat</code></div>
+    <div class="code-block" style="margin:0;font-size:16px;line-height:1.7;">concat( <span class="hl">① bento-name expression</span>, <span class="str">' を '</span>, <span class="hl">② quantity expression</span>, <span class="str">'個 承りました'</span> )</div>
+    <div style="background:#f0fdf4;border:2px solid #6ee7b7;border-radius:10px;padding:12px 16px;font-size:19px;color:#15803d;font-weight:800;margin-top:10px;">✅ ⑤ Posts 「からあげ弁当 を 2個 承りました」 to Teams <span style="font-size:12px;font-weight:400;color:var(--muted);">(tested on a real flow)</span></div>
+  </div>
+  <div class="slide-footer">
+    <span>Power Automate for Beginners</span>
+    <span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span>
+  </div>
+</section>
+
+<!-- ============ S17: 活用事例 + チェックポイント + アンケート ============ -->
+<section class="slide anchor" id="s17">
+  <span class="slide-num">20 / 20</span>
+  <div class="slide-head">
+    <div class="slide-eyebrow" style="color:#92400e;">Closing</div>
+    <h1 class="slide-title">Use cases and common snags</h1>
+  </div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px;">
+      <div class="card" style="background:#fff;">
+        <h3 style="color:var(--blue-text);font-size:21px;">💼 Where you can use this</h3>
+        <ul class="check" style="font-size:16px;">
+          <li>Get <strong>values not in dynamic content</strong> precisely with expressions</li>
+          <li>Pull just the approver's comment from <strong>approval results</strong></li>
+          <li>Use only certain columns from <strong>SharePoint Get items</strong></li>
+          <li>Pick needed values from <strong>external API responses (JSON)</strong></li>
+        </ul>
+      </div>
+      <div class="card" style="background:#fff;">
+        <h3 style="color:var(--red);font-size:21px;">⚠️ Checks when it doesn't work</h3>
+        <ul class="check cross" style="font-size:15px;">
+          <li><strong>Can't get the value</strong> → check the levels and spelling (case). <code>body/answers/name</code></li>
+          <li><strong>Array but no number</strong> → for <code>[ ]</code>, give a number like <code>[0]</code></li>
+          <li><strong>null error</strong> → add <code>?</code> and trace safely like <code>?['body']</code></li>
+          <li><strong>Not in dynamic content</strong> → get it with an expression (e.g. <code>outputs('action name')?['…']</code>)</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:auto;background:#fff;border-radius:16px;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:24px;box-shadow:0 6px 20px rgba(146,64,14,.18);">
+      <div style="display:flex;align-items:center;gap:18px;">
+        <img src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:80px;height:80px;border-radius:50%;">
+        <div>
+          <div style="font-size:24px;font-weight:800;color:#78350f;margin-bottom:6px;">🎁 Thank you for joining!</div>
+          <div style="font-size:16px;color:var(--muted);">Survey respondents get a badge. Hope to see you next time.</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <a href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank" rel="noopener" style="background:#f59e0b;color:#fff;padding:14px 30px;border-radius:26px;font-weight:800;font-size:18px;display:inline-block;text-decoration:none;box-shadow:0 4px 12px rgba(245,158,11,.4);">📝 Take the survey →</a>
+        <div style="font-size:14px;color:var(--muted);margin-top:8px;">📄 Slides for review: <a href="https://haru-powerplatform.github.io/pa45/slides/vol-14/" target="_blank" rel="noopener" style="color:var(--blue-mid);font-weight:700;">haru-powerplatform.github.io/pa45/slides/vol-14/</a></div>
+        <div style="font-size:13px;color:var(--hint);margin-top:4px;">Session 14 | JSON | [ ] and { } | Reading run history</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer" style="background:transparent;">
+    <span style="color:#78350f;">Power Automate for Beginners</span>
+    <span class="chat-reminder" style="background:rgba(255,255,255,.7);">💬 Post with #PA45 Session 14!</span>
+  </div>
+</section>
+
+<script>
+  // Scroll spy: highlight current slide in TOC
+  (function () {
+    const tocLinks = document.querySelectorAll('.toc a');
+    const slides = document.querySelectorAll('section.slide');
+    const setActive = (id) => {
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.4) setActive(e.target.id);
+      });
+    }, { threshold: [0.4, 0.6] });
+    slides.forEach(s => io.observe(s));
+    if (slides[0]) setActive(slides[0].id);
+
+    document.getElementById('tocToggle').addEventListener('click', () => {
+      document.body.classList.toggle('toc-collapsed');
+    });
+
+    tocLinks.forEach(a => {
+      a.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    let currentIdx = 0;
+    const idToIdx = new Map([...slides].map((s, i) => [s.id, i]));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.target.matches('input, textarea')) return;
+      const activeLink = document.querySelector('.toc a.active');
+      if (activeLink) currentIdx = idToIdx.get(activeLink.getAttribute('href').slice(1)) ?? currentIdx;
+      if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') {
+        ev.preventDefault();
+        const next = slides[Math.min(currentIdx + 1, slides.length - 1)];
+        next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') {
+        ev.preventDefault();
+        const prev = slides[Math.max(currentIdx - 1, 0)];
+        prev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  })();
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 26 Hands-on guide | One-tap daily check-in cards</title>
+<meta name="description" content="PA45 Session 26 hands-on guide. Send a &quot;check-in card&quot; to Teams every day at 4 pm and collect status with one tap on 🟢🟡🔴. The answer is logged in the SharePoint list 「報連相ログ」, and the flow alerts the manager automatically only for questions or blockers.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 26 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 home</a><span class="sep">›</span>
+    <a href="links.html">Session 26 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 26 | Hands-on guide</span>
+    <h1>One-tap daily check-in cards<small>Every day at 4 pm a "check-in card" arrives in Teams, and you collect status with one tap on 🟢🟡🔴. The answer is logged in 「報連相ログ」, and the manager is alerted automatically only for questions or blockers. Follow the steps in order and you'll get there.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow where a <b>check-in card</b> arrives in Teams every day at 4 pm. Tap <b>🟢 順調です (on track) / 🟡 相談したい (need advice) / 🔴 詰まってる (stuck)</b> and the answer is logged as one row in the SharePoint list 「報連相ログ」. <b>Only for 🟡🔴, the manager gets an alert</b>.<div class="flowpath">
+      <span class="st">⏰ Start daily at 4 pm</span><span class="ar">→</span>
+      <span class="st hot">🗂️ Send a 3-choice card and wait</span><span class="ar">→</span>
+      <span class="st">📝 Log to 報連相ログ</span><span class="ar">→</span>
+      <span class="st end">📣 Questions/blockers to manager</span>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start from here. We build <b>a version just for you first</b> — you can test by sending the card to yourself. You don't need earlier sessions.</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Prep (list + app)</a>
+    <a href="#p1">1. Start daily at 4 pm</a>
+    <a href="#p2">2. Send the card and wait</a>
+    <a href="#p3">3. Log to 報連相ログ</a>
+    <a href="#p4">4. Alert manager if needed</a>
+    <a href="#pt">5. Test</a>
+  </nav>
+
+  <!-- ===== 0. 準備 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge sp">STEP 0</span><h2>Prep (the list to log to, and checking the Teams app)</h2></div>
+    <p class="part-note">Only two things: <b>one SharePoint list to log to</b>, and checking that <b>the 「ワークフロー」 (Workflows) app is in Teams</b>.</p>
+    <ol class="steps sp">
+      <li>On your SharePoint site, choose <b>「新規」 (New) → 「リスト」 (List)</b> and create a blank list named <span class="k">報連相ログ</span>.<ul class="sub"><li><b>Don't add columns.</b> Use <b>only the built-in "Title" column</b> and put "status | comment | date-time" in it as one line.</li></ul></li>
+      <li>In Teams' left menu, check that the <b>「ワークフロー」 (Workflows) app</b> is available.<ul class="sub"><li>The card arrives <b>through this app (Flow bot)</b>. If it's missing, add "ワークフロー (Workflows)" from 「アプリ」 (Apps).</li></ul></li>
+    </ol>
+    <div class="callout warn"><b>⚠️ Why make the list first?</b> Without it, 「項目の作成」 (Create item) later fails with <b>List not found</b>. If you use <b>exactly the same name</b> (報連相ログ), you just pick it in the flow.</div>
+  </section>
+
+  <!-- ===== 1. 繰り返し ===== -->
+  <section class="part" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><h2>Start automatically every day at 4 pm</h2></div>
+    <p class="part-note">In Power Automate, choose <b>「最初から作成」 (Start from blank) → Scheduled cloud flow</b>.</p>
+    <ol class="steps">
+      <li>The trigger is <b>「繰り返し」 (Recurrence)</b>. Enter the frequency and time as below.<div class="setrow"><span class="kv"><span class="kk">Interval</span><span class="vv">1</span></span><span class="kv"><span class="kk">Frequency</span><span class="vv">日 (Day)</span></span><span class="kv"><span class="kk">At these hours</span><span class="vv">16</span></span><span class="kv"><span class="kk">Time zone</span><span class="vv">(UTC+09:00) Osaka, Sapporo, Tokyo</span></span></div></li>
+    </ol>
+    <div class="callout warn"><b>⚠️ Always set the time zone to "Tokyo":</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Power Automate times <b>default to UTC</b>. If you don't set it, the card arrives at <b>about 1 am</b> Japan time.</li>
+        <li>Set <b>Time zone</b> to "Tokyo" so it arrives right at 4 pm.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 2. カード ===== -->
+  <section class="part" id="p2">
+    <div class="part-h"><span class="part-badge tm">STEP 2</span><h2>Send a 3-choice card and wait for a tap (the key step)</h2></div>
+    <p class="part-note">Add Teams <b>「アダプティブ カードを投稿して応答を待機する」 (Post adaptive card and wait for a response)</b>. This is today's main event.</p>
+    <ol class="steps tm">
+      <li><b>+ New step</b> → <b>Microsoft Teams</b> → choose <b>「アダプティブ カードを投稿して応答を待機する」</b>.</li>
+      <li>Fill in 3 fields.<div class="setrow"><span class="kv"><span class="kk">Post as</span><span class="vv">Flow bot</span></span><span class="kv"><span class="kk">Post in</span><span class="vv">Chat with Flow bot</span></span><span class="kv"><span class="kk">Recipient</span><span class="vv">Yourself</span></span></div></li>
+      <li>Paste the <b>card JSON</b> below into the <b>Message</b> box. The card has 3 buttons and a "comment" box.</li>
+    </ol>
+    <figure class="shot"><img src="assets/set-card.png" alt="Card action settings (Post as, Post in, Message = card JSON, Recipient)"><figcaption>Real screen: card JSON pasted in the Message box, yourself chosen as Recipient.</figcaption></figure>
+    <div class="codewrap">
+      <span class="lbl">Card JSON for the Message box</span>
+      <button class="copybtn" data-code="cardjson">Copy</button>
+<pre id="cardjson">{"$schema":"http://adaptivecards.io/schemas/adaptive-card.json","type":"AdaptiveCard","version":"1.4","body":[{"type":"TextBlock","text":"今日の状況は？","weight":"Bolder","size":"Large","wrap":true},{"type":"TextBlock","text":"ボタンを1つ押すだけ（記録します）","isSubtle":true,"wrap":true,"spacing":"None"},{"type":"Input.Text","id":"comment","label":"ひとこと（任意）","placeholder":"例）午後から資料づくり","isMultiline":true}],"actions":[{"type":"Action.Submit","title":"🟢 順調です","data":{"status":"順調"}},{"type":"Action.Submit","title":"🟡 相談したい","data":{"status":"相談"}},{"type":"Action.Submit","title":"🔴 詰まってる","data":{"status":"詰まってる"}}]}</pre>
+    </div>
+    <div class="callout tm"><b>★ What's special about this action (must read):</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>There is no "just post" action.</b> Always use the one whose name ends in "<b>wait for a response</b>". = Until a button is tapped, <b>the flow pauses right there</b> (it stays Running and waits).</li>
+        <li><b>Prerequisite: the 「ワークフロー」 (Workflows) app in Teams</b> (STEP 0). Without it, the card won't arrive.</li>
+        <li><b>Make the card's look by pasting JSON into the Message box</b>. Paste it in the designer.</li>
+        <li><b>Make the 3 buttons Action.Submit, each with a <span class="k">data.status</span>.</b> You receive the tapped answer as <span class="k">body/data/status</span> (<b>more reliable than submitActionId</b>).</li>
+        <li><b>Pick a real user as Recipient.</b> This is where the card goes. Start with yourself.</li>
+      </ul>
+    </div>
+
+    <div class="callout warn"><b>🧩 Watch the tile name in the add-action panel:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Look for <b>「アダプティブ カードを投稿して応答を待機する」</b> (internal ID: <span class="k">PostCardAndWaitForResponse</span>). Waiting for a tap is the key to today.</li>
+        <li><b>Don't rename the action.</b> Keeping the on-screen name makes it easier to find later in expressions.</li>
+        <li>The <b>「アダプティブ カードを<u>使用して</u>チ…」</b> (Post card in a chat or channel) on the left is <b>a different action</b> — don't pick it (it doesn't wait).</li>
+        <li>Prerequisite: the <b>「ワークフロー」 (Workflows) app</b> in Teams (STEP 0).</li>
+      </ul>
+    </div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">■ Read the card JSON as 3 parts</h3>
+    <p class="part-note">The <span class="k">Card JSON for the Message box</span> above has 3 main chunks (① boilerplate / ② body = what's shown / ③ actions = buttons). The flow "receives" only two things: the <b>comment</b> and the <b>tapped answer</b>.</p>
+    <table class="fx">
+      <tr><th style="width:34%;">JSON part</th><th>Meaning (what it does)</th><th style="width:26%;">How the flow receives it</th></tr>
+      <tr><td colspan="3" style="background:var(--teams-bg);color:var(--teams-dark);font-weight:800;">① Boilerplate (type) — says "this is a card." Usually leave it alone</td></tr>
+      <tr><td><code>$schema</code> / <code>"type":"AdaptiveCard"</code> / <code>"version":"1.4"</code></td><td>A fixed phrase saying "this is an adaptive card." The blueprint type and version.</td><td style="color:#64748b;font-weight:700;">Not received</td></tr>
+      <tr><td colspan="3" style="background:var(--teams-bg);color:var(--teams-dark);font-weight:800;">② body (what's shown, listed top to bottom)</td></tr>
+      <tr><td><code>TextBlock</code> "今日の状況は？"</td><td>Heading (<b>weight:Bolder / size:Large</b> = bold, larger).</td><td style="color:#64748b;font-weight:700;">Display only</td></tr>
+      <tr><td><code>TextBlock</code> "ボタンを1つ…"</td><td>Small note (<b>isSubtle</b> = light gray text).</td><td style="color:#64748b;font-weight:700;">Display only</td></tr>
+      <tr><td><code>Input.Text</code> <code>id:"comment"</code></td><td><b>Comment box</b> (optional, multi-line). Its id is the name you receive it by.</td><td class="v"><code>body/data/comment</code></td></tr>
+      <tr><td colspan="3" style="background:var(--teams-bg);color:var(--teams-dark);font-weight:800;">③ actions (buttons) — tap to submit</td></tr>
+      <tr><td><code>Action.Submit</code> ×3</td><td><b>title</b> = text on screen (🟢 順調です etc.) / <b>status in data</b> = the answer sent (順調 / 相談 / 詰まってる).</td><td class="v"><code>body/data/status</code></td></tr>
+    </table>
+    <div class="callout tm"><b>⭐ Key point:</b> the tapped button's <span class="k">data.status</span> is "the answer". In STEP 3 we receive it as <span class="k">body/data/status</span> and use it in the logged Title. The comment is received as <span class="k">comment</span> (= <span class="k">body/data/comment</span>).</div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:22px 0 6px;">■ Don't hand-write JSON. Let Copilot write it</h3>
+    <p class="part-note">Hand-written JSON easily gets symbol mistakes that take time to fix. Beginners shouldn't write it — asking <b>M365 Copilot Chat</b> (not the Copilot built into Power Automate) is faster. Three tips:</p>
+    <ul class="sub" style="font-size:14px;">
+      <li><b>① Specify the version:</b> say "Adaptive Card 1.4" first (keeps old syntax out).</li>
+      <li><b>② List the elements:</b> heading / comment box / 3 buttons 🟢🟡🔴 and the value each sends, one by one.</li>
+      <li><b>③ Say "return only JSON":</b> no explanations mixed in (so you can paste it as is).</li>
+    </ul>
+    <div class="codewrap">
+      <span class="lbl">Sample prompt for Copilot (copy and use as is)</span>
+      <button class="copybtn" data-code="copilotprompt">Copy</button>
+<pre id="copilotprompt">Create only the JSON for an Adaptive Card 1.4 with these elements:
+- heading "今日の状況は？" (bold, large)
+- small note "ボタンを1つ押すだけ（記録します）"
+- optional multi-line input "ひとこと" (id: comment)
+- 3 buttons (Action.Submit): 🟢 順調です (data.status=順調) / 🟡 相談したい (data.status=相談) / 🔴 詰まってる (data.status=詰まってる)
+No explanation, return only the JSON.</pre>
+    </div>
+    <div class="callout warn"><b>🔎 Check before pasting:</b> paste the JSON into the action's <b>「メッセージ」 (Message) box</b>. But Copilot sometimes makes the heading <code style="background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;">"style":"emphasis"</code> (gray background). <b>Check the look in the card designer / preview</b> and fix it if needed (the same habit showed up in the Session 20 Copilot demo).</div>
+  </section>
+
+  <!-- ===== 3. 記録 ===== -->
+  <section class="part" id="p3">
+    <div class="part-h"><span class="part-badge sp">STEP 3</span><h2>Log the answer in 「報連相ログ」</h2></div>
+    <p class="part-note">Under the card, add SharePoint <b>「項目の作成」 (Create item)</b>. Log 3 pieces of info side by side in the Title column.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → <b>SharePoint</b> → add <b>「項目の作成」 (Create item)</b>.</li>
+      <li>Choose <b>Site Address</b> = the site to log to, and <b>List Name</b> = <span class="k">報連相ログ</span>.</li>
+      <li>In <b>Title</b>, join the 3 parts below with <span class="k">｜</span> (vertical bar).<ul class="sub"><li>In order: ① status (dynamic content) → ② type <b>｜</b> → ③ comment expression → ④ type <b>｜</b> → ⑤ date-time expression.</li></ul></li>
+    </ol>
+    <figure class="shot"><img src="assets/set-createitem.png" alt="Create item settings (List name = 報連相ログ / Title expression)"><figcaption>Real screen: Title contains body/data/status ｜ coalesce(…) ｜ convertTimeZone(…).</figcaption></figure>
+    <div class="codewrap">
+      <span class="lbl">① Status (dynamic content, or get it with an expression)</span>
+      <button class="copybtn" data-code="fx1">Copy</button>
+<pre id="fx1">body/data/status</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">③ Comment (paste into fx; if empty, "（ひとことなし）")</span>
+      <button class="copybtn" data-code="fx2">Copy</button>
+<pre id="fx2">coalesce(triggerBody()?['comment'],'（ひとことなし）')</pre>
+    </div>
+    <div class="callout tip" style="margin:6px 0 12px;"><b>💡 Getting the comment:</b> the easiest way is the card's <b>dynamic content "comment"</b>. With an expression, <b>refer to <span class="k">comment</span> from the card action</b> as above (use fx when dynamic content doesn't show).</div>
+    <div class="codewrap">
+      <span class="lbl">⑤ Date-time (paste into fx; as Japan time text)</span>
+      <button class="copybtn" data-code="fx3">Copy</button>
+<pre id="fx3">convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm')</pre>
+    </div>
+
+    <div class="callout pa"><b>★ Read the Title expression as 3 parts:</b> the Title is the 3 parts below joined with <span class="k">｜</span>.</div>
+    <table class="fx">
+      <tr><th style="width:44%;">Expression part</th><th>What it does</th><th>This time</th></tr>
+      <tr><td><code>body/data/status</code></td><td>Gets the tapped button's answer (<b>data.status</b>). 🟢 gives "順調".</td><td class="v">順調 (on track)</td></tr>
+      <tr><td><code>coalesce(comment,'（ひとことなし）')</code></td><td><b>coalesce = if the first is empty, use the next</b>. No comment gives "（ひとことなし）" (no comment).</td><td class="v">順調です (comment text)</td></tr>
+      <tr><td><code>convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm')</code></td><td>Converts the current time (UTC) <b>to Japan time</b> and formats it as text.</td><td class="v">2026/09/02 14:24</td></tr>
+    </table>
+    <div class="callout tip"><b>Resulting Title:</b> <span class="k" style="font-size:14px;">順調｜順調です｜2026/09/02 14:24</span> — no extra columns, yet one line shows "status, comment, date-time."</div>
+  </section>
+
+  <!-- ===== 4. 条件・通知 ===== -->
+  <section class="part" id="p4">
+    <div class="part-h"><span class="part-badge">STEP 4</span><h2>Alert the manager only for questions or blockers</h2></div>
+    <p class="part-note">Under the log step, add a <b>「条件」 (Condition)</b> and alert the manager only <b>when it isn't "順調"</b>.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → <b>Control</b> → add <b>「条件」 (Condition)</b>.</li>
+      <li>Set the condition to <b>status = body/data/status</b> / <b>is not equal to</b> / <b>順調</b>.<div class="setrow"><span class="kv"><span class="kk">Left</span><span class="vv">body/data/status</span></span><span class="kv"><span class="kk">Operator</span><span class="vv">次の値に等しくない (is not equal to)</span></span><span class="kv"><span class="kk">Right</span><span class="vv">順調</span></span></div></li>
+      <li>Inside <b>「はい」 (True)</b>, add Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b> and post an alert to the manager (yourself in the demo).</li>
+      <li>Leave <b>「いいえ」 (False)</b> <b>empty</b>. On good days, only the log is kept.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Message to the manager ([ ] = replace with dynamic content / expression)</span>
+      <button class="copybtn" data-code="notify">Copy</button>
+<pre id="notify">📣 Check-in: they chose "［status］"
+Comment: ［comment］
+Time: ［date-time in Japan time］</pre>
+    </div>
+    <figure class="shot narrow"><img src="assets/notify-boss.png" alt="The actual notification message to the manager"><figcaption>The alert as it arrived. Status, comment and time are filled in.</figcaption></figure>
+    <div class="callout pa"><b>Why not alert on "順調"?</b> Alerting on everything every day buries the manager's screen. Sending <b>only what needs action (questions, blockers)</b> keeps alerts to "problems" and fewer things get missed. Both cases are still logged.</div>
+  </section>
+
+  <!-- ===== 5. テスト ===== -->
+  <section class="part" id="pt">
+    <div class="part-h"><span class="part-badge">STEP 5</span><h2>Save and test</h2></div>
+    <ol class="steps">
+      <li>At the top right, <b>「保存」 (Save)</b> → <b>「テスト」 (Test) → 「手動」 (Manually)</b> to run it now (no need to wait for 4 pm).</li>
+      <li>A card arrives in Teams. Write a <b>comment</b> and tap <b>🟡 相談したい</b>.</li>
+      <li><b>One row is added</b> to 「報連相ログ」 in SharePoint, and since it's 🟡, the <b>alert to the manager</b> arrives too. With 🟢, it's logged only, no alert.</li>
+    </ol>
+    <figure class="shot"><img src="assets/sp-result.png" alt="Row logged in 報連相ログ"><figcaption>Real screen: "status | comment | date-time" logged in one line.</figcaption></figure>
+    <div class="callout tip"><b>💡 If you got this far, you're done.</b> Next, set Recipient to each member and send to everyone with <b>Apply to each</b>, and the whole team's check-ins run daily (a new card each day, so duplicates are no problem). The single-person version is enough to start.</div>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Card doesn't arrive → is the <b>「ワークフロー」 (Workflows) app</b> in Teams? Is Recipient correct?</li>
+        <li>Error when logging → does the <b>「報連相ログ」 list</b> exist? Is the name exactly the same (List not found)?</li>
+        <li>Time is off → is the time zone set to <b>Tokyo</b>?</li>
+        <li>Empty comment doesn't become "（ひとことなし）" → does coalesce's first argument correctly refer to the card's <span class="k">comment</span>?</li>
+        <li>Alert comes even when on track → is the condition "<b>is not equal to</b> / 順調"? The right side must be "順調", the same as data.status.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 26 materials</a>
+    <a class="btn sec" href="../../">🏠 Site home</a>
+  </div>
+
+  <footer>
+    PA45 Session 26 Hands-on guide / Check-in card × Teams × SharePoint<br>
+    All names and numbers are fictional samples. Screens and steps are as of publication and may change.</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

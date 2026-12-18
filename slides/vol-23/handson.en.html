@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 23 Hands-on guide | Branch on an Office Script's answer (Condition)</title>
+<meta name="description" content="PA45 Session 23 hands-on guide. Take the expense total (the answer) an Office Script returns into a Power Automate Condition, and build a flow that routes automatically: over 50,000 yen goes to the manager for approval, otherwise it is auto-approved.">
+<style>
+  :root{
+    --xl:#217346;--xl-dark:#14532d;--xl-bg:#e7f4ec;--blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:12px 0 0;font-weight:800;color:var(--pa-dark);font-size:15px;}
+  .flowpath .st{background:var(--xl-bg);border:1px solid #a7d9bd;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--pa-bg);border-color:#aab6f0;color:var(--pa-dark);}
+  .flowpath .st.y{background:#fff7ed;border-color:#fdba74;color:#c2410c;}
+  .flowpath .st.n{background:#ecfdf5;border-color:#86efac;color:#065f46;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.xl{background:var(--xl);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.xl>li::before{background:var(--xl);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .tab{display:inline-block;background:var(--xl-bg);border:1px solid #a7d9bd;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:var(--xl-dark);}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .promptwrap{position:relative;margin:10px 0;}
+  .promptwrap .lbl{font-size:12px;font-weight:800;color:#fff;background:#7c5cff;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre.prompt{margin:0;background:#f5f3ff;color:#3b2e66;border:1px solid #ddd6fe;border-radius:0 10px 10px 10px;padding:15px 18px;white-space:pre-wrap;word-break:break-word;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;font-size:13.5px;line-height:1.75;}
+
+  figure.shotwrap{margin:14px 0 8px;}
+  figure.shotwrap img{display:block;width:100%;max-width:820px;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.13);}
+  figure.shotwrap figcaption{font-size:13px;color:var(--muted);margin-top:7px;}
+  figure.shotwrap figcaption b{color:var(--xl-dark);}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--xl-bg);border-left:5px solid var(--xl);color:#14532d;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;}
+  pre .c{color:#7dd3a8;} pre .kw{color:#93c5fd;} pre .s{color:#fca5a5;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  .dl{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--xl);color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:9px;margin:4px 0;}
+  .dl:hover{background:#1a5c38;}
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+
+  /* 条件フローの図解（分岐） */
+  .cond-fig{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:12px 0;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .cond-fig .qbox{background:linear-gradient(135deg,#4358c8,#2c3a94);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;}
+  .cond-fig .qbox .qt{font-size:16px;font-weight:800;}
+  .cond-fig .qbox .qm{font-family:"Consolas",monospace;font-size:13px;margin-top:5px;background:rgba(255,255,255,.16);display:inline-block;padding:3px 12px;border-radius:16px;}
+  .cond-fig .arms{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .cond-fig .arm{border-radius:12px;padding:12px 16px;position:relative;}
+  .cond-fig .arm.yes{background:#fff7ed;border:1.5px solid #fdba74;}
+  .cond-fig .arm.no{background:#ecfdf5;border:1.5px solid #86efac;}
+  .cond-fig .arm .lab{font-weight:900;font-size:14px;padding:2px 12px;border-radius:14px;display:inline-block;margin-bottom:6px;}
+  .cond-fig .arm.yes .lab{background:#fdba74;color:#7c2d12;}
+  .cond-fig .arm.no .lab{background:#86efac;color:#14532d;}
+  .cond-fig .arm .t{font-size:15px;font-weight:800;}
+  .cond-fig .arm.yes .t{color:#9a3412;}
+  .cond-fig .arm.no .t{color:#065f46;}
+  .cond-fig .arm p{margin:5px 0 0;font-size:13.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 23 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 top</a><span class="sep">›</span>
+    <a href="links.html">Session 23 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 23 | Hands-on guide</span>
+    <h1>Branch a flow on an Office Script's "answer"<small>Get the expense total with a script, then route by amount to "approval request to manager" or "auto-approve." Follow the steps in order and you'll get there.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> A flow that totals the Excel expenses (Amount) and goes a different way depending on that amount. <b>Over 50,000 yen: ask the manager to approve</b>; otherwise <b>notify auto-approval</b>.<div class="flowpath">
+      <span class="st">🖱️ Start with a button</span><span class="ar">→</span>
+      <span class="st">⚙️ Total with a script</span><span class="ar">→</span>
+      <span class="st hot">🔀 Over 50,000 yen?</span><span class="ar">→</span>
+      <span class="st y">🙋 Approval request</span>
+      <span class="ar">/</span>
+      <span class="st n">✅ Auto-approve</span>
+    </div>
+  </div>
+
+  <a class="dlbanner" href="downloads/pa45-vol23-expense.xlsx" download
+     style="display:flex;align-items:center;gap:16px;margin:16px 0;padding:18px 22px;background:linear-gradient(135deg,#3a4fb8,#2c3a94);color:#fff;border-radius:14px;text-decoration:none;box-shadow:0 8px 24px rgba(44,58,148,.28);">
+    <span style="font-size:32px;line-height:1;">⬇</span>
+    <span style="display:flex;flex-direction:column;line-height:1.4;">
+      <span style="font-size:20px;font-weight:800;">First: download the sample Excel</span>
+      <span style="font-size:14px;font-weight:600;opacity:.93;">pa45-vol23-expense.xlsx (expense table ExpenseTable, total 52,200 yen) / Click to open it in Excel</span>
+    </span>
+  </a>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Setup</a>
+    <a href="#pa">A. Make the answer (total)</a>
+    <a href="#pb">B. Run it in Excel</a>
+    <a href="#pc">C. A flow that branches with Condition</a>
+  </nav>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 New here?</b> This continues from last time (Session 22), but you can start here. In STEPs A and B you prepare a "script that returns the total," and in STEP C you build today's star: "<b>branching with a condition</b>."</div>
+
+  <!-- ===== 0. 準備 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge xl">STEP 0</span><h2>Setup (sample Excel + open Copilot)</h2></div>
+    <p class="part-note">Put the sample expense table (ExpenseTable) in OneDrive, then open Excel in the browser and M365 Copilot Chat.</p>
+    <a class="dl" href="downloads/pa45-vol23-expense.xlsx" download>⬇ Download the sample Excel (expense table ExpenseTable)</a>
+    <ol class="steps xl">
+      <li>Upload the downloaded <span class="k">pa45-vol23-expense.xlsx</span> to <b>OneDrive (work or school)</b>.<ul class="sub"><li>If unsure, put it in a <span class="k">PA45</span> folder in OneDrive so it's easy to find later.</li></ul></li>
+      <li>In OneDrive, <b>click the file to open it</b> (it opens in Excel for the web). The table is named "<b>ExpenseTable</b>" with columns <span class="k">Name</span> / <span class="k">Amount</span> / <span class="k">Date</span>.</li>
+      <li>Open <b>M365 Copilot Chat</b> in another tab (Copilot signed in with your work or school account).</li>
+    </ol>
+    <div class="callout warn"><b>⚠️ If the "Automate" tab doesn't show:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Check you are signed in with a <b>work or school account</b> (business / education Microsoft 365). Personal and Family are not supported.</li>
+        <li>Open a file stored in <b>OneDrive for Business / SharePoint</b> (local files and personal OneDrive won't work).</li>
+        <li>If it still doesn't show, your admin may have turned off <span class="k">Office Scripts</span> (ask your IT team).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== A. 答えを作る ===== -->
+  <section class="part" id="pa">
+    <div class="part-h"><span class="part-badge xl">STEP A</span><h2>Make the script return the "total (answer)"</h2></div>
+    <p class="part-note">No coding. Just ask Copilot in plain words. Today's key is to make it <b>return</b> the total. We use this return value later in the condition check.</p>
+    <ol class="steps xl">
+      <li>Copy the <b>"request"</b> below and paste it into the M365 Copilot Chat box.</li>
+      <li>Then <b>copy and paste the Excel table (headers + data)</b> (Name, Amount, Date).<ul class="sub"><li>Drag over the table → <span class="k">Ctrl+C</span> → <span class="k">Ctrl+V</span> in the Copilot box.</li></ul></li>
+      <li>Send it and Copilot writes an <b>Office Script</b>. <b>Copy that code</b> (you use it in STEP B).</li>
+    </ol>
+    <div class="promptwrap">
+      <span class="lbl">🟣 Request for Copilot (copy and paste)</span>
+      <button class="copybtn" data-code="prompt">Copy</button>
+<pre class="prompt" id="prompt">Write an Office Script (ExcelScript / TypeScript) for the Excel table below.
+- The table name is "ExpenseTable" (columns: Name, Amount, Date)
+- Calculate the total of the "Amount" column
+- Make the header row green with white bold text
+- Write the total two cells below the table, next to the label "合計 Amount", and color that cell yellow
+- Return the calculated total as the function's return value (return) ← to use it in a Power Automate "Condition"
+Make the return type of the main function number.</pre>
+    </div>
+    <div class="callout tip"><b>💡 The last line matters most:</b> "<b>return the total (return)</b>." Without it, the flow can't receive the answer and <b>can't branch at all</b>. So always include it in the request.</div>
+    <div class="callout warn"><b>⚠️ AI code sometimes doesn't work on the first try.</b> If you get an error, just paste the <b>"finished version (safety net)"</b> in STEP B.</div>
+  </section>
+
+  <!-- ===== B. Excelで実行 ===== -->
+  <section class="part" id="pb">
+    <div class="part-h"><span class="part-badge xl">STEP B</span><h2>Paste into Excel, save and run</h2></div>
+    <p class="part-note">Paste the code Copilot wrote into Excel's "Automate" tab and run it.</p>
+    <ol class="steps xl">
+      <li>Excel (web) → <span class="tab">Automate</span> tab → choose <b>「新しいスクリプト」 (New Script)</b>.</li>
+      <li><b>Delete all</b> the starter code and <b>paste the code Copilot wrote</b> in STEP A.</li>
+      <li>Rename the script to <b>「経費の合計」</b> (Expense total) and press <b>「スクリプトの保存」 (Save script)</b>.</li>
+      <li>Press <b>「実行」 (Run)</b> and check that the headers get color and the <b>total (52,200)</b> is written below the table.</li>
+    </ol>
+    <figure class="shotwrap">
+      <img src="../vol-22/assets/handson/step-b1-automate.png" alt="Excel Automate tab and New Script (real screen)" loading="lazy">
+      <figcaption><b>Real screen:</b> "Automate" tab → "New Script". The table is <b>ExpenseTable</b> (Name, Amount, Date).</figcaption>
+    </figure>
+    <div class="callout info"><b>🛟 Finished version (safety net):</b> If Copilot's result doesn't work, <b>paste the code below as is and it will work</b>. It calculates the total and also returns it.</div>
+    <div class="codewrap">
+      <span class="lbl">経費の合計 (finished version, safety net)</span>
+      <button class="copybtn" data-code="script">Copy</button>
+<pre id="script"><span class="kw">function</span> main(workbook: ExcelScript.Workbook): <span class="kw">number</span> {
+  <span class="c">// Get the table "ExpenseTable" (or the first table if missing)</span>
+  <span class="kw">let</span> table = workbook.getTable(<span class="s">"ExpenseTable"</span>);
+  <span class="kw">if</span> (!table) { table = workbook.getTables()[<span class="s">0</span>]; }
+
+  <span class="c">// ① Color the header row (green + white bold text)</span>
+  <span class="kw">const</span> header = table.getHeaderRowRange();
+  header.getFormat().getFill().setColor(<span class="s">"#217346"</span>);
+  <span class="kw">const</span> headerFont = header.getFormat().getFont();
+  headerFont.setColor(<span class="s">"#FFFFFF"</span>);
+  headerFont.setBold(<span class="kw">true</span>);
+
+  <span class="c">// ② Calculate the total of the "Amount" column</span>
+  <span class="kw">const</span> headerValues = header.getValues()[<span class="s">0</span>].map(v => <span class="kw">String</span>(v));
+  <span class="kw">const</span> amountIndex = headerValues.indexOf(<span class="s">"Amount"</span>);
+  <span class="kw">const</span> bodyValues = table.getRangeBetweenHeaderAndTotal().getValues();
+  <span class="kw">let</span> sum = <span class="s">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> row of bodyValues) {
+    <span class="kw">const</span> n = <span class="kw">Number</span>(row[amountIndex]);
+    <span class="kw">if</span> (!isNaN(n)) { sum += n; }
+  }
+
+  <span class="c">// ③ Write "合計 Amount" + the number two rows below the table</span>
+  <span class="kw">const</span> below = table.getRange().getLastRow().getOffsetRange(<span class="s">2</span>, <span class="s">0</span>);
+  below.getCell(<span class="s">0</span>, <span class="s">0</span>).setValue(<span class="s">"合計 Amount"</span>);
+  <span class="kw">const</span> totalCell = below.getCell(<span class="s">0</span>, <span class="s">1</span>);
+  totalCell.setValue(sum);
+  totalCell.getFormat().getFont().setBold(<span class="kw">true</span>);
+  totalCell.getFormat().getFill().setColor(<span class="s">"#FFF7ED"</span>);
+
+  <span class="c">// ④ Return the total (used in the flow's Condition)</span>
+  <span class="kw">return</span> sum;
+}</pre>
+    </div>
+    <a class="dl" href="downloads/pa45-vol23-script.ts" download>⬇ Download the finished script as a file</a>
+    <figure class="shotwrap">
+      <img src="../vol-22/assets/handson/step-b4-run.png" alt="Script ran successfully (real screen)" loading="lazy">
+      <figcaption><b>Real screen:</b> Press "Run"; if you see <b>Script ran successfully</b>, you're done. The total appears below the table.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== C. 条件で分岐するフロー ===== -->
+  <section class="part" id="pc">
+    <div class="part-h"><span class="part-badge">STEP C</span><h2>Build a flow that branches with "Condition"</h2></div>
+    <p class="part-note">At <a href="https://make.powerautomate.com/" target="_blank" rel="noopener">make.powerautomate.com</a>, create one manual flow. Take the script's return value (total) into a "Condition" and split the path into "yes / no."</p>
+
+    <figure class="shotwrap">
+      <img src="assets/step-c-flow-complete.png" alt="The whole finished branching flow (real screen): manual trigger → Run script → Condition → two Teams posts for True/False" loading="lazy">
+      <figcaption><b>Finished flow (real screen):</b> Manual trigger → 「スクリプトの実行 - 経費の合計を計算する」 (Run script – calculate the expense total) → 「条件 - 合計が5万円を超えるか」 (Condition – is the total over 50,000 yen?) → <b>True = approval request to manager / False = notify auto-approval</b>. Let's build this.</figcaption>
+    </figure>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:16px 0 8px;">C-1. Call the script and receive the "answer"</h3>
+    <ol class="steps">
+      <li>In the left menu, choose <b>「作成」 (Create)</b> → <b>「インスタント クラウド フロー」 (Instant cloud flow)</b>.</li>
+      <li>Name the flow something like <b>「Vol23 経費を金額で振り分け」</b> (Route expenses by amount). For the trigger choose <b>「フローを手動でトリガーします」 (Manually trigger a flow)</b>, then <b>「作成」 (Create)</b>.</li>
+      <li><b>+ (New step)</b> → search <span class="k">スクリプトの実行</span> → choose <b>「スクリプトの実行」 (Run script)</b> under <b>Excel Online (Business)</b>.</li>
+      <li>Set <b>Location</b> = OneDrive for Business / <b>File</b> = <span class="k">pa45-vol23-expense.xlsx</span> / <b>Script</b> = <span class="k">経費の合計</span>.<ul class="sub"><li>Now the run's return value <span class="k">result</span> (= the total) is usable in later steps.</li></ul></li>
+    </ol>
+    <figure class="shotwrap" style="text-align:left;">
+      <img src="assets/node-script.png" alt="Node of the action 'Run script – calculate the expense total' (real screen)" loading="lazy" style="width:auto;max-width:360px;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#fff;">
+      <figcaption><b>Action on the real screen:</b> 「スクリプトの実行 - 経費の合計を計算する」. Its return value is <b>result</b> (= the total).</figcaption>
+    </figure>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:20px 0 8px;">C-2. ★ Today's star: judge the amount with "Condition"</h3>
+    <ol class="steps">
+      <li><b>+</b> → search <span class="k">条件</span> → choose <b>「条件」 (Condition)</b> under <b>Control</b>.</li>
+      <li>Fill in 3 parts of the Condition.<ul class="sub">
+        <li><b>Left (value)</b>: from dynamic content, <b>Run script → result</b> (= the total)</li>
+        <li><b>Middle (operator)</b>: <b>「次の値より大きい」 (is greater than)</b></li>
+        <li><b>Right (value)</b>: <span class="k">50000</span> (no commas)</li>
+      </ul></li>
+      <li>When you save, two boxes appear below: <b>「はい」 (True) and 「いいえ」 (False)</b>. Put a different action in each.</li>
+    </ol>
+    <figure class="shotwrap" style="text-align:left;">
+      <img src="assets/node-condition.png" alt="Node of the action 'Condition – is the total over 50,000 yen?' (real screen)" loading="lazy" style="width:auto;max-width:360px;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#fff;">
+      <figcaption><b>Action on the real screen:</b> 「条件 - 合計が5万円を超えるか」. Two boxes, True / False, appear below.</figcaption>
+    </figure>
+    <div class="cond-fig">
+      <div class="qbox">
+        <div class="qt">🔀 Condition: is the expense total greater than 50000?</div>
+        <div class="qm">result &gt; 50000</div>
+      </div>
+      <div class="arms">
+        <div class="arm yes">
+          <span class="lab">Yes (high)</span>
+          <div class="t">🙋 Ask manager to approve in Teams</div>
+          <p>Add 「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel) and send an approval request to the manager. Insert result (the total) in the message.</p>
+        </div>
+        <div class="arm no">
+          <span class="lab">No (low)</span>
+          <div class="t">✅ Notify "auto-approved"</div>
+          <p>Add another Teams post and notify yourself / the person in charge: "Auto-approved." No approval needed; it just finishes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout pa"><b>This is the heart of today.</b> The Condition looks at the script's answer (result) and picks one path. <b>Greater/less checks like amounts are what Condition is good at</b> (to split into 3 or more, use "Switch").</div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:20px 0 8px;">C-3. Add Teams posts to "yes" and "no"</h3>
+    <ol class="steps">
+      <li>Inside the <b>"yes" box</b>, <b>Add an action</b> → <span class="k">Teams メッセージを投稿</span> → <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.<ul class="sub">
+        <li>Post as = <b>Flow bot</b> / Post in = the manager (yourself for a demo)</li>
+        <li>Use the "approval request" example below as the message. Insert the total with the dynamic content <span class="k">result</span>.</li>
+      </ul></li>
+      <li>Inside the <b>"no" box</b>, add a Teams post the same way. Use the "auto-approval" example below as the message.</li>
+      <li>Press <b>「保存」 (Save)</b> at the top right.</li>
+    </ol>
+    <figure class="shotwrap" style="text-align:left;">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">
+        <div style="flex:1;min-width:230px;">
+          <img src="assets/node-teams-true.png" alt="Teams post node on the True side (approval request to manager)" loading="lazy" style="width:100%;max-width:340px;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#fff;">
+          <div style="font-size:12.5px;color:var(--muted);margin-top:5px;"><b>True (over 50,000 yen):</b> approval request to manager</div>
+        </div>
+        <div style="flex:1;min-width:230px;">
+          <img src="assets/node-teams-false.png" alt="Teams post node on the False side (notify auto-approval)" loading="lazy" style="width:100%;max-width:340px;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#fff;">
+          <div style="font-size:12.5px;color:var(--muted);margin-top:5px;"><b>False (50,000 yen or less):</b> notify auto-approval</div>
+        </div>
+      </div>
+      <figcaption><b>Actions on the real screen:</b> one Teams post each for True / False. Insert <b>result</b> in the message.</figcaption>
+    </figure>
+    <div class="codewrap">
+      <span class="lbl">"Yes" message (approval request, example)</span>
+      <button class="copybtn" data-code="msgYes">Copy</button>
+<pre id="msgYes">🙋 [Approval request] The expense total is over the threshold (50,000 yen).
+Total: <b>[insert result here]</b> yen
+Please review and approve.
+(This message was sent automatically by Power Automate.)</pre>
+    </div>
+    <div class="codewrap">
+      <span class="lbl">"No" message (auto-approval, example)</span>
+      <button class="copybtn" data-code="msgNo">Copy</button>
+<pre id="msgNo">✅ The expense total is at or below the threshold (50,000 yen), so it was auto-approved.
+Total: <b>[insert result here]</b> yen
+Processing will continue as is.
+(This message was sent automatically by Power Automate.)</pre>
+    </div>
+    <div class="callout tip"><b>💡 How to insert the total (result):</b> In the message box, open "dynamic content" and pick <b>Run script → result</b>. As an expression, it is <span class="k">body('スクリプトの実行')?['result']</span>.</div>
+
+    <h3 style="font-size:16px;color:var(--pa-dark);margin:20px 0 8px;">Finish: test and run</h3>
+    <ol class="steps">
+      <li>At the top right, <b>「テスト」 (Test)</b> → <b>「手動」 (Manually)</b> → <b>「テスト」 (Test)</b> → <b>「実行」 (Run flow)</b>.</li>
+      <li>After a few seconds, each step shows a <b>green check ✓</b>. The sample total is <b>52,200 yen</b>, so it takes the <b>"yes" (approval request)</b> path.</li>
+      <li>Open <b>Teams</b> and check the <b>approval request</b> from Flow bot arrived.</li>
+    </ol>
+    <figure class="shotwrap">
+      <img src="../vol-22/assets/handson/step-c4-success.png" alt="The flow ran successfully (real screen)" loading="lazy">
+      <figcaption><b>Real screen:</b> Test passed. <b>Green checks ✓</b> on trigger → Run script → Condition → Teams post (yes side).</figcaption>
+    </figure>
+    <div class="callout info"><b>🔁 To try the "no" path too:</b> Lower some Amounts in the sample Excel so the total is 50000 or less, run the script again, then test the flow. It takes the <b>"no" (auto-approval)</b> path.</div>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Neither path runs / error → Did you enter <span class="k">50000</span> on the right of the Condition as a <b>number</b> (no commas, no "円")?</li>
+        <li>Total not in the message → Check you inserted the dynamic content <span class="k">result</span> in the Teams message.</li>
+        <li>Can't pick result → Check that "Run script" returns a value (the script has <span class="k">return</span>).</li>
+      </ul>
+    </div>
+    <div class="callout info"><b>Limits to know:</b> about 1,600 runs per day / up to 120 sec per run / files up to 25 MB / scripts can't call external sites. Normal totals and checks won't hit them. (Source: Microsoft Learn)</div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 23 materials</a>
+    <a class="btn sec" href="../../">🏠 Site top</a>
+  </div>
+
+  <footer>
+    PA45 Session 23 Hands-on guide / Office Script return value × Power Automate "Condition"<br>
+    All names and numbers are fictional samples. Screens and steps are as of publication and may change.</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

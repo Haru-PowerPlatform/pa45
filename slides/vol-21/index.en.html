@@ -1,0 +1,793 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 21 Slides | Before you join PA45: sign-in, Forms, SharePoint, Teams alerts, licenses</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;--teal:#0f7b8a;--purple:#7c3aed;
+    --forms:#238277;--spo:#0f6cbd;--pa:#3a4fb8;--teams:#5b5fc7;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:#2a7dd4;}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#2a7dd4;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  .title-slide .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .title-slide .slide-title{color:var(--text);}
+  .title-slide .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;border-radius:20px;font-weight:600;font-size:14px;}
+  .slide-footer .src{color:#b6becb;font-size:12px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--blue-mid);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .title-slide{background:linear-gradient(135deg,#eaf2fc 0%,#d4e6f7 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+  .title-slide .pill{background:rgba(255,255,255,.85);color:var(--blue-text);padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--blue-mid);border:2px solid var(--blue-mid);}
+  .title-slide h1{font-size:42px;font-weight:800;line-height:1.18;color:var(--blue-text);margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.7);border-left:5px solid var(--blue-mid);padding:16px 26px;border-radius:8px;max-width:1040px;}
+  .meta-table dt{display:inline-block;width:110px;color:var(--blue-mid);font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.green{background:var(--green-bg);border-left-color:#059669;color:#065f46;}
+  .callout.green strong{color:#065f46;}
+  .callout.small{font-size:15px;padding:10px 18px;line-height:1.55;color:#64748b;background:#f8fafc;border-left-color:#cbd5e1;}
+  .opening-bar{background:var(--blue-mid);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .pull-quote{font-size:22px;font-weight:700;color:var(--blue-text);text-align:center;background:var(--blue-bg);padding:14px;border-radius:12px;margin:12px 0;}
+  a.pathpill{text-decoration:none;}
+  a.pathpill:hover{background:#1e293b;}
+  .linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;}
+  .linkrow .lbl{font-size:16px;font-weight:700;color:var(--blue-text);}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  .ba{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:8px;margin-top:14px;}
+  .ba .arrow{text-align:center;font-size:28px;color:var(--blue-mid);font-weight:800;}
+  .ba .box{border-radius:12px;padding:18px 22px;font-size:20px;line-height:1.7;}
+  .ba .bad{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  .ba .good{background:var(--green-bg);border:1px solid #86efac;color:#065f46;}
+  .ba .lab{font-weight:800;font-size:16px;display:block;margin-bottom:6px;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:11px 0 11px 50px;font-size:21px;line-height:1.5;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:9px;width:32px;height:32px;border-radius:50%;
+    background:var(--blue-mid);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .steplist li:last-child{border-bottom:none;}
+  .steplist li.key::before{background:#16a34a;}
+  .steplist b{color:var(--text);}
+
+  /* ブラウザ枠（実スクショ差込プレースホルダ） */
+  .shot{background:#fff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.14);}
+  .shot .bar{display:flex;align-items:center;gap:8px;background:#eef1f5;padding:10px 14px;border-bottom:1px solid #e2e8f0;}
+  .shot .bar i{width:12px;height:12px;border-radius:50%;background:#cbd5e1;display:inline-block;}
+  .shot .bar .url{margin-left:8px;font-size:14px;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:5px 16px;flex:1;font-family:"DM Mono","Consolas",monospace;}
+  .shot .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#94a3b8;
+    background:repeating-linear-gradient(45deg,#f8fafc,#f8fafc 14px,#eef2f7 14px,#eef2f7 28px);}
+  .shot .ph .cam{font-size:40px;}
+  .shot .ph .big{font-size:19px;font-weight:800;color:#64748b;margin-top:6px;}
+  .shot .ph .sub{font-size:15px;margin-top:6px;color:#94a3b8;line-height:1.6;}
+  .badge-todo{font-size:13px;font-weight:800;padding:3px 12px;border-radius:12px;background:#fef3c7;color:#92400e;vertical-align:middle;margin-left:10px;}
+
+  /* 3サービス三角図 */
+  .tri{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px;}
+  .tri .svc{border-radius:18px;padding:22px 14px;text-align:center;color:#fff;}
+  .tri .svc .ic{font-size:48px;line-height:1;}
+  .tri .svc .nm{font-size:25px;font-weight:800;margin-top:8px;}
+  .tri .svc .role{font-size:18px;margin-top:7px;line-height:1.5;opacity:.97;}
+  .tri .forms{background:linear-gradient(135deg,#2a9d8f,#238277);}
+  .tri .spo{background:linear-gradient(135deg,#2a7dd4,#0f6cbd);}
+  .tri .teams{background:linear-gradient(135deg,#7377d8,#5b5fc7);}
+  .tri .pa{background:linear-gradient(135deg,#5468d4,#3a4fb8);}
+  .flowline{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:16px;font-size:20px;font-weight:800;color:var(--blue-text);flex-wrap:wrap;}
+  .flowline .step{background:var(--blue-bg);border:1px solid var(--blue-light);border-radius:24px;padding:9px 18px;}
+  .flowline .ar{color:var(--blue-mid);font-size:24px;}
+
+  /* ライセンス表 */
+  .lic{width:100%;border-collapse:collapse;margin-top:14px;font-size:21px;}
+  .lic th,.lic td{border:1px solid var(--border);padding:14px 18px;text-align:left;vertical-align:top;line-height:1.5;}
+  .lic th{background:#f1f5f9;font-size:18px;color:#334155;}
+  .lic td .y{color:#166534;font-weight:800;}
+  .lic td .n{color:#b45309;font-weight:800;}
+  .lic tr:nth-child(even) td{background:#fafcff;}
+
+  /* SharePoint リスト風 */
+  .sptable{width:100%;border-collapse:collapse;font-size:19px;background:#fff;border:1px solid #e1dfdd;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .sptable th{background:#f3f2f1;color:#323130;font-weight:700;text-align:left;padding:11px 18px;border-bottom:1px solid #e1dfdd;font-size:17px;}
+  .sptable td{padding:11px 18px;border-bottom:1px solid #f0f0f0;color:#242424;}
+  .sptable tr:last-child td{border-bottom:none;}
+
+  /* 箇条書き（長文をここに置き換える） */
+  .blist{list-style:none;padding:0;margin:8px 0 0;}
+  .blist li{position:relative;padding-left:28px;line-height:1.5;margin-bottom:8px;font-size:20px;color:var(--text);}
+  .blist li::before{content:'';position:absolute;left:8px;top:.55em;width:9px;height:9px;border-radius:2px;background:var(--blue-mid);}
+  .blist li b,.blist li strong{color:var(--blue-text);}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+  .chips span{background:#fff;border:1px solid var(--blue-light);color:var(--blue-text);
+    border-radius:18px;padding:6px 15px;font-size:17px;font-weight:700;}
+
+  /* ===== 見切れ微調整 ===== */
+  #s2 .introrow{margin:2px 0 8px;}
+  #s2 .introrow .illus{max-height:100px;}
+  #s2 .introrow p{font-size:19px;line-height:1.62;}
+  #s2 .cards-2{margin-top:12px;}
+  #s2 .card{padding:12px 22px;}
+  #s2 .card h3{font-size:22px;margin-bottom:7px;}
+  #s2 .card p{font-size:19px;line-height:1.55;}
+  #s2 .callout{margin-top:8px;padding:9px 18px;font-size:18px;}
+  #s2 .blist li{font-size:18px;margin-bottom:2px;}
+  #s2 .chips{margin-top:7px;}
+  #s2 .chips span,#s8 .chips span{font-size:15px;padding:4px 12px;}
+  #s8 .chips{margin-top:7px;}
+  #s8 .lic th,#s8 .lic td{padding:9px 15px;}
+  #s8 .callout.small{font-size:14px;line-height:1.5;}
+
+  #s14 .shot img{max-height:322px;object-fit:cover;object-position:top;}
+
+  #s8 .steplist li{font-size:22px;padding:9px 0 9px 52px;line-height:1.4;}
+  #s8 .steplist li::before{top:8px;}
+  #s8 .blist li{margin-bottom:4px;}
+  #s8 .callout.small{margin-top:8px;font-size:14px;line-height:1.5;}
+
+  #s15 .cards-2{margin-top:12px;gap:18px;}
+  #s15 .card{padding:14px 22px;}
+  #s15 .card .ico{font-size:34px;margin-bottom:5px;}
+  #s15 .card h3{font-size:22px;margin-bottom:7px;}
+  #s15 .card p{font-size:18px;line-height:1.5;}
+  #s15 .callout{margin-top:12px;padding:12px 20px;font-size:19px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 21</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before you start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Joining guidelines</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 21 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>What we set up today</a></li>
+    <li><a href="#s8"><span class="n">08</span>Getting an account</a></li>
+    <li><a href="#s9"><span class="n">09</span>Teams pricing</a></li>
+    <li><a href="#s10"><span class="n">10</span>Entry point and sign-in</a></li>
+    <li><a href="#s11"><span class="n">11</span>The 4 services at a glance</a></li>
+    <li><a href="#s12"><span class="n">12</span>Create one form</a></li>
+    <li><a href="#s13"><span class="n">13</span>Create one SharePoint list</a></li>
+    <li><a href="#s14"><span class="n">14</span>Notify a Teams channel</a></li>
+    <li><a href="#s15"><span class="n">15</span>Summary</a></li>
+    <li><a href="#s16"><span class="n">16</span>About PA45 (1) What it is</a></li>
+    <li><a href="#s17"><span class="n">17</span>About PA45 (2) Materials stay online</a></li>
+    <li><a href="#s18"><span class="n">18</span>About PA45 (3) Next session</a></li>
+    <li><a href="#s19"><span class="n">19</span>Closing &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 21 Slides</h1>
+  <div>Before you join PA45 — sign-in, Forms, SharePoint, Teams alerts, licenses (back to basics, non-IT beginners welcome)</div>
+</div>
+
+<!-- ===== S1: START ===== -->
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 19</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 21 / Vol.21</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--blue-mid);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:var(--blue-text);font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:34px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 21 | What to have ready before PA45 🚪</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">We'll check 5 things: sign-in, Forms, SharePoint, Teams alerts and licenses ☕</p>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+
+<!-- ===== S2: 事前準備 ===== -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 21</div><h1 class="slide-title">Before you start <small>(signing in is enough; watching only is welcome)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_programming.png" alt="">
+      <div>
+        <p style="font-size:20px;color:var(--muted);margin:0;line-height:1.5;">These 4 come up in almost every PA45 session.</p>
+        <ul class="blist">
+          <li><b>Forms</b> — collect</li>
+          <li><b>SharePoint</b> — store</li>
+          <li><b>Teams alerts</b> — notify</li>
+          <li><b>Licenses</b> — does it cost money?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num">1</div><h3>Sign in to your work Microsoft 365</h3><p>If you can sign in to <span class="pathpill">office.com</span>, you're set. Nothing to install.</p></div>
+      <div class="card green"><div class="num">2</div><h3>Today we just watch the screen</h3><p>No hands-on time today. We <strong>walk through the real screens</strong>.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px;"><strong>📥 Today's goal</strong> — check these 5 on the real screens.
+      <div class="chips"><span>① Account</span><span>② Entry &amp; sign-in</span><span>③ 4 roles</span><span>④ Forms &amp; lists</span><span>⑤ Teams alerts</span></div>
+      <div class="linkrow" style="margin-top:7px;"><span class="lbl" style="font-size:15px;">Today's materials: </span><a class="pathpill" style="font-size:14px;" href="https://haru-powerplatform.github.io/pa45/slides/vol-21/links.html" target="_blank" rel="noopener">.../pa45/slides/vol-21/links.html</a></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S3: PA45とは？ ===== -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45? </h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p>No long training. <strong>Just the essentials</strong>. Take your first step the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Practical hands-on</h3><p>Not just lectures. You <strong>learn by doing, right there</strong>. Watching only is welcome too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Build together</h3><p>We build <strong>from scratch together</strong>, so the "why" really clicks.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No experience needed. Today, take home "Now I know where to start!"</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S4: 講師自己紹介 ===== -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA/Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG"; speaks at external communities</li>
+          <li style="margin-bottom:16px;">📱 Regularly posts beginner Power Automate tips on X</li>
+          <li>🕐 Runs PA45 (45-min "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's create some "I did it!" moments together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S5: ご参加にあたって ===== -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Please note when joining <small>(rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn comfortably</h3><ul><li>No insults or inappropriate remarks</li><li>Respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>About recording</h3><ul><li>To be posted on YouTube later</li><li>Join anonymously to hide your name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Chat freely</h3><ul><li>"Done!" messages welcome</li><li>Small questions are fine</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output makes it stick</h3><p>Post with <strong>#PA45</strong>! Insights, "this is handy!" — anything goes.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners welcome</h3><p>🚫 No difficult jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S6: タイトル ===== -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Intro to Power Automate</div><h1 class="slide-title">Vol.21 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Back to basics</span><span class="pill alt">Sign-in</span><span class="pill alt">Forms</span><span class="pill alt">SharePoint</span><span class="pill alt">Teams alerts</span><span class="pill alt">Licenses</span></div>
+    <h1>Session 21: Before you join PA45<br>Sign-in, Forms, SharePoint, Teams alerts, licenses</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>A session to check, all at once, the basics every PA45 session relies on</dd></dl>
+      <dl><dt>Target</dt><dd>First-timers, returning people, non-IT beginners (no knowledge needed; watching only is welcome)</dd></dl>
+      <dl><dt>Time</dt><dd>Explanation + building together, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:46px;bottom:20px;height:180px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S7: 掴み ===== -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 21 / Where today fits</div><h1 class="slide-title">What to have ready before PA45</h1><div class="concept-dot">Intro</div></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_search.png" alt="">
+      <p style="margin:0;color:var(--muted);line-height:1.55;font-size:20px;">This pattern comes up again and again in PA45.<br><b style="color:var(--blue-text);">Receive with Forms → store in SharePoint → notify in Teams</b></p>
+    </div>
+    <div class="ba">
+      <div class="box bad"><span class="lab">Common stumbling points</span>
+        <ul class="blist" style="margin-top:2px;">
+          <li style="font-size:19px;color:#9f1239;">Where do I sign in?</li>
+          <li style="font-size:19px;color:#9f1239;">Can't tell the 4 services apart</li>
+          <li style="font-size:19px;color:#9f1239;">Can I use it with my plan?</li>
+        </ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="box good"><span class="lab">What we set up today</span>
+        <ul class="blist" style="margin-top:2px;">
+          <li style="font-size:19px;color:#065f46;">The entry point and the 4 roles</li>
+          <li style="font-size:19px;color:#065f46;">How to create a form and a list</li>
+          <li style="font-size:19px;color:#065f46;">Where Teams alerts are set up, and how to start</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>Today we explain while watching the screen.</strong> Hands-on starts next time.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S08: アカウントの準備 ===== -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Getting started | Your account</div><h1 class="slide-title">4 steps to get started</h1><div class="concept-dot">Start</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.06fr .94fr;gap:26px;align-items:start;">
+      <div>
+      <ol class="steplist" style="margin-top:2px;">
+        <li><b>Get a work or school account</b><br><span style="font-size:19px;color:var(--muted);">Your work email (e.g. name@kaisha.co.jp) is this</span></li>
+        <li class="key"><b>Check that you have Microsoft 365</b><br><span style="font-size:19px;color:var(--muted);">At work, ask IT or your admin. On your own, sign up yourself</span></li>
+        <li><b>Try signing in to office.com</b><br><span style="font-size:19px;color:var(--muted);">If you get in, you're ready</span></li>
+        <li><b>Open the app list and find the 4 apps</b><br><span style="font-size:19px;color:var(--muted);">OK if Forms, SharePoint, Teams and Power Automate are there</span></li>
+      </ol>
+      <div class="callout blue" style="margin:12px 0 0;padding:12px 18px;font-size:19px;display:flex;align-items:center;gap:18px;">
+        <img src="assets/irasutoya_door.png" alt="" style="height:82px;width:auto;flex:0 0 auto;">
+        <span><strong>If you see all 4, you're ready.</strong><br>Everything today can be tried right there.</span>
+      </div>
+      </div>
+      <div>
+        <div class="card blue" style="padding:12px 18px;"><h3 style="font-size:21px;margin-bottom:7px;">🏢 You use Microsoft 365 at work</h3>
+          <ul class="blist" style="margin:0;">
+            <li style="font-size:19px;">Steps 1 and 2 are <b>already done</b></li>
+            <li style="font-size:19px;">Just try from step 3. If Teams works, you're fine</li>
+          </ul>
+        </div>
+        <div class="card green" style="padding:12px 18px;margin-top:12px;"><h3 style="font-size:21px;margin-bottom:7px;">🏠 You'll set it up yourself</h3>
+          <ul class="blist" style="margin:0;">
+            <li style="font-size:19px;">You can buy <b>Business Basic</b> for just 1 user</li>
+            <li style="font-size:19px;">Signing up gives you <b>xxx.onmicrosoft.com</b></li>
+          </ul>
+          <table class="lic" style="margin-top:9px;font-size:16px;">
+            <tr><th style="font-size:15px;">Billing</th><th style="font-size:15px;width:150px;">Per user / month</th></tr>
+            <tr><td>Annual plan</td><td><b>¥1,049</b></td></tr>
+            <tr><td>Monthly (cancel anytime)</td><td><b>¥1,259</b></td></tr>
+          </table>
+          <p style="font-size:14px;color:var(--muted);margin:6px 0 0;line-height:1.45;">You can try it for 1 month and cancel (excl. tax, as of Jul 2026).</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout small" style="margin-top:auto;">* Consumer Microsoft 365 <b>Personal / Family</b> does not include Power Automate, SharePoint or work Teams. Choose a business plan.<br>* You can't sign in with a personal Microsoft account (outlook.com etc.) (source: Microsoft Learn, "Sign up and sign in").</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn (Sign up and sign in / Types of licenses)</span></div>
+</section>
+
+<!-- ===== S09: Teams の料金 ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Getting started | Teams pricing</div><h1 class="slide-title">Do Teams notifications cost money?</h1><div class="concept-dot">Teams</div></div>
+  <div class="slide-body">
+    <div class="callout green" style="margin:2px 0 0;padding:15px 22px;font-size:23px;">
+      <strong>If you already use Teams, no.</strong><br>
+      <span style="font-size:19px;">Posting to Teams uses a "standard connector", included in Microsoft 365 business plans.</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px;">
+      <div class="card blue" style="padding:14px 18px;">
+        <h3 style="font-size:20px;margin-bottom:7px;">🆕 Signing up now</h3>
+        <p style="font-size:18px;line-height:1.5;margin:0 0 8px;">Just pick the <b>"with Teams" version</b> on the sign-up page.</p>
+        <table class="lic" style="margin:0;font-size:17px;">
+          <tr><th style="font-size:15px;">Business Basic</th><th style="font-size:15px;width:130px;">Per user / month</th></tr>
+          <tr><td>With Teams <span style="color:var(--green-text);font-weight:700;">← this one</span></td><td><b>¥1,049</b></td></tr>
+          <tr><td>Without Teams</td><td>¥809</td></tr>
+        </table>
+        <p style="font-size:17px;color:var(--muted);margin:8px 0 0;line-height:1.5;">The difference is <b>¥240</b>/month. Choose this if you use Teams.</p>
+      </div>
+      <div class="card yellow" style="padding:14px 18px;">
+        <h3 style="font-size:20px;margin-bottom:7px;">⚠️ Signed up "without Teams"</h3>
+        <ul class="blist" style="margin:0;">
+          <li style="font-size:18px;">Add <b>Teams Essentials</b> (<b>¥599</b> per user/month)</li>
+          <li style="font-size:18px;">Or switch to the "with Teams" version</li>
+        </ul>
+        <p style="font-size:17px;color:var(--muted);margin:9px 0 0;line-height:1.5;">At work you can't change it yourself, so ask IT or your admin.</p>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:10px;">
+          <img src="assets/irasutoya_email.png" alt="" style="height:88px;width:auto;flex:0 0 auto;">
+          <span style="font-size:18px;line-height:1.5;color:var(--text);"><b>Easy to tell.</b><br>If you can open Teams now, you're fine.</span>
+        </div>
+      </div>
+    </div>
+    <div class="callout small" style="margin-top:auto;">* Prices are monthly on an annual plan, excl. tax, as of Jul 2026. Prices vary by plan.<br>* Source: Microsoft 365 Business Basic / Teams plan comparison (Microsoft official). That the Teams connector is a standard connector is per Microsoft Learn.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft official pricing pages, Microsoft Learn (retrieved Jul 2026)</span></div>
+</section>
+
+
+
+<!-- ===== S8: 入口とログイン ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">STEP ① | Entry point</div><h1 class="slide-title">One entry point — sign in to <span style="color:#fde68a;">office.com</span></h1></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;">
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span class="url">https://www.office.com</span></div>
+        <img src="assets/screens/s08_office.png" alt="" style="display:block;width:100%;height:auto;">
+      </div>
+      <div>
+        <ul class="blist" style="margin:0 0 10px;">
+          <li>No need to remember each app's URL</li>
+          <li>First open <b>office.com</b></li>
+          <li>Pick from the <b>app list (⠿ waffle)</b> at top left</li>
+        </ul>
+        <img class="illus" src="assets/irasutoya_door.png" alt="" style="max-height:220px;margin:6px auto 0;">
+        <p style="text-align:center;font-size:16px;color:var(--muted);margin:8px 0 0;">First just open the door = sign in</p>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S9: 3サービスの全体像 ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">STEP ① | The big picture</div><h1 class="slide-title">Learn the 4 services by their "roles"</h1><div class="concept-dot">Map</div></div>
+  <div class="slide-body">
+    <div class="tri">
+      <div class="svc forms"><div class="ic">📝</div><div class="nm">Forms</div><div class="role">Entry for collecting<br>Surveys, request forms</div></div>
+      <div class="svc spo"><div class="ic">🗄️</div><div class="nm">SharePoint</div><div class="role">Box for storing<br>Lists, records, files</div></div>
+      <div class="svc teams"><div class="ic">💬</div><div class="nm">Teams</div><div class="role">Where to notify<br>Alerts to channels, chats</div></div>
+      <div class="svc pa"><div class="ic">⚙️</div><div class="nm">Power&nbsp;Automate</div><div class="role">Automation that connects<br>Collect → store → notify</div></div>
+    </div>
+    <div class="flowline">
+      <span class="step">📝 Collect with Forms</span><span class="ar">→</span>
+      <span class="step">🗄️ Store in SharePoint</span><span class="ar">→</span>
+      <span class="step">💬 Notify in Teams</span>
+      <span style="width:100%;text-align:center;color:var(--muted);font-size:17px;font-weight:600;margin-top:6px;">⚙️ Power Automate's job is to connect these 3</span>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>Today we check where these 3 "live" on screen.</strong>
+      <div class="chips"><span>One form</span><span>One SharePoint list</span><span>A Teams channel to notify</span></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S10: Forms ===== -->
+<section class="slide" id="s12">
+  <span class="slide-num">12 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">STEP ② | Entry for collecting</div><h1 class="slide-title">Create one form</h1></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;">
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span class="url">https://forms.office.com</span></div>
+        <img src="assets/screens/s10_forms.png" alt="" style="display:block;width:100%;height:auto;">
+      </div>
+      <div>
+        <ol class="steplist">
+          <li><span></span>Open forms.office.com and click <b>「新しいフォーム」 (New Form)</b></li>
+          <li>Enter a form name (e.g. Study group survey)</li>
+          <li class="key">Create one question with <b>「以下でクイック スタート」→「テキスト」 (Quick start with → Text)</b></li>
+          <li>Copy the link from <b>「回答を収集」 (Collect responses)</b> = the entry for collecting</li>
+        </ol>
+        <div class="callout green" style="margin-top:14px;font-size:18px;"><strong>All we look at today:</strong> one question + a response link. No branching or multiple questions. These 4 steps are enough to take home.</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:12px;">
+          <img class="illus" src="assets/irasutoya_survey.png" alt="" style="max-height:96px;">
+          <span style="font-size:17px;color:var(--muted);line-height:1.5;">Forms is the "sheet people fill in".<br>First, get one ready to hand out.</span>
+        </div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S11: SharePoint リスト ===== -->
+<section class="slide" id="s13">
+  <span class="slide-num">13 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">STEP ③ | Box for storing</div><h1 class="slide-title">Create one SharePoint "list"</h1></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;">
+      <div>
+        <div class="callout blue" style="margin:0 0 12px;font-size:18px;"><strong>Site = room, list = a "table" in it.</strong> We skip creating sites and just see how to make <strong>one list</strong> in an existing site.</div>
+        <ol class="steplist">
+          <li>Open SharePoint (where the "storage box" goes)</li>
+          <li class="key">In an existing site: <b>「＋新規 → リスト」→ 空白のリスト (+ New → List → Blank list)</b></li>
+          <li>Add just 1–2 columns (e.g. Name, Details) = table done</li>
+        </ol>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:14px;">
+          <img class="illus" src="assets/irasutoya_tana.png" alt="" style="max-height:104px;">
+          <span style="font-size:17px;color:var(--muted);line-height:1.5;">A list is a "shelf".<br>Collected info piles up row by row.</span>
+        </div>
+      </div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span class="url">https://～.sharepoint.com</span></div>
+        <img src="assets/screens/s11_list.png" alt="" style="display:block;width:100%;height:auto;">
+        <table class="sptable" style="margin-top:12px;">
+          <tr><th>Name</th><th>Details</th></tr>
+          <tr><td>Taro Yamada</td><td>Joining the study group</td></tr>
+          <tr><td>Hanako Sato</td><td>Wants the materials</td></tr>
+        </table>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S12: Teams チャネル通知 ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">STEP ④ | Where to notify</div><h1 class="slide-title">Notify a Teams channel</h1></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;">
+      <div>
+        <div class="callout blue" style="margin:0 0 12px;font-size:18px;">Alerts are <strong>set up in Power Automate</strong>. In Teams, you only <strong>decide which channel to send to</strong>.</div>
+        <ol class="steplist">
+          <li>In Teams, choose the <b>team / channel</b> to notify (if none, create one with "+")</li>
+          <li>In Power Automate, add an action → "Microsoft Teams"</li>
+          <li class="key">Choose <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b></li>
+          <li>Set <b>投稿者 (Post as) = フロー ボット (Flow bot)</b> / <b>投稿先 (Post in) = チャネル (Channel)</b></li>
+          <li>Pick the team and channel, then write the <b>message body</b></li>
+        </ol>
+      </div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span class="url">https://make.powerautomate.com</span></div>
+        <img src="assets/screens/s12_teams.png" alt="" style="display:block;width:100%;height:auto;">
+        <div style="display:flex;align-items:center;gap:14px;margin-top:14px;padding:0 4px;">
+          <img class="illus" src="assets/irasutoya_email.png" alt="" style="max-height:92px;">
+          <span style="font-size:17px;color:var(--muted);line-height:1.5;">You can also post as "User (your name)"<br>and post in a "Chat".<br>One post to a channel is easiest to start.</span>
+        </div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn (Microsoft Teams connector)</span></div>
+</section>
+
+
+
+
+
+<!-- ===== S15: まとめ ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">15 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">WRAP UP</div><h1 class="slide-title">What we set up today</h1><div class="concept-dot">Summary</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card blue"><div class="ico">🚪</div><h3>Entry point and roles</h3><p>Entry point: office.com.<br><strong>Forms = collect / SharePoint = store<br>Teams = notify / Power Automate = connect</strong></p></div>
+      <div class="card green"><div class="ico">🛠️</div><h3>Making your first one</h3><p><strong>One form, one SharePoint list</strong>. Just 4 and 3 steps. Try them later on the same screens.</p></div>
+      <div class="card purple"><div class="ico">💬</div><h3>Where Teams alerts go</h3><p>Set up in Power Automate. Use <strong>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</strong> and pick who posts and where.</p></div>
+      <div class="card yellow"><div class="ico">🔑</div><h3>What you need to start</h3><p>A work or school account and a <strong>Microsoft 365 business plan</strong>.<br>If you can get into office.com, you're ready.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>From next time:</strong> we connect today's form, list and Teams channel with Power Automate.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== 紹介1: PA45とは ===== -->
+<section class="slide" id="s16">
+  <span class="slide-num">16 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">About PA45 (1)</div><h1 class="slide-title">This is what PA45 is</h1><div class="concept-dot">About</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:.98fr 1.02fr;gap:26px;align-items:start;">
+      <ul class="blist" style="margin:2px 0 0;">
+        <li style="font-size:23px;"><b>Every Thursday 20:15–21:00</b> (exactly 45 min)</li>
+        <li style="font-size:23px;"><b>Online, free to join</b></li>
+        <li style="font-size:23px;"><b>No need to ask questions; watching only is fine</b></li>
+        <li style="font-size:23px;"><b>Each session stands alone</b>. Makes sense even on its own</li>
+        <li style="font-size:23px;">Register on <b>connpass</b>. No camera or mic needed</li>
+      </ul>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span class="url">haru-powerplatform.github.io/pa45/</span></div>
+        <img src="assets/screens/site_hero.png" alt="" style="display:block;width:100%;height:auto;">
+      </div>
+    </div>
+    <div class="linkrow" style="margin-top:12px;"><span class="lbl">Site: </span><a class="pathpill" href="https://haru-powerplatform.github.io/pa45/" target="_blank" rel="noopener">haru-powerplatform.github.io/pa45/</a><span class="lbl">connpass: </span><a class="pathpill" href="https://powerautomate-create.connpass.com/" target="_blank" rel="noopener">powerautomate-create.connpass.com</a></div>
+    <div class="callout green" style="margin-top:auto;font-size:20px;"><strong>Learn Power Automate in small pieces, up to where you can really use it</strong>. One bite each week.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== 紹介2: 資料が残る ===== -->
+<section class="slide" id="s17">
+  <span class="slide-num">17 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">About PA45 (2)</div><h1 class="slide-title">All materials stay online</h1><div class="concept-dot">Archive</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+      <div>
+        <div class="shot"><div class="bar"><i></i><i></i><i></i><span class="url">.../pa45/slides/links.html</span></div>
+          <img src="assets/screens/site_links.png" alt="" style="display:block;width:100%;height:auto;">
+        </div>
+        <p style="font-size:16px;color:var(--muted);margin:7px 0 0;line-height:1.45;">Contents of all sessions. Pick a session to jump to its materials.</p>
+        <div class="linkrow" style="margin-top:6px;gap:6px;">
+          <a class="pathpill" style="font-size:13px;" href="https://haru-powerplatform.github.io/pa45/slides/links.html" target="_blank" rel="noopener">.../pa45/slides/links.html</a>
+          <a class="pathpill" style="font-size:13px;" href="https://haru-powerplatform.github.io/pa45/sessions/" target="_blank" rel="noopener">.../pa45/sessions/</a>
+          <a class="pathpill" style="font-size:13px;" href="https://www.youtube.com/@hu3663" target="_blank" rel="noopener">youtube.com/@hu3663</a>
+        </div>
+      </div>
+      <div>
+        <ul class="blist" style="margin:2px 0 0;">
+          <li style="font-size:19px;"><b>Sessions 1–21</b>, all public</li>
+          <li style="font-size:19px;"><b>Explainer slides</b> for each session (review anytime)</li>
+          <li style="font-size:19px;">Links to <b>handouts and session materials</b></li>
+          <li style="font-size:19px;">Some sessions also have <b>YouTube videos</b> and <b>blog posts</b></li>
+          <li style="font-size:19px;">Survey results (understanding, comments) are public too</li>
+        </ul>
+        <div class="shot" style="margin-top:10px;"><div class="bar"><i></i><i></i><i></i><span class="url">.../pa45/sessions/</span></div>
+          <img src="assets/screens/site_archive.png" alt="" style="display:block;width:100%;height:auto;max-height:206px;object-fit:cover;object-position:top;">
+        </div>
+      </div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== 紹介3: 次回のご案内 ===== -->
+<section class="slide" id="s18">
+  <span class="slide-num">18 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">About PA45 (3)</div><h1 class="slide-title">Next: Thu, Aug 6 — Automating Excel</h1><div class="concept-dot">Next</div></div>
+  <div class="slide-body">
+    <div class="callout blue" style="margin:2px 0 0;padding:16px 24px;">
+      <div style="font-size:26px;font-weight:800;color:var(--blue-text);line-height:1.35;">Session 22: Automate Excel work without code</div>
+      <div style="font-size:20px;color:var(--muted);margin-top:6px;">Thu, Aug 6, 2026 20:15–21:00 / Online / Free</div>
+    </div>
+    <div class="cards-2" style="margin-top:16px;">
+      <div class="card blue" style="padding:16px 22px;">
+        <h3 style="font-size:22px;margin-bottom:8px;">📝 How to join (3 steps)</h3>
+        <ol class="steplist" style="margin:0;">
+          <li style="font-size:19px;padding:7px 0 7px 46px;">Register on connpass</li>
+          <li style="font-size:19px;padding:7px 0 7px 46px;">On the day, join from the link you receive</li>
+          <li style="font-size:19px;padding:7px 0 7px 46px;">Watching only is fine. Come and go anytime</li>
+        </ol>
+      </div>
+      <div class="card green" style="padding:16px 22px;">
+        <h3 style="font-size:22px;margin-bottom:8px;">🔔 To get announcements</h3>
+        <ul class="blist" style="margin:0;">
+          <li style="font-size:19px;"><b>Follow the PA45 group</b> on connpass</li>
+          <li style="font-size:19px;">You'll be notified when a new session is posted</li>
+        </ul>
+        <div class="linkrow" style="margin-top:9px;">
+          <a class="pathpill" style="font-size:14px;" href="https://powerautomate-create.connpass.com/event/401512/" target="_blank" rel="noopener">Session 22 page → connpass.com/event/401512/</a>
+          <a class="pathpill" style="font-size:14px;" href="https://powerautomate-create.connpass.com/" target="_blank" rel="noopener">Group → powerautomate-create.connpass.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="callout green" style="margin-top:auto;font-size:21px;">If today made sense, you'll be fine next time. <strong>See you next week.</strong></div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:40px;bottom:76px;height:120px;opacity:.9;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+
+<!-- ===== S16: クロージング ===== -->
+<section class="slide title-slide" id="s19">
+  <span class="slide-num">19 / 19</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Thanks for joining 🎉</h1></div>
+  <div class="slide-body" style="justify-content:center;text-align:center;">
+    <h1 style="font-size:38px;">Please fill in the survey 🙏</h1>
+    <p class="lead" style="font-size:23px;">Post what you noticed with <strong>#PA45</strong>.<br>Next time we connect today's form, list and Teams channel.</p>
+    <div class="linkrow" style="justify-content:center;margin:0 auto 6px;max-width:1000px;">
+      <span class="lbl">Survey: </span><a class="pathpill" href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank" rel="noopener">forms.cloud.microsoft/r/mVzhNWH6JE</a>
+      <span class="lbl">Today's materials: </span><a class="pathpill" href="https://haru-powerplatform.github.io/pa45/slides/vol-21/links.html" target="_blank" rel="noopener">.../pa45/slides/vol-21/links.html</a>
+    </div>
+    <div class="pull-quote" style="font-size:26px;padding:18px;max-width:900px;margin:8px auto 0;">It's fine to carry unclear parts over to next time 😊</div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:56px;bottom:24px;height:150px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+
+<script>
+(function(){
+  var toggle=document.getElementById('tocToggle');
+  toggle&&toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    var y=window.scrollY+140,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',onScroll);onScroll();
+})();
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

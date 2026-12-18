@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 27 Hands-on guide | Build one small flow with Copilot's help</title>
+<meta name="description" content="PA45 Session 27 hands-on guide. Build one small flow with Copilot's help, break it on purpose, ask, fix it and get it running. No connectors, so no connection setup is needed.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 27 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 top</a><span class="sep">›</span>
+    <a href="links.html">Session 27 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 27 | Hands-on guide</span>
+    <h1>Try 5 ways of asking Copilot on a practice flow<small>What we build is <b>a practice flow</b>, not one for real work. It's deliberately built <b>so you can try all 5 ways of asking Copilot in one flow</b>. Build it, break it on purpose, ask, fix it, run it — and experience all 5 along the way.</small></h1>
+  </header>
+
+  <div class="goal"><b>Up front: this flow has no practical purpose.</b> It's not the "build this and your work gets easier" kind. It's <b>a base for trying ways of asking Copilot</b>.<br><div class="flowpath"><span class="st">① Sample data</span><span class="ar">→</span><span class="st">② Make a table</span><span class="ar">+</span><span class="st">③ Japan time</span><span class="ar">+</span><span class="st hot">④ Start of this week</span><span class="ar">→</span><span class="st end">⑤ Combine into one</span></div>
+<div style="font-size:13.5px;color:#475569;text-align:center;margin-top:8px;">①–④ each produce a separate result. <b>In the final ⑤, we combine them all into one output and connect them as a flow.</b></div>
+<b>What we want today isn't the flow itself but "how to ask."</b> But just hearing about it won't make it stick, so <b>we deliberately create situations where you work hands-on</b>. Each step is there because "trying this way of asking needs this kind of situation."</div>
+
+<div class="callout tip"><b>Why no connectors?</b><br>Connecting email or SharePoint means <b>some people get stuck on connection setup</b>. Today's topic is how to ask Copilot, so we don't want to spend time there. We use only 「作成」 (Compose) and 「HTML テーブルの作成」 (Create HTML table). <b>We prioritized everyone reaching the end.</b></div>
+<div class="callout warn"><b>📋 How today goes</b><br>
+<b>The only hands-on part is building the flow.</b> The instructor demonstrates the Copilot parts on screen,
+because answers differ by person and it gets chaotic if everyone does it.
+You can try the same things later in your own environment with the <a href="prompts.html">prompt collection</a>.
+<div class="scroll" style="margin-top:10px;">
+<table>
+<tr><th>Approx.</th><th>What we do</th><th>You</th></tr>
+<tr><td>–9 min</td><td>What happens if you just ask (instructor's screen)</td><td>Watch</td></tr>
+<tr><td>–12 min</td><td>Prep: create an empty flow</td><td><b>Hands-on</b></td></tr>
+<tr><td>–18 min</td><td>STEP 1 Sample data → test run → view outputs<br>+ demo of how to ask ①</td><td><b>Hands-on</b> / watch the demo</td></tr>
+<tr><td>–24 min</td><td>STEP 2 Create HTML table<br>+ demo of how to ask ②</td><td><b>Hands-on</b> / watch the demo</td></tr>
+<tr><td>–29 min</td><td>STEP 3 Japan time<br>+ demo of how to ask ③</td><td><b>Hands-on</b> / watch the demo</td></tr>
+<tr><td>–33 min</td><td>STEP 4 Break it on purpose, run it, see red</td><td><b>Hands-on</b></td></tr>
+<tr><td>–40 min</td><td>STEP 5 Fix it and get all green<br>+ demo of how to ask ④</td><td><b>Hands-on</b> / watch the demo</td></tr>
+<tr><td>–42 min</td><td>Finish: combine the 4 results into one</td><td><b>Hands-on</b></td></tr>
+<tr><td>–44 min</td><td>STEP 6 Have it read the contents (how to ask ⑤)</td><td>Watch</td></tr>
+<tr><td>–45 min</td><td>Always before pasting / wrap-up</td><td>Watch</td></tr>
+</table>
+</div>
+<b>It's fine to fall behind.</b> This guide stays online, and the recording will be published.
+If you get stuck, don't force it — just watch the screen. You can redo it later in the same order.
+</div>
+<div class="callout warn"><b>⏱ If we're running late</b><br><b>You can skip STEP 3 (Japan time).</b> What we most want you to take home is <b>STEP 4 → STEP 5</b>: <b>it breaks, you ask, it gets fixed, it runs</b>.<br>Even if you skip it, STEP 4 onward works as is (<span class="k">作成 - 今週の開始日</span> doesn't refer to earlier actions). You can catch up later with this guide (in the final <b>Finish</b> step, just leave out the Japan time line).</div>
+
+
+
+  <div class="callout warn">
+    <b>If you can't use Copilot:</b> you can build the flow to the end the same way.
+    For the Copilot parts, watch the instructor's screen. The prompts are on the <a href="prompts.html">handout page</a>.
+  </div>
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">Prep</span><h2>Create one empty flow</h2></div>
+  <div class="part-note">First, prepare the container. <b>Why a manual trigger?</b> Because today we <b>test-run it many times and look at the results</b>. With a schedule, you can't check until the time comes.</div>
+
+<div class="steps">
+<ol>
+  <li>Open Power Automate (<span class="k">make.powerautomate.com</span>).</li>
+  <li>Click <b>「＋ 作成」 (+ Create)</b> in the left menu.</li>
+  <li>Choose <b>「インスタント クラウド フロー」 (Instant cloud flow)</b>.</li>
+  <li>Enter <span class="k">Copilotの頼み方5選</span> as the flow name.</li>
+  <li>From the trigger list, choose <b>「フローを手動でトリガーする」 (Manually trigger a flow)</b> and press <b>「作成」 (Create)</b>.</li>
+</ol>
+</div>
+<div class="callout warn"><b>Why a manual trigger.</b>
+Today's aim is to <b>test-run it many times and look at the results</b>. A button-run flow lets you try as often as you like without waiting.</div>
+
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 1</span><h2>Add sample data (Compose)</h2></div>
+  <div class="part-note"><b>Why add this?</b> The "material" in how to ask ① means <b>data, not the flow</b>. At work you'd already have an Excel row, list columns or an incoming email, but today there's nothing, so <b>we prepare some data you can paste</b>. "Show it first" means first <b>before you ask, not before you build</b>. The content can be anything; today it looks like a work log.</div>
+
+<div class="steps">
+<ol>
+  <li>Press <b>「＋ 新しいステップ」 (+ New step)</b>.</li>
+  <li>Type <span class="k">作成</span> in the search box and choose <b>「作成」 (Compose)</b> (Data Operation).</li>
+  <li>Rename the action to <span class="k">作成 - サンプルデータ</span> ("…" at top right → Rename).</li>
+  <li>Paste the JSON below as is into <b>「入力」 (Inputs)</b>.</li>
+  <li>Run it: <b>Save</b> → <b>「テスト」 (Test) → 「手動」 (Manually) → 「テスト」 (Test) → 「フローの実行」 (Run flow)</b>.</li>
+  <li>In the run results, open <span class="k">作成 - サンプルデータ</span> and check <b>「出力」 (Outputs)</b>.</li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br>"Looking at outputs" isn't just a check. It's <b>seeing what dynamic content really is</b>. The screen may say "タイトル," but you can't tell what shape the data is in without looking at the outputs.<br>And <b>if you paste these outputs into Copilot as is, it answers with the real names instead of guessing</b>. That alone ends the back-and-forth of "I wrote what it said but it doesn't work."<br>Time in flow building usually melts away on "which dynamic content do I pick?" <b>Once you're in the habit of checking outputs, you get stuck far less.</b></div>
+
+<div class="codewrap"><span class="lbl">Paste into Inputs</span><button class="copybtn" data-code="c0">Copy</button><pre id="c0">[
+  { "タイトル": "見積書の作成",       "担当者": "山田", "状況": "完了",   "登録日": "2026-09-07" },
+  { "タイトル": "検収データの整理",   "担当者": "佐藤", "状況": "対応中", "登録日": "2026-09-08" },
+  { "タイトル": "月次レポートの下書き","担当者": "田中", "状況": "未着手", "登録日": "2026-09-09" }
+]</pre></div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>Name actions "default name - short description," but don't refer to them from expressions.</b><br>For readability, PA45 recommends names like <span class='k'>作成 - サンプルデータ</span>. The side effect: <b>names with Japanese and hyphens break easily when referenced from expressions</b>. Inside a loop, use <span class='k'>@item()</span> instead of <span class='k'>items('Apply_to_each')</span>, so you don't have to write the name in the expression.</div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>Copy the outputs for Copilot from 「未加工の出力を表示する」 (Show raw outputs).</b><br>The Outputs pane in run results shows a nicely formatted view, but opening <b>「未加工の出力を表示する」 (Show raw outputs)</b> shows the real JSON. Hand Copilot that. Copying from the formatted view can <b>change field names from the real ones</b>.<br><b>Replace company names, people's names, emails, client names and amounts with sample values</b> before pasting.</div>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 2</span><h2>Make it a table (Create HTML table)</h2></div>
+  <div class="part-note"><b>Why this action?</b> It's the best example for how to ask ② "<b>ask for the Japanese name too</b>." It's an action <b>you can't find by search unless you know its name</b>, and Copilot answers with the English name. That's exactly where people get stuck.</div>
+
+<div class="steps">
+<ol>
+  <li>Press <b>「＋ 新しいステップ」 (+ New step)</b>.</li>
+  <li>Type <span class="k">HTML</span> in the search box and choose <b>「HTML テーブルの作成」 (Create HTML table)</b>.</li>
+  <li>Click <b>「開始」 (From)</b> and pick <b>the output of 「作成 - サンプルデータ」</b> from dynamic content.</li>
+  <li><b>Save</b> and <b>test-run</b> again. If table HTML appears in the outputs, it worked.</li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br>Power Automate has many <b>actions you can't find unless you know their name</b>. 「HTML テーブルの作成」 (Create HTML table) is one; searching for "表" (table) doesn't find it.<br><b>This is actually where Copilot helps most.</b> Say what you want to do and <b>it tells you the action name you didn't know</b>. No more scanning the whole list.<br>But it answers with the English name. So add "give the Japanese name too."</div>
+
+<div class="callout warn"><b>This is today's entry point.</b>
+Could you find this action on your own? <b>You can't search for 「HTML テーブルの作成」 unless you know its name.</b>
+Copilot will tell you, but it gives the English name <span class="k">Create HTML table</span>.</div>
+<div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>Use English names only "to find things on screen." Don't bring them into expressions.</b><br>Copilot writes expression examples with English action names like <span class='k'>outputs('Compose')</span>. But in a flow built in a Japanese environment, the actions are named "作成", "作成 2". <b>Pasting the English name into an expression won't work.</b><br>So when you ask, add <b>"write action names both ways, as English name (Japanese name)."</b> If it still comes back in English, ask again and it gets fixed. <b>Not getting it in one go is normal</b>.</div>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 3</span><h2>Show Japan time (Compose)</h2></div>
+  <div class="part-note"><b>Why use an expression?</b> To try how to ask ③ "<b>just give me the expression</b>," we need <b>a situation that needs an expression</b>. Time conversion is the classic one.<br><b>* If we're running late, skip this and go to STEP 4.</b></div>
+
+<div class="steps">
+<ol>
+  <li><b>「＋ 新しいステップ」 (+ New step)</b> → add another <span class="k">作成</span> (Compose).</li>
+  <li>Rename the action to <span class="k">作成 - 日本時間の今</span>.</li>
+  <li>Click <b>「入力」 (Inputs)</b> and paste the expression below in the <b>式 (fx)</b> (expression) tab.</li>
+  <li><b>Save</b> and <b>test-run</b>. If Japan time appears, it worked.</li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br><b>You no longer need to memorize expressions.</b> Nobody remembers the argument order of <span class="k">convertTimeZone</span>.<br>But without specifying anything, you get a long explanation and can't tell which part is the expression. <b>Just say "only the expression" and you get one line you can paste.</b><br>Also: <b>left in UTC, times are off by 9 hours</b>. You won't notice unless you know, so take this home.</div>
+
+<div class="codewrap"><span class="lbl">Paste into the expression (fx)</span><button class="copybtn" data-code="c1">Copy</button><pre id="c1">convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm')</pre></div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>When you get a time expression, suspect the time zone first.</b><br>Power Automate times <b>default to UTC (Coordinated Universal Time)</b>. If you get an expression that uses <span class='k'>utcNow()</span> as is, it's not Japan time. Always check <b>that a conversion is included</b>. For a scheduled trigger, choose <b>"(UTC+09:00) Osaka, Sapporo, Tokyo" as the time zone</b> in the settings.</div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>Ask "just give me the expression" and you won't get a long explanation.</b><br>"Only the expression," "in 3 lines," "as a table" — the trick is to state the <b>format</b> you want up front.</div>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 4</span><h2>Break it on purpose</h2></div>
+  <div class="part-note"><b>Why break it on purpose?</b> To try how to ask ④ "<b>paste the error message as is</b>," we need <b>a real error</b>. And the expression you paste here is <b>one Copilot actually returned</b>. It's not made up. <b>This is today's key moment.</b></div>
+
+<div class="steps">
+<ol>
+  <li><b>「＋ 新しいステップ」 (+ New step)</b> → add another <span class="k">作成</span> (Compose).</li>
+  <li>Rename the action to <span class="k">作成 - 今週の開始日</span>.</li>
+  <li>Paste the expression below into the <b>式 (fx)</b> of <b>「入力」 (Inputs)</b>.
+      <b>This is an expression Copilot actually returned.</b></li>
+  <li><b>Save</b>. …<b>It saves without complaint.</b></li>
+  <li><b>Test-run</b>. Only now does it turn red.</li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br><b>It passes Save and Flow checker but fails at run time</b> — knowing this kind of breakage exists is the takeaway.<br>If you move on thinking "it saved, so it's fine," you'll be hunting for the cause later. <b>After adding an expression, test just that action in a small way.</b> That's the biggest time-saver in the end.</div>
+
+<div class="codewrap"><span class="lbl">Paste into the expression (fx)</span><button class="copybtn" data-code="c2">Copy</button><pre id="c2">startOfWeek(utcNow())</pre></div>
+<div class="callout warn"><b>The error you get (confirmed on a real environment)</b><br>
+<span class="k">The template function 'startOfWeek' is not defined or not valid.</span><br>
+<b>There is no function called startOfWeek in Power Automate.</b>
+Only 3 exist: <span class="k">startOfDay</span> / <span class="k">startOfHour</span> / <span class="k">startOfMonth</span>.
+</div>
+<div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>When you notice depends on the kind of mistake.</b><br>When <b>a required field is empty</b>, <b>Flow checker</b> tells you on save, e.g. "'フォルダーのパス' は必須です。" ('Folder Path' is required). You'll catch that.<br>But <b>mistakes inside an expression pass both Save and Flow checker</b>. In fact, for this flow, <b>solution import, save and checker all said nothing</b> (confirmed on a real environment). It only stopped when run.<br>So <b>test each expression in that action on its own</b> before moving on.</div>
+<figure class="shot"><img src="assets/run-ng.png" alt="Run results: the first 3 succeed, only the last is red"><figcaption>Running it gives this. The earlier ones succeed, <b>only the last is red</b>. Save and Flow checker said nothing, but it stops here for the first time.</figcaption></figure>
+
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 5</span><h2>Ask Copilot and fix it</h2></div>
+  <div class="part-note">We can't end on a broken flow. <b>Today's goal is fixing it and getting it to run</b>. This is where how to ask ④ helps.</div>
+
+<div class="steps">
+<ol>
+  <li>Click the red action and <b>copy the error message</b>.</li>
+  <li>Paste the error into the ( ) in the text below and send it to Copilot. <b>Pasting it in English is fine.</b></li>
+  <li>Put the returned <b>replacement expression</b> back into the input of <span class="k">作成 - 今週の開始日</span>.</li>
+  <li><b>Save</b> and <b>test-run</b>. <b>All green means you're done.</b></li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br><b>English errors no longer freeze you.</b> Paste them untranslated and you get back what's happening and where to fix it, in plain language.<br>Errors are the top reason beginners give up on building flows. <b>Get past this and you can keep going on your own.</b></div>
+
+<div class="codewrap"><span class="lbl">Paste as is</span><button class="copybtn" data-code="c3">Copy</button><pre id="c3">I ran a flow in Power Automate and got the following error.
+
+(paste the error message as is; no need to translate)
+
+- What is happening
+- Which setting of which action should I fix?
+
+Please explain these 2 points in words a beginner can understand.</pre></div>
+<div class="callout warn"><b>A fallback if the fix doesn't work.</b><br>If "midnight 7 days ago" is OK, the expression below works instead. It uses only 3 functions, <span class="k">utcNow</span> / <span class="k">addDays</span> / <span class="k">startOfDay</span>, <b>all listed in the official function reference</b> (it also states that <span class="k">addDays</span> accepts negative numbers).<br><b>This expression is confirmed to work on a real environment</b> (it returns "midnight 7 days ago").<br>Even so, after pasting it, <b>always test-run and check with your own eyes</b>. "It worked somewhere" and "it works in my flow" are different things. Today's <span class="k">startOfWeek</span> was an example of what happens when you skip that.</div>
+<div class="codewrap"><span class="lbl">Use this if it doesn't work</span><button class="copybtn" data-code="c4">Copy</button><pre id="c4">startOfDay(addDays(utcNow(),-7))</pre></div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>Why it's OK to paste in English.</b><br>Translating it yourself loses information. The <b>action name, function name and line number</b> in the error are themselves clues to the cause. Pasting it untranslated gets you there faster.</div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>When a run fails, the designer's Copilot steps in too.</b><br>When a run fails, a Copilot panel opens on the right side of the screen saying it found the following error. You can consult it right there without asking first.</div>
+
+<figure class="shot"><img src="assets/run-ok.png" alt="Run results after the fix: all green, with the date 7 days ago in the outputs"><figcaption><b>After the fix, it looks like this.</b> You see "ご利用のフローが正常に実行されました。" (Your flow ran successfully.) and <b>everything is green</b>. The outputs show the date 7 days ago (2026-09-03 on this screen). <b>Once you're here, STEP 5 is done</b> (this screen is from <b>before adding the Finish step</b>).</figcaption></figure>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge tm">Finish</span><h2>Combine the 4 results into one</h2></div>
+  <div class="part-note"><b>Why do this?</b> The 4 actions so far <b>each just produce their own result</b> and aren't connected. Finally, we combine them into one to give it <b>the shape of a real flow</b>. No expressions here — <b>just pick dynamic content</b>.</div>
+
+<div class="steps">
+<ol>
+  <li><b>「＋ 新しいステップ」 (+ New step)</b> → add another <span class="k">作成</span> (Compose).</li>
+  <li>Rename the action to <span class="k">作成 - 仕上げ</span>.</li>
+  <li>Click <b>「入力」 (Inputs)</b>, <b>type the label text yourself</b>, and <b>pick the values from dynamic content</b>.
+    <ul class="sub">
+      <li><b>集計日時：</b> (Compiled at) → <span class="pick">output of 作成 - 日本時間の今</span></li>
+      <li><b>対象期間：</b> (Period) → <span class="pick">output of 作成 - 今週の開始日</span>, then type "以降" (onward)</li>
+      <li>New line → <span class="pick">output of HTML テーブルの作成</span></li>
+    </ul>
+  </li>
+  <li><b>Save</b> → <b>test-run</b>. <b>This one output contains everything you built today.</b></li>
+</ol>
+</div>
+
+<div class="callout pa"><b>What it looks like (example)</b><br>
+<span style="font-family:Consolas,monospace;font-size:13px;display:block;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-top:6px;line-height:1.9;">
+集計日時：<b>2026/09/10 20:40</b><br>
+対象期間：<b>2026-09-03T00:00:00Z</b> 以降<br>
+&lt;table&gt;… (the table from ③) …&lt;/table&gt;
+</span></div>
+
+<div class="callout tip"><b>👍 So what's the benefit?</b><br>
+<b>Dynamic content is how you "use an earlier result later on."</b> Until now we'd used it only once.<br>
+Almost every real-world flow is built this way. <b>The next action receives the previous action's output</b> — that's what a connected flow really is.<br>
+And <b>the combined result can be passed straight to the next destination</b>: an email body, a Teams post, a SharePoint column. We don't use connectors today, but you'll be able to send it <b>just by picking the output of 「作成 - 仕上げ」</b>.</div>
+
+<div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br>
+<b>Adding one "Compose" to assemble things makes life easier later.</b><br>
+When building an email body, many people insert lots of dynamic content directly into the send action's body field, but <b>assembling it first in a Compose and then passing it on</b> is more reliable. Three reasons:<br>
+- <b>You can see the content in a test run</b> (check without sending)<br>
+- If you <b>switch the destination to Teams or email, you don't need to rebuild the assembly</b><br>
+- When it fails, you can tell <b>whether the assembly or the sending is at fault</b></div>
+
+<div class="callout warn"><b>If it doesn't show in the dynamic content list:</b> often that action <b>hasn't run even once yet</b>. Save and test-run, and it appears. If it still doesn't, type the action name in the search box to narrow it down.</div>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">STEP 6</span><h2>Have it read the finished flow</h2></div>
+  <div class="part-note">A bonus. <b>Your future self, or whoever inherits it, can't read the contents</b> — this happens a lot. How to ask ⑤ helps then.</div>
+
+<div class="steps">
+<ol>
+  <li>You can view today's flow contents <a href="../../flows/vol-27/flow-definition.json">here</a>.</li>
+  <li>Paste into the ( ) in the text below and send it to Copilot.</li>
+</ol>
+</div>
+<div class="callout tip"><b>👍 So what's the benefit?</b><br><b>You can read inherited flows.</b> The builder is gone, there are no comments, but it has to be fixed — a common situation.</div>
+
+<div class="codewrap"><span class="lbl">Paste as is</span><button class="copybtn" data-code="c5">Copy</button><pre id="c5">This is the contents of a Power Automate flow.
+
+(paste the flow JSON)
+
+- What this flow does
+- Where people are likely to get stuck
+
+Please explain these 2 points in words someone who has never used Power Automate can understand.</pre></div><div class="callout tip"><b>★ Tip (for those who have used Power Automate)</b><br><b>To hand over your whole flow, export it from a solution.</b><br>You can't get the whole JSON from the flow editor. The order is: <b>create a solution → add the flow → select that row in the list and Export</b> (it's not inside the flow editor but <b>in the list view</b>) → export as <b>Unmanaged</b>. Unzip the ZIP, and the JSON is in the <span class='k'>Workflows</span> folder.</div>
+</section>
+
+
+<section class="part">
+  <div class="part-h"><span class="part-badge">Wrap-up</span><h2>Always do this before you paste</h2></div>
+  <div class="part-note">The last checkpoint, common to all 5 ways of asking we used today.</div>
+
+<div class="callout warn"><b>🔒 Replace confidential info.</b>
+Turn company names, people's names, emails, client names and amounts into sample values before pasting.</div>
+<div class="callout warn"><b>🔍 Don't trust it blindly.</b>
+Pages cited as sources may have nothing to do with the content. You can check function names in the
+<a href="https://learn.microsoft.com/ja-jp/azure/logic-apps/workflow-definition-language-functions-reference" target="_blank" rel="noopener">official function reference</a>.</div>
+<div class="callout warn"><b>⬜ Watch for blanks.</b>
+Required fields may come back empty. Think of <b>a blank as a spot the AI left for a human</b>.</div>
+<div class="callout tip"><b>Today's biggest takeaway.</b><br>
+Copilot is <b>the drafter</b>. <b>You do the checking</b> — keep that order and the more you rely on it, the faster you get.</div>
+
+</section>
+
+
+  <div class="backrow">
+    <a class="btn sec" href="prompts.html">📋 Open the prompt collection</a>
+    <a class="btn sec" href="links.html">← Back to Session 27 materials</a>
+    <a class="btn sec" href="../../">🏠 Site top</a>
+  </div>
+
+  <footer>
+    PA45 Session 27 Hands-on guide / Power Automate × Copilot<br>
+    All names and numbers are fictional samples. Screens and steps are as of the publication date and may change.
+    Check Microsoft Learn for the latest information.
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

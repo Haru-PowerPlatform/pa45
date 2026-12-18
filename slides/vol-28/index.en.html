@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 28 Slides | Mark tasks done in bulk with Copilot and one card</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;--teal:#0f7b8a;--purple:#7c3aed;
+    --xl:#217346;--xl-dark:#1a5c38;--xl-bg:#e7f4ec;--pa:#3a4fb8;--teams:#5b5fc7;--teams-dark:#4347a8;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:var(--pa);}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#7f8ff0;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  /* Teams/報連相が主役のスライドは Teams パープル帯 */
+  .slide.teams .slide-head{background:linear-gradient(135deg,#4347a8 0%,#5b5fc7 100%);border-bottom-color:#c3c5ef;}
+  .slide.teams .slide-eyebrow{color:#d5d6f6;}
+  .slide.teams .concept-dot{color:#d5d6f6;}
+  .slide.teams .concept-dot::before{background:#d5d6f6;}
+  /* 分岐が主役のスライドはPAブルー帯 */
+  .slide.pa .slide-head{background:linear-gradient(135deg,#2c3a94 0%,#4358c8 100%);border-bottom-color:#a9b6f5;}
+  .slide.pa .slide-eyebrow{color:#c7d0fb;}
+  .slide.pa .concept-dot{color:#c7d0fb;}
+  .slide.pa .concept-dot::before{background:#c7d0fb;}
+  .title-slide .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .title-slide .slide-title{color:var(--text);}
+  .title-slide .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;border-radius:20px;font-weight:600;font-size:14px;}
+  .slide-footer .src{color:#b6becb;font-size:12px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.teams{background:#eef0fb;border-color:rgba(91,95,199,.28);}
+  .card.pa{background:#eef1fc;border-color:rgba(58,79,184,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .title-slide{background:linear-gradient(135deg,#e9edfb 0%,#d4ddf6 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+  .title-slide .pill{background:rgba(255,255,255,.9);color:#2c3a94;padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--pa);border:2px solid var(--pa);}
+  .title-slide h1{font-size:42px;font-weight:800;line-height:1.18;color:#2c3a94;margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.72);border-left:5px solid var(--pa);padding:16px 26px;border-radius:8px;max-width:1040px;}
+  .meta-table dt{display:inline-block;width:110px;color:#2c3a94;font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.green{background:var(--green-bg);border-left-color:#059669;color:#065f46;}
+  .callout.green strong{color:#065f46;}
+  .callout.teams{background:#eef0fb;border-left-color:var(--teams);color:#3a3c7a;}
+  .callout.teams strong{color:#3a3c7a;}
+  .callout.pa{background:#eef1fc;border-left-color:var(--pa);color:#28308a;}
+  .callout.pa strong{color:#28308a;}
+  .callout.small{font-size:15px;padding:10px 18px;line-height:1.55;color:#64748b;background:#f8fafc;border-left-color:#cbd5e1;}
+  .opening-bar{background:var(--pa);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .pull-quote{font-size:22px;font-weight:700;color:#2c3a94;text-align:center;background:#eef1fc;padding:14px;border-radius:12px;margin:12px 0;}
+  .linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;}
+  .linkrow .lbl{font-size:16px;font-weight:700;color:var(--blue-text);}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;text-decoration:none;}
+  a.pathpill:hover{background:#1e293b;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:11px 0 11px 50px;font-size:21px;line-height:1.5;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:9px;width:32px;height:32px;border-radius:50%;
+    background:var(--pa);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .steplist li:last-child{border-bottom:none;}
+  .steplist li.key::before{background:#c2410c;}
+  .steplist b{color:var(--text);}
+  .blist{list-style:none;padding:0;margin:8px 0 0;}
+  .blist li{position:relative;padding-left:28px;line-height:1.5;margin-bottom:8px;font-size:20px;color:var(--text);}
+  .blist li::before{content:'';position:absolute;left:8px;top:.55em;width:9px;height:9px;border-radius:2px;background:var(--pa);}
+  .blist li b,.blist li strong{color:#2c3a94;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+  .chips span{background:#fff;border:1px solid #aab6f0;color:#2c3a94;
+    border-radius:18px;padding:6px 15px;font-size:17px;font-weight:700;}
+
+  /* 全体像フロー */
+  .flowline{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:16px;font-size:20px;font-weight:800;color:#2c3a94;flex-wrap:wrap;}
+  .flowline .step{background:#eef1fc;border:1px solid #aab6f0;border-radius:24px;padding:9px 18px;}
+  .flowline .step.hot{background:#eef0fb;border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowline .ar{color:var(--pa);font-size:24px;}
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px;}
+  .roles .r{border-radius:16px;padding:18px 12px;text-align:center;color:#fff;}
+  .roles .r .ic{font-size:42px;line-height:1;}
+  .roles .r .nm{font-size:20px;font-weight:800;margin-top:6px;}
+  .roles .r .role{font-size:15px;margin-top:6px;line-height:1.45;opacity:.97;}
+
+  /* ==== Teams 報連相カード モック ==== */
+  .tcard{font-family:"Segoe UI","Noto Sans JP",sans-serif;background:#fbfbfd;border:1.5px solid #E1E1EA;border-left:5px solid var(--teams);border-radius:12px;padding:15px 18px;box-shadow:0 10px 26px rgba(91,95,199,.20);}
+  .tcard .botrow{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:14px;color:var(--teams);font-weight:800;}
+  .tcard .botrow .av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#7377d8,#5b5fc7);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex:0 0 auto;}
+  .tcard .botrow .bp{font-weight:800;font-size:11px;color:var(--teams);background:#eef0fb;border:1px solid #d6d8f2;border-radius:5px;padding:1px 7px;}
+  .tcard .q{font-weight:900;font-size:23px;color:#242424;line-height:1.25;}
+  .tcard .sub{font-size:14px;color:#6b7280;margin:3px 0 12px;}
+  .tcard .tbtns{display:flex;gap:9px;flex-wrap:wrap;}
+  .tcard .tbtn{flex:1;min-width:118px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:11px 6px;font-weight:900;font-size:18px;box-shadow:0 2px 5px rgba(0,0,0,.08);}
+  .tcard .tbtn .dot{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.65);flex:0 0 auto;}
+  .tbtn.g{background:#eaf7ef;border:2px solid #86d8a5;color:#0b5e37;} .tbtn.g .dot{background:#16a34a;}
+  .tbtn.a{background:#fef6e7;border:2px solid #f3d08f;color:#8a5a12;} .tbtn.a .dot{background:#f0c020;}
+  .tbtn.r{background:#fdecec;border:2px solid #f0b6b6;color:#8a1c1c;} .tbtn.r .dot{background:#dc2626;}
+
+  /* 報連相 3-role strip */
+  .hrs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;}
+  .hrs .r{border-radius:14px;padding:15px 18px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.12);}
+  .hrs .r .cmd{font-size:23px;font-weight:900;}
+  .hrs .r .dsc{font-size:18px;margin-top:6px;line-height:1.4;font-weight:700;opacity:.98;}
+  .hrs .r.rep{background:linear-gradient(135deg,#22c55e,#16a34a);}
+  .hrs .r.con{background:linear-gradient(135deg,#7a7ede,#5b5fc7);}
+  .hrs .r.sou{background:linear-gradient(135deg,#f6a935,#ea580c);}
+
+  /* Power Automate アクションカード風（繰り返しトリガー モック） */
+  .pacard{font-family:"Segoe UI","Noto Sans JP",sans-serif;background:#fff;border:1px solid #e1dfdd;border-radius:10px;
+    overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.14);}
+  .pacard .pahead{display:flex;align-items:center;gap:10px;background:#eef1fc;border-bottom:1px solid #e1dfdd;padding:11px 16px;}
+  .pacard .paic{width:32px;height:32px;border-radius:7px;background:var(--blue-mid);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;flex:0 0 auto;}
+  .pacard .patitle{font-size:15px;font-weight:800;color:#242424;}
+  .pacard .pasub{font-size:12px;color:#605e5c;}
+  .pacard .pafields{padding:12px 16px;display:flex;flex-direction:column;gap:11px;}
+  .pafld{display:flex;flex-direction:column;gap:4px;}
+  .pafld .l{font-size:13px;color:#605e5c;font-weight:800;}
+  .pafld .v{border:1px solid #d1d1d1;border-radius:6px;padding:8px 11px;font-size:15px;color:#242424;background:#fff;display:flex;align-items:center;justify-content:space-between;font-weight:700;}
+  .pafld .v .cr{color:#605e5c;font-weight:900;font-size:11px;}
+  .pafld .v.hi{border-color:var(--pa);box-shadow:0 0 0 3px rgba(58,79,184,.12);}
+
+  /* ==== Y字フォーク（分岐の主役ビジュアル）==== */
+  .fork{margin-top:12px;}
+  .fork .qbox{background:linear-gradient(135deg,#4358c8,#2c3a94);color:#fff;border-radius:16px;
+    padding:15px 24px;text-align:center;box-shadow:0 10px 26px rgba(44,58,148,.28);max-width:820px;margin:0 auto;}
+  .fork .qbox .qt{font-size:24px;font-weight:900;line-height:1.3;}
+  .fork .qbox .qm{font-family:"DM Mono","Consolas",monospace;font-size:16px;margin-top:6px;
+    background:rgba(255,255,255,.16);display:inline-block;padding:4px 14px;border-radius:20px;font-weight:700;}
+  .fork .yesno{display:flex;justify-content:center;gap:150px;margin:2px 0 0;}
+  .fork .yesno span{font-size:20px;font-weight:900;padding:4px 20px;border-radius:0 0 12px 12px;}
+  .fork .yesno .y{background:#fdba74;color:#7c2d12;}
+  .fork .yesno .n{background:#86efac;color:#14532d;}
+  .fork .arms{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:10px;}
+  .fork .arm{border-radius:16px;padding:16px 22px;position:relative;}
+  .fork .arm.yes{background:#fff7ed;border:2px solid #fdba74;}
+  .fork .arm.no{background:var(--green-bg);border:2px solid #86efac;}
+  .fork .arm .armh{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .fork .arm .armh .ei{font-size:38px;line-height:1;}
+  .fork .arm .armh .et{font-size:22px;font-weight:900;line-height:1.25;}
+  .fork .arm.yes .armh .et{color:#9a3412;}
+  .fork .arm.no .armh .et{color:#065f46;}
+  .fork .arm p{margin:0;font-size:18px;line-height:1.55;}
+  .fork .arm.yes p{color:#9a3412;}
+  .fork .arm.no p{color:#065f46;}
+  .fork .arm .cond-lbl{position:absolute;top:-15px;left:22px;font-size:14px;font-weight:900;padding:3px 14px;border-radius:20px;}
+  .fork .arm.yes .cond-lbl{background:#fdba74;color:#7c2d12;}
+  .fork .arm.no .cond-lbl{background:#86efac;color:#14532d;}
+
+  /* ==== 関数の分解（S14）==== */
+  .fxtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:19px;}
+  .fxtable th{background:#eef1fc;color:#2c3a94;font-weight:800;border:1px solid #cbd5e1;padding:9px 12px;text-align:left;}
+  .fxtable td{border:1px solid #cbd5e1;padding:10px 12px;vertical-align:middle;}
+  .fxtable td.c1{width:340px;}
+  .fxtable code{font-family:"DM Mono","Consolas",monospace;background:#0f172a;color:#fbbf24;padding:4px 9px;border-radius:6px;font-size:15px;font-weight:700;display:inline-block;line-height:1.4;word-break:break-all;}
+  .fxtable td.mean{color:var(--muted);font-size:18px;}
+  .fxtable td.mean b{color:#2c3a94;}
+  .fxtable td.val{font-weight:900;color:#0b5e37;text-align:center;font-size:19px;white-space:nowrap;}
+  .fxjoin{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-weight:900;color:#2c3a94;font-size:20px;flex-wrap:wrap;}
+  .fxjoin .pipe{font-family:"DM Mono","Consolas",monospace;background:#0f172a;color:#fbbf24;border-radius:8px;padding:4px 14px;font-size:22px;}
+  .fxjoin .res{background:linear-gradient(135deg,#1a5c38,#217346);color:#fff;border-radius:12px;padding:10px 22px;font-size:22px;box-shadow:0 8px 20px rgba(33,115,70,.26);}
+
+  /* 特殊アクションの一時停止ビジュアル */
+  .pausebox{background:linear-gradient(135deg,#4347a8,#5b5fc7);color:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 10px 26px rgba(67,71,168,.3);}
+  .pausebox .pt{font-size:24px;font-weight:900;line-height:1.3;display:flex;align-items:center;gap:12px;}
+  .pausebox .pt .ic{font-size:40px;}
+  .pausebox .pd{font-size:18px;margin-top:10px;line-height:1.55;opacity:.98;}
+  .prereq{background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:14px 18px;margin-top:14px;font-size:18px;color:#9a3412;font-weight:700;line-height:1.55;}
+  .prereq b{color:#c2410c;}
+
+  /* 3カラム実画面レイアウト（vol-25踏襲） */
+  .shotgrid{display:grid;grid-template-columns:1fr 298px 104px;gap:14px;align-items:center;}
+  .shotgrid .shot{display:flex;flex-direction:column;gap:5px;align-items:center;min-width:0;}
+  .shotgrid .shot img{width:100%;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:block;}
+  .shotgrid .shot span{font-size:12px;color:#8fa0b5;line-height:1.3;text-align:center;}
+  .shotgrid .here{width:104px;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.14);}
+
+
+  /* ==== Vol.28 追加 ==== */
+  .prompt{background:#0f1b2d;color:#e8eefc;border-radius:12px;padding:18px 22px;
+    font-family:Consolas,"Courier New",monospace;font-size:20px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;box-shadow:0 6px 18px rgba(15,27,45,.25);}
+  .prompt .fill{color:#ffd479;}
+  .prompt .em{color:#7dd3fc;font-weight:700;}
+  .cop{color:#7C3AED;font-weight:900;}
+  .tipno{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:radial-gradient(circle at 32% 28%,#a78bfa,#6d28d9);color:#fff;
+    font-weight:900;font-size:26px;box-shadow:0 3px 8px rgba(109,40,217,.4);margin-right:12px;flex:0 0 auto;}
+  .tiprow{display:flex;align-items:center;gap:4px;margin-bottom:8px;}
+  .tiprow h3{margin:0;font-size:29px;color:var(--text);font-weight:800;line-height:1.25;}
+  .enname{font-family:Consolas,"Courier New",monospace;background:#fff3cd;border:1px solid #ffe08a;
+    border-radius:6px;padding:1px 8px;font-weight:700;color:#7a5200;}
+  .jpname{font-weight:800;color:var(--blue-text);}
+  .badpill{display:inline-block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;
+    border-radius:999px;padding:2px 14px;font-weight:800;font-size:17px;}
+  .goodpill{display:inline-block;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;
+    border-radius:999px;padding:2px 14px;font-weight:800;font-size:17px;}
+  .tipgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
+  .jsonbox{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:17px 21px;
+    font-family:Consolas,"Courier New",monospace;font-size:19px;line-height:1.75;
+    white-space:pre;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,.25);}
+  .jsonbox .k{color:#7dd3fc;} .jsonbox .v{color:#ffd479;} .jsonbox .c{color:#94a3b8;}
+  .errbox{background:#450a0a;color:#fecaca;border-left:6px solid #dc2626;border-radius:8px;
+    padding:17px 21px;font-family:Consolas,"Courier New",monospace;font-size:19px;line-height:1.8;
+    white-space:pre-wrap;word-break:break-word;}
+  .tcard .tgl{display:flex;align-items:center;gap:13px;padding:12px 2px;border-bottom:1px solid #ececf2;font-size:22px;color:#242424;font-weight:700;}
+  .tcard .tgl:last-of-type{border-bottom:none;}
+  .tcard .tgl .sw{width:44px;height:24px;border-radius:14px;background:#c8c6c4;position:relative;flex:0 0 auto;}
+  .tcard .tgl .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .tcard .tgl.on .sw{background:var(--teams);}
+  .tcard .tgl.on .sw::after{left:23px;}
+  .tcard .submit{margin-top:14px;background:var(--teams);color:#fff;border-radius:8px;padding:13px 0;
+    text-align:center;font-weight:900;font-size:22px;box-shadow:0 3px 8px rgba(91,95,199,.35);}
+  /* 見切れ微調整（Vol.28） */
+  #s2 .slide-body{padding-top:12px;}
+  #s2 .introrow{margin:0 0 6px;}
+  #s2 .introrow .illus{max-height:104px;}
+  #s2 .cards-2{margin-top:10px;gap:20px;}
+  #s2 .card{padding:15px 24px;}
+  #s2 .card h3{font-size:23px;margin-bottom:6px;}
+  #s2 .card p{font-size:19px;line-height:1.5;}
+  #s2 .callout.pa{margin-top:10px !important;padding:13px 22px;}
+  #s7 .cards-2{margin-top:12px;gap:20px;}
+  #s7 .card{padding:20px 24px;}
+  #s7 .card li{margin-bottom:7px;}
+  #s7 .callout.pa{margin-top:10px !important;padding:14px 22px;font-size:20px;}
+  #s20 .cards-3{margin-top:12px;gap:18px;}
+  #s20 .card{padding:18px 22px;}
+  #s20 .card h3{font-size:24px;margin-bottom:8px;}
+  #s20 .card ul{font-size:19px;}
+  #s20 .card li{margin-bottom:6px;}
+  #s20 .callout.pa{margin-top:10px !important;padding:13px 20px;font-size:19px;}
+  #s8 .slide-body > div{flex:1;}
+  #s8 .blist li{font-size:23px !important;margin-bottom:12px;}
+  #s11 .slide-body,#s15 .slide-body,#s18 .slide-body{justify-content:center;}
+  #s11 .blist li,#s18 .blist li{font-size:22px !important;}
+  #s16 .slide-body{justify-content:center;}
+  #s19 .slide-body{padding-top:14px;}
+  .shotimg{width:auto;max-width:100%;height:auto;display:block;object-fit:contain;object-position:top left;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 5px 14px rgba(0,0,0,.13);background:#fff;}
+  .shotlbl{font-size:16px;font-weight:800;color:var(--muted);margin-bottom:6px;}
+  .shotlbl .tag{display:inline-block;background:#eef2f9;color:var(--blue-text);border-radius:6px;padding:1px 9px;font-size:13px;margin-right:6px;}
+  #s10 .grid2{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;align-items:center;}
+  #s10 .grid2 .steplist li{font-size:21px !important;padding:11px 0 11px 50px !important;}
+  #s10 .grid2 .shotimg{max-height:300px;}
+  #s12 .shotimg{width:100%;}
+  #s12 .slide-body > div{grid-template-columns:1.15fr .85fr !important;align-items:center !important;}
+  #s12 .blist li{font-size:21px !important;}
+  #s13 .pausebox{padding:14px 20px;} #s13 .pausebox .pd{font-size:17px;margin-top:6px;}
+  #s13 .grid2{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:start;margin-top:12px;}
+  #s13 .shotimg{width:100%;}
+  #s13 .prereq{margin-top:10px;font-size:17px;}
+  /* s17c：式の読み方 */
+  #s13 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;margin-top:14px;}
+  #s13 .grid2 .card h3{font-size:24px;margin-bottom:8px;} #s13 .grid2 .card ul,#s13 .grid2 .card p{font-size:21px;line-height:1.7;}
+  #s14b .slide-body,#s14c .slide-body{padding-top:14px;justify-content:center;}
+  #s14b .g,#s14c .g{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center;}
+  #s14c .g{grid-template-columns:.95fr 1.05fr;}
+  #s14b .shotimg{width:100%;}
+  #s14c .shotimg{width:auto;max-width:100%;max-height:360px;margin:0 auto;}
+  #s14b .steplist li,#s14c .steplist li{font-size:21px !important;padding:10px 0 10px 50px !important;line-height:1.5;}
+  #s14b .callout,#s14c .callout{font-size:19px;padding:12px 20px;margin-top:12px !important;line-height:1.65;}
+  #s14 .slide-body{padding-top:12px;justify-content:center;}
+  #s14 .g14{display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:start;}
+  #s14 .lbl14{font-size:18px;font-weight:800;color:var(--muted);margin-bottom:7px;} #s14 .lbl14 span{font-size:14px;color:#b45309;}
+  #s14 .lbl14 .tag14{display:inline-block;background:#eef2f9;color:var(--blue-text);border-radius:6px;padding:1px 9px;font-size:13px;}
+  #s14 .p14{font-size:15px;line-height:1.62;padding:14px 16px;}
+  #s14 .shotimg{width:100%;}
+  #s14 .note14{font-size:18px;line-height:1.6;background:#eaf2fc;border-left:6px solid #2a7dd4;border-radius:6px;padding:10px 14px;margin-top:12px;color:#14528f;}
+  #s17c .slide-body{padding-top:14px;justify-content:center;}
+  #s17c .g{display:grid;grid-template-columns:1.02fr .98fr;gap:22px;align-items:start;}
+  #s17c .lbl{font-size:18px;font-weight:800;color:var(--muted);margin-bottom:8px;}
+  #s17c .expr{font-family:Consolas,monospace;font-size:19px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:10px;line-height:1.5;}
+  #s17c .expr .o{color:#94a3b8;} #s17c .expr .b{color:#7dd3fc;font-weight:700;} #s17c .expr .d{color:#fbbf24;font-weight:700;} #s17c .expr .t{color:#f0abfc;font-weight:900;}
+  #s17c .box{border-radius:12px;padding:8px 12px 12px;border:2.5px solid;}
+  #s17c .box > .h{font-size:17px;font-weight:900;margin-bottom:6px;}
+  #s17c .box.out{border-color:#94a3b8;background:#f8fafc;} #s17c .box.out>.h{color:#475569;}
+  #s17c .box.body{border-color:#38bdf8;background:#f0f9ff;} #s17c .box.body>.h{color:#0369a1;}
+  #s17c .box.data{border-color:#f59e0b;background:#fffbeb;} #s17c .box.data>.h{color:#b45309;}
+  #s17c .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  #s17c .k{border:2px solid #e9d5ff;background:#fff;border-radius:10px;text-align:center;padding:6px 4px;}
+  #s17c .k b{display:block;font-family:Consolas,monospace;font-size:22px;color:#a21caf;}
+  #s17c .k span{font-family:Consolas,monospace;font-size:18px;color:#334155;}
+  #s17c .k.hit{border-color:#a21caf;background:#fdf4ff;box-shadow:0 0 0 3px rgba(162,28,175,.18);}
+  #s17c table{width:100%;border-collapse:collapse;font-size:20px;}
+  #s17c th{background:#eef1fc;color:#2c3a94;padding:7px 8px;border:1px solid #cbd5e1;font-size:17px;}
+  #s17c td{border:1px solid #cbd5e1;padding:7px 8px;text-align:center;}
+  #s17c td code{font-size:19px;}
+  #s17c td.t{color:#a21caf;font-weight:900;font-family:Consolas,monospace;}
+  #s17c td.i{color:#c2410c;font-weight:900;font-family:Consolas,monospace;}
+  #s17c .read{font-size:20px;background:#eef1fc;border-left:6px solid var(--pa);border-radius:6px;padding:10px 14px;margin-top:10px;line-height:1.6;color:#28308a;}
+  #s17c .warnline{font-size:19px;background:#fff7ed;border-left:6px solid #f59e0b;border-radius:6px;padding:10px 14px;margin-top:10px;line-height:1.6;color:#7c2d12;}
+  #s17b .slide-body{padding-top:14px;justify-content:center;}
+  #s17b .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+  #s17b .shotimg{width:100%;}
+  #s17b .callout{font-size:19px;padding:12px 20px;margin-top:12px !important;line-height:1.65;}
+  #s19 img{width:100%;max-height:350px;object-fit:contain;object-position:top left;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 5px 14px rgba(0,0,0,.13);display:block;}
+  #s19 .callout.green{font-size:20px;padding:14px 20px;margin-top:12px !important;}
+  #s7 .slide-body,#s9 .slide-body,#s10 .slide-body,#s12 .slide-body,#s13 .slide-body,#s17 .slide-body,#s20 .slide-body{justify-content:center;}
+  #s10 .steplist li::before{width:38px;height:38px;font-size:19px;top:11px;}
+  #s10 .callout{font-size:20px;line-height:1.7;padding:14px 22px;}
+  #s17 .fork .qbox .qt{font-size:28px;}
+  #s17 .fork .qbox .qm{font-size:20px;}
+  #s17 .fork .arm .armh .et{font-size:26px;}
+  #s17 .fork .arm p{font-size:21px;}
+  #s17 .fork .arm{padding:20px 26px;}
+  #s12 .blist li{font-size:23px !important;margin-bottom:12px;}
+  #s13 .card p,#s13 .card ul{font-size:22px;}
+  #s9 .flowline{font-size:22px;}
+  #s9 .roles .r .role{font-size:17px;}
+  #s9 .callout.pa{font-size:22px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 28</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before you start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Before we begin</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 28 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Stop opening items one by one</a></li>
+    <li><a href="#s8"><span class="n">08</span>Finished result (one card)</a></li>
+    <li><a href="#s9"><span class="n">09</span>Today's overview (4 blocks)</a></li>
+    <li><a href="#s10"><span class="n">10</span>Prep: create the list</a></li>
+    <li><a href="#s11"><span class="n">11</span>① Copilot: Japanese column names</a></li>
+    <li><a href="#s12"><span class="n">12</span>① Get items (3 items)</a></li>
+    <li><a href="#s13"><span class="n">13</span>② Add the card action</a></li>
+    <li><a href="#s14"><span class="n">14</span>② Copilot: card JSON</a></li>
+    <li><a href="#s14b"><span class="n">15</span>② Paste into Message and save</a></li>
+    <li><a href="#s14c"><span class="n">16</span>③ Run once before the condition</a></li>
+    <li><a href="#s15"><span class="n">17</span>③ Copilot: show the data first</a></li>
+    <li><a href="#s16"><span class="n">18</span>★ Key point: you get a string</a></li>
+    <li><a href="#s17"><span class="n">19</span>④ 3 conditions to mark done</a></li>
+    <li><a href="#s17b"><span class="n">20</span>On screen: condition and update</a></li>
+    <li><a href="#s17c"><span class="n">21</span>Reading the expression: t1–t3 and / </a></li>
+    <li><a href="#s19"><span class="n">22</span>④ Test again: it works</a></li>
+    <li><a href="#s18"><span class="n">23</span>Copilot: when you get an error</a></li>
+    <li><a href="#s20"><span class="n">24</span>Use cases and notes</a></li>
+    <li><a href="#s21"><span class="n">25</span>Summary</a></li>
+    <li><a href="#s22"><span class="n">26</span>About PA45</a></li>
+    <li><a href="#s23"><span class="n">27</span>Closing &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 28 Slides</h1>
+  <div>Mark tasks done in bulk with Copilot and one notification card — show 3 to-dos on one card and mark only the checked ones done. Ask Copilot for the JSON and expressions that slow you down (IT beginners welcome)</div>
+</div>
+
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 27</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 28 / Vol.28</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--pa);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:#2c3a94;font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:34px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 28 | Mark tasks done in bulk with Copilot and one card</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">3 to-dos on one card. Only the checked ones are marked done, with one submit ☕</p>
+    <div style="margin-top:24px;background:#eef1fc;border:2px solid #aab6f0;border-radius:12px;padding:12px 24px;font-size:21px;color:#2c3a94;font-weight:800;">📅 Thu, Sep 17 20:15〜21:00 — Online (Teams), free</div>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28</div><h1 class="slide-title">Before you start <small>(just be able to sign in; watching only is welcome)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_door.png" alt="">
+      <div>
+        <p style="font-size:20px;color:var(--muted);margin:0;line-height:1.5;">Today's star is <b style="color:#2c3a94;">a card with 3 checkboxes</b>. Pick the finished ones and mark them done with one submit.</p>
+        <ul class="blist">
+          <li><b>Teams</b> — the card arrives; check the finished items</li>
+          <li><b>SharePoint list</b> — holds "today's to-dos"; updated to done</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num" style="background:var(--blue-mid);">1</div><h3>Work or school Microsoft 365</h3><p>Sign in at <span class="pathpill">office.com</span>. A <b>work or school account</b> is required.</p></div>
+      <div class="card green"><div class="num" style="background:#16a34a;">2</div><h3>Hands-on session</h3><p><strong>We build a flow that marks 3 to-dos done from one card</strong>. Watching only is fine.</p></div>
+    </div>
+    <div class="callout pa" style="margin-top:14px;"><strong>📥 Today's goal</strong>
+      <div class="chips"><span>① Get 3 open items</span><span>② Send the card and wait</span><span>③ Read the answer</span><span>④ Mark the checked ones done</span></div>
+      <div class="linkrow" style="margin-top:8px;"><span class="lbl" style="font-size:15px;">What you need:</span><span class="pathpill" style="font-size:14px;">Nothing. We create the list and flow on the spot and test with a card sent to yourself</span></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45? </h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p><strong>Just the essentials</strong>. Take a step the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Hands-on</h3><p><strong>Build it with your own hands</strong>. Watching is OK too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Learn together</h3><p><strong>Step by step from zero</strong>, so it really clicks.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No prior knowledge needed. Take home "turn one-by-one updates into a single submit."</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA/Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG"; speaks at external communities</li>
+          <li style="margin-bottom:16px;">📱 Regularly posts beginner Power Automate tips on X</li>
+          <li>🕐 Hosts PA45 (a 45-min "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's create some "I did it!" moments together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Before we begin <small>(rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn comfortably</h3><ul><li>No insults or inappropriate remarks</li><li>Let's respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>About the recording</h3><ul><li>To be posted on YouTube later</li><li>Join anonymously to hide your name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Feel free to chat</h3><ul><li>"Done!" messages are very welcome</li><li>Small questions are OK</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output helps it stick</h3><p>Post with <strong>#PA45</strong>! Insights, "this is handy!", anything goes.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners very welcome</h3><p>🚫 No difficult jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">Power Automate × <span style="color:#7C3AED;">Copilot</span></div><h1 class="slide-title">Vol.28 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Cards × Copilot</span><span class="pill alt">Teams card</span><span class="pill alt">Bulk update</span><span class="pill alt">Ask Copilot</span><span class="pill alt">No-code</span></div>
+    <h1>Session 28: Mark tasks done in bulk<br>with Copilot and one notification card</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>List 3 items on one card and update only the checked ones at once</dd></dl>
+      <dl><dt>Target</dt><dd>For anyone who wants to batch daily checks, or got stuck on card JSON (no knowledge needed; watching only welcome)</dd></dl>
+      <dl><dt>Time</dt><dd>See how to build it on the real screen, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_email.png" alt="" style="right:46px;bottom:20px;height:160px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<!-- ===== S7 ===== -->
+<section class="slide pa" id="s7">
+  <span class="slide-num">7 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Today</div><h1 class="slide-title">Stop opening and editing items one by one</h1><div class="concept-dot">Intro</div></div>
+  <div class="slide-body">
+
+    <div class="cards-2">
+      <div class="card yellow"><div class="ico">😩</div><h3>The current way</h3>
+        <ul><li>Open the list</li><li>Set item 1 to "done"</li><li>Go back to the list</li><li>Open item 2… (repeat for every item)</li></ul></div>
+      <div class="card green"><div class="ico">✅</div><h3>What we build today</h3>
+        <ul><li>3 to-dos arrive on <b>one card</b></li><li>Check the finished ones</li><li><b>Submit just once</b></li><li>Only the checked ones are marked done</li></ul></div>
+    </div>
+    <div class="callout pa" style="margin-top:14px;"><strong>What's new today: from "one item" to "several items."</strong>
+      Sessions 20 and 21 covered building cards, and Session 26 covered "answering one item." Today goes further: <b>clearing several items at once</b>.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S8 ===== -->
+<section class="slide teams" id="s8">
+  <span class="slide-num">8 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Finished result</div><h1 class="slide-title">A card like this arrives in Teams</h1><div class="concept-dot">Goal</div></div>
+  <div class="slide-body">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-top:6px;">
+      <div class="tcard">
+        <div class="botrow"><span class="av">W</span><span>Workflows</span><span class="bp">BOT</span></div>
+        <div class="q">今日のやること (Today's to-dos)</div>
+        <div class="sub">Check what's finished and submit them together.</div>
+        <div class="tgl on"><span class="sw"></span>見積書を送る (Send the quote)</div>
+        <div class="tgl"><span class="sw"></span>議事録を共有する (Share the minutes)</div>
+        <div class="tgl on"><span class="sw"></span>請求書を確認する (Check the invoice)</div>
+        <div class="submit">チェックしたものを完了にする (Mark checked as done)</div>
+      </div>
+      <div>
+        <ul class="blist">
+          <li>The 3 items <b>come from the list automatically</b>. Nothing is typed by hand</li>
+          <li>Just check them and press the button below <b>once</b></li>
+          <li>Only the 2 checked items become "done"; <b>the other one stays as is</b></li>
+        </ul>
+        <div class="callout blue" style="margin-top:12px;font-size:20px;">This pattern fits most daily checks. Inspection sheets, packing checklists, handover checks — any <b>"mark what's finished" task</b> is built the same way.</div>
+      </div>
+    </div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S9 ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Overview</div><h1 class="slide-title">Today's flow (4 blocks)</h1><div class="concept-dot">Overview</div></div>
+  <div class="slide-body">
+
+    <div class="flowline">
+      <span class="step">Start with a button</span><span class="ar">▶</span>
+      <span class="step">① Get items</span><span class="ar">▶</span>
+      <span class="step hot">② Send card and wait</span><span class="ar">▶</span>
+      <span class="step">③ Read the answer</span><span class="ar">▶</span>
+      <span class="step">④ 3 conditions → done</span>
+    </div>
+    <div class="roles">
+      <div class="r" style="background:linear-gradient(135deg,#4358c8,#2c3a94);"><div class="ic">📋</div><div class="nm">① Get</div><div class="role">The top 3 items not done yet</div></div>
+      <div class="r" style="background:linear-gradient(135deg,#7a7ede,#5b5fc7);"><div class="ic">🗂️</div><div class="nm">② Card</div><div class="role">Show 3 items and wait for a reply</div></div>
+      <div class="r" style="background:linear-gradient(135deg,#0ea5a4,#0f7b8a);"><div class="ic">🔍</div><div class="nm">③ Answer</div><div class="role">Read which ones were checked</div></div>
+      <div class="r" style="background:linear-gradient(135deg,#16a34a,#065f46);"><div class="ic">✅</div><div class="nm">④ Update</div><div class="role">Mark only the checked ones done</div></div>
+    </div>
+    <div class="callout pa" style="margin-top:14px;"><strong>② and ③ are where people get stuck.</strong>
+      The <b>JSON</b> that defines the card's look (settings text describing the layout), and <b>how to pull out</b> the returned answer. Today we work through both by asking <span class="cop">Copilot</span>.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S10 ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Prep</div><h1 class="slide-title">Create "今日のやること" in SharePoint</h1><div class="concept-dot">Setup</div></div>
+  <div class="slide-body">
+
+    <div class="grid2"><ol class="steplist">
+      <li>On your SharePoint site, create a new list <b>今日のやること</b> (Today's to-dos)</li>
+      <li class="key">Add a column. Name it <b><code>Done</code> in half-width letters</b> here (type = Yes/No)</li>
+      <li class="key">After creating it, <b>change only the display name to "完了"</b> (Done)</li>
+      <li>Enter 3 items in Title (e.g., 見積書を送る / 議事録を共有する / 請求書を確認する)</li>
+    </ol>
+    <div><div class="shotlbl"><span class="tag">Screen</span>The finished list</div><img class="shotimg" src="assets/shot-list.png" alt="SharePoint list 今日のやること with Title and 完了 columns and 3 to-dos"></div></div>
+    <div class="callout" style="margin-top:12px;"><strong>Why create it in half-width letters, then rename?</strong>
+      SharePoint <b>fixes the name used at creation as the "internal name"</b>. Changing the display name later does not change it.
+      If you create it in Japanese, the internal name becomes something like <code>_x5b8c__x4e86_</code>, and the flow can't refer to it.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S11 ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Ask when stuck ①</div><h1 class="slide-title">Why don't Japanese column names work?</h1><div class="concept-dot">Copilot</div></div>
+  <div class="slide-body">
+
+    <div class="tiprow"><span class="tipno">1</span><h3>When you don't understand how something works, ask <span class="cop">Copilot</span> before searching</h3></div>
+    <div class="tipgrid">
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">Prompt to paste as is</div>
+        <div class="prompt">I created a SharePoint column with the Japanese
+name <span class="fill">「完了」</span>.
+I can't refer to it from Power Automate.
+<span class="em">Why? How should I recreate it?</span></div>
+      </div>
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">Key points of the answer</div>
+        <ul class="blist" style="font-size:22px;">
+          <li>A column has two names: a <b>display name</b> and an <b>internal name</b></li>
+          <li>The internal name is <b>the name at creation</b> and never changes</li>
+          <li>Japanese gets encoded (e.g., <code>_x5b8c_</code>)</li>
+          <li>Create it with half-width letters, then change the display name to Japanese</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:12px;"><strong>This is how we use Copilot today.</strong>
+      You do the building. Ask <b>only when you don't understand why something works</b>. And <b>always check the answer on your own screen</b>.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S12 ===== -->
+<section class="slide pa" id="s12">
+  <span class="slide-num">12 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ① Get items</div><h1 class="slide-title">Get 3 items that aren't done yet</h1><div class="concept-dot">Step 1</div></div>
+  <div class="slide-body">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:6px;">
+      <div><div class="shotlbl"><span class="tag">Screen</span>Get items (site address blurred)</div><img class="shotimg" src="assets/shot-getitems.png" alt="Get items settings: list name, Filter Query Done eq 0, Top Count 3"></div>
+      <div>
+        <ul class="blist" style="font-size:20px;">
+          <li><b>Filter Query</b> = brings only matching items. Empty means all items</li>
+          <li><code>Done eq 0</code> means "<b>items where Done is false</b>." <code>eq</code> means "equals"</li>
+          <li><b>Top Count</b> = the maximum number of items. The card has exactly 3 checkboxes today, so <b>3</b></li>
+        </ul>
+        <div class="callout" style="margin-top:10px;font-size:19px;"><strong>You can write <code>Done</code> here because you created the column in half-width letters.</strong> The prep step (creating the list column in half-width letters) pays off here.</div>
+      </div>
+    </div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S13 ===== -->
+<section class="slide teams" id="s13">
+  <span class="slide-num">13 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ② Add the card action</div><h1 class="slide-title">This action stops and waits</h1><div class="concept-dot">Step 2</div></div>
+  <div class="slide-body">
+
+    <div class="pausebox">
+      <div class="pt"><span class="ic">⏸️</span><span>アダプティブ カードを投稿して応答を待機する (Post adaptive card and wait for a response)</span></div>
+      <div class="pd">After sending the card, the flow <b>stops there</b>. It won't go to the next action until someone presses the submit button. The moment it's pressed, the flow resumes with the answer.</div>
+    </div>
+    <div class="grid2">
+      <div class="card teams"><h3>3 settings here</h3><ul><li>Post as = <b>フロー ボット</b> (Flow bot)</li><li>Post in = <b>フロー ボットとチャットをする</b> (Chat with Flow bot)</li><li>Recipient = <b>yourself</b> (for testing)</li></ul></div>
+      <div class="card yellow"><h3>Leave Message empty for now</h3><p>This is where the <b>JSON</b> that defines the card goes. On <b>the next 2 pages</b>, we get it from Copilot and paste it.</p></div>
+    </div>
+    <div class="prereq"><b>Prerequisite:</b> the "Workflows" app is installed in Teams.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S14 ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Ask when stuck ②</div><h1 class="slide-title">Don't write card JSON by hand</h1><div class="concept-dot">Copilot</div></div>
+  <div class="slide-body">
+
+    <div class="g14">
+      <div>
+        <div class="lbl14">Prompt to paste as is <span>(copy button in the hands-on guide, STEP 3)</span></div>
+        <div class="prompt p14">Give me only the JSON for Adaptive Card 1.4. I will paste it as is into the Message field of Power Automate's "アダプティブ カードを投稿して応答を待機する" action.
+Elements:
+- Heading "今日のやること" (bold, large)
+- Below it, a small description "終わったものにチェックを入れて、まとめて送ってください。" (subtle color)
+- 3 checkboxes (Input.Toggle). ids are t1 / t2 / t3; values are the strings "true" / "false" (valueOn / valueOff)
+- For the title of the 3 checkboxes, use these expressions as is
+　t1: <span class="fill">@{body('複数の項目の取得')?['value'][0]?['Title']}</span>
+　t2: <span class="fill">@{body('複数の項目の取得')?['value'][1]?['Title']}</span>
+　t3: <span class="fill">@{body('複数の項目の取得')?['value'][2]?['Title']}</span>
+- One submit button (Action.Submit, label "チェックしたものを完了にする")
+No explanation needed. Return only the JSON.</div>
+      </div>
+      <div>
+        <div class="lbl14">You get JSON that makes this card <span class="tag14">Screen</span></div>
+        <img class="shotimg" src="assets/card-target.png" alt="The 今日のやること card with 3 checkboxes and a submit button">
+        <div class="note14"><b>If you specify the expressions for title too</b>, you can <b>paste the returned JSON as is</b>. The item names are filled in from the list when it runs.</div>
+      </div>
+    </div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S14B ===== -->
+<section class="slide teams" id="s14b">
+  <span class="slide-num">15 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ② Paste into Message</div><h1 class="slide-title">Paste the card JSON and save</h1><div class="concept-dot">Step 2</div></div>
+  <div class="slide-body">
+
+    <div class="g">
+      <div><div class="shotlbl"><span class="tag">Screen</span>Pasted into the Message field</div><img class="shotimg" src="assets/shot-card.png" alt="Card JSON pasted into the Message field. title shows as purple fx body(...)"></div>
+      <div>
+        <ol class="steplist">
+          <li>Copy the <b>JSON</b> Copilot returned (or the JSON in the hands-on guide)</li>
+          <li>Paste it into the <b>Message</b> field</li>
+          <li class="key">OK if title turns into purple <b>fx body(...)</b> = an expression that inserts the list item name</li>
+          <li><b>Save</b> at the top right</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout blue"><strong>If title doesn't become purple fx body(...):</strong>
+      Copilot rewrote the expression in another form. Pasting <b>the card JSON from the hands-on guide</b> always works (same card).</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S14C ===== -->
+<section class="slide" id="s14c">
+  <span class="slide-num">16 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ③ Run once before the condition</div><h1 class="slide-title">Run once and look at the answer before adding conditions</h1><div class="concept-dot">Step 3</div></div>
+  <div class="slide-body">
+
+    <div class="g">
+      <div>
+        <ol class="steplist">
+          <li>Top right: <b>Test</b> → <b>Manually</b> → <b>Run flow</b></li>
+          <li class="key">On the card in Teams, <b>check only 2 items</b> and submit</li>
+          <li>In the flow run results, click the <b>card action</b></li>
+          <li class="key">Copy the <b>outputs</b> and <b>delete headers and responder</b></li>
+        </ol>
+      </div>
+      <div><div class="shotlbl"><span class="tag">Screen</span>Card submitted with 2 items checked</div><img class="shotimg" src="assets/card-real.png" alt="Card in Teams with 2 of 3 items checked"></div>
+    </div>
+    <div class="callout pa"><strong>The output you copy here is the "material" you paste to Copilot on the next page.</strong>
+      The output also contains <b>names, email addresses and signed URLs</b>, so paste only the <b>data inside body</b>.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S15 ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">17 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Ask when stuck ③</div><h1 class="slide-title">Show the data first, then ask how to get the answer</h1><div class="concept-dot">Copilot</div></div>
+  <div class="slide-body">
+
+    <div class="tiprow"><span class="tipno">3</span><h3>Paste the test run output first. Then ask</h3></div>
+    <div class="tipgrid">
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">1. From the output, keep <b>only the body and data structure</b> and paste it</div>
+        <div class="jsonbox">{ <span class="k">"body"</span>: {
+    <span class="k">"data"</span>: {
+      <span class="k">"t1"</span>: <span class="v">"true"</span>,
+      <span class="k">"t2"</span>: <span class="v">"false"</span>,
+      <span class="k">"t3"</span>: <span class="v">"true"</span>
+} } }</div>
+        <div style="font-size:16px;color:#b45309;font-weight:700;margin-top:8px;line-height:1.5;">Delete headers and responder (name, email) before pasting</div>
+      </div>
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">2. Paste it with this prompt <span style="font-size:15px;color:#b45309;">(copy button in the hands-on guide, STEP 4)</span></div>
+        <div class="prompt" style="font-size:16px;line-height:1.6;padding:14px 16px;">I'm using the "<span class="fill">アダプティブ カードを投稿して応答を待機する</span>" action in Power Automate.
+Here is the output from a test run (unrelated parts removed).
+<span class="fill">(the JSON on the left)</span>
+<span class="em">Give me one line of Power Automate expression that gets the value of t1.</span>
+The action name is "<span class="fill">アダプティブ カードを投稿して応答を待機する</span>". No explanation needed.</div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:12px;"><strong>Showing the data first makes the returned expression accurate.</strong>
+      If you ask without pasting it, you get an expression with guessed field names that won't work as is. This is exactly where Session 27's "How to ask ①" pays off.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S16 ===== -->
+<section class="slide pa" id="s16">
+  <span class="slide-num">18 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ★ Today's key point</div><h1 class="slide-title">What you get back is the string "true"</h1><div class="concept-dot">Key</div></div>
+  <div class="slide-body">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-top:4px;">
+      <div>
+        <span class="goodpill">This works</span>
+        <div class="jsonbox" style="margin-top:9px;font-size:17px;">outputs('アダプティブ カードを …応答を待機する')
+  ?['body/data/t1']</div>
+        <div style="font-size:23px;color:var(--muted);margin-top:10px;line-height:1.65;">→ You get <b>"true"</b>. The answer for <b>one checkbox</b>.</div>
+      </div>
+      <div>
+        <span class="badpill">This doesn't</span>
+        <div class="jsonbox" style="margin-top:9px;font-size:17px;">outputs('アダプティブ カードを …応答を待機する')
+  ?['body/data']</div>
+        <div style="font-size:23px;color:var(--muted);margin-top:10px;line-height:1.65;">→ You get <b>a block (Object)</b>. It's not a string, so text functions don't work on it.</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px;"><strong>Get this wrong and you'll see this.</strong>
+      Using a string function (like <code>split</code>) on the "block" gives an error like the one below.
+      Remember: <b>true is not "Yes/No" — it's the 4 letters t-r-u-e</b>.</div>
+    <div class="errbox" style="margin-top:10px;">The template language function 'split' expects its first parameter
+to be of type string. The provided value is of type 'Object'.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S17 ===== -->
+<section class="slide pa" id="s17">
+  <span class="slide-num">19 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ④ Mark done in bulk</div><h1 class="slide-title">Mark only the checked ones done</h1><div class="concept-dot">Step 4</div></div>
+  <div class="slide-body">
+
+    <div class="fork">
+      <div class="qbox">
+        <div class="qt">Is item 1 checked?</div>
+        <div class="qm">Is body/data/t1 equal to "true"?</div>
+      </div>
+      <div class="yesno"><span class="y">Yes</span><span class="n">No</span></div>
+      <div class="arms">
+        <div class="arm yes"><span class="cond-lbl">true</span>
+          <div class="armh"><span class="ei">✅</span><span class="et">Update item</span></div>
+          <p>Set that row's <b>完了</b> (Done) to "Yes". The ID is item 1's ID from ①.</p></div>
+        <div class="arm no"><span class="cond-lbl">false</span>
+          <div class="armh"><span class="ei">➖</span><span class="et">Do nothing</span></div>
+          <p>It's not finished, so leave it. It shows up on the next card again.</p></div>
+      </div>
+    </div>
+    <div class="callout pa" style="margin-top:12px;"><strong>Line up 3 of these, all the same shape.</strong>
+      Once item 1 works, copy the whole condition, change <code>t1</code> to <code>t2</code>/<code>t3</code>, and shift the ID number by one.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S17B ===== -->
+<section class="slide pa" id="s17b">
+  <span class="slide-num">20 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ④ On screen</div><h1 class="slide-title">How the condition and Update item look on screen</h1><div class="concept-dot">Step 4</div></div>
+  <div class="slide-body">
+
+    <div class="grid2">
+      <div><div class="shotlbl"><span class="tag">Screen</span>Condition: t1 on the left, true on the right</div><img class="shotimg" src="assets/shot-condition.png" alt="Condition settings: body/data/t1 is equal to true. Expression tooltip above"></div>
+      <div><div class="shotlbl"><span class="tag">Screen</span>If yes: Update item</div><img class="shotimg" src="assets/shot-update.png" alt="Update item settings: expression in ID, 完了 set to Yes"></div>
+    </div>
+    <div class="callout pa"><strong>The tooltip on the left shows the expression inside.</strong>
+      <code>outputs('…3件をトグルで見せる')?['body/data/t1']</code> = "from the reply of the action that sent the card and waited, get <b>item 1's checkbox (t1)</b>."
+      Change it to <b>t2 or t3</b> for items 2 and 3.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S17C ===== -->
+<section class="slide pa" id="s17c">
+  <span class="slide-num">21 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Reading the expression</div><h1 class="slide-title">How to read t1/t2/t3 and "body/data/t2"</h1><div class="concept-dot">Key</div></div>
+  <div class="slide-body">
+
+    <div class="g">
+      <div>
+        <div class="lbl">Read "/" as "inside"</div>
+        <div class="expr"><span class="o">outputs('…応答を待機する…')?['</span><span class="b">body</span>/<span class="d">data</span>/<span class="t">t2</span><span class="o">']</span></div>
+        <div class="box out"><div class="h">outputs(…) = result of the action that sent the card and waited</div>
+          <div class="box body"><div class="h">body = the body</div>
+            <div class="box data"><div class="h">data = the answers sent by the submit button</div>
+              <div class="keys">
+                <div class="k"><b>t1</b><span>"true"</span></div>
+                <div class="k hit"><b>t2</b><span>"false"</span></div>
+                <div class="k"><b>t3</b><span>"true"</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="read"><b>body/data/t2</b> = checkbox 2, <b>inside</b> the answers, <b>inside</b> the body.<br>Picture going into boxes one level at a time, from the outside in.</div>
+      </div>
+      <div>
+        <div class="lbl">To change which item, change only these</div>
+        <table>
+          <tr><th>Item</th><th>Card id</th><th>End of condition expression</th><th>Update ID</th></tr>
+          <tr><td>Item 1</td><td class="t">t1</td><td><code>…/data/<b style="color:#a21caf">t1</b></code></td><td class="i">[0]</td></tr>
+          <tr><td>Item 2</td><td class="t">t2</td><td><code>…/data/<b style="color:#a21caf">t2</b></code></td><td class="i">[1]</td></tr>
+          <tr><td>Item 3</td><td class="t">t3</td><td><code>…/data/<b style="color:#a21caf">t3</b></code></td><td class="i">[2]</td></tr>
+        </table>
+        <div class="warnline"><b>Careful: they start counting differently.</b><br><b>t1–t3</b> are <b>names you gave</b> in the card JSON, so they start at 1.<br><b>[0]–[2]</b> are the <b>positions</b> in the retrieved list, so they start at 0 ([0] is item 1).</div>
+        <div class="read">When you copy the condition to make item 2, change <b>2 places</b>: <b>t1→t2</b> and <b>[0]→[1]</b>.</div>
+      </div>
+    </div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S19 ===== -->
+<section class="slide" id="s19">
+  <span class="slide-num">22 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / ④ Test again</div><h1 class="slide-title">Only the 2 checked items were marked done</h1><div class="concept-dot">Done</div></div>
+  <div class="slide-body">
+
+    <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start;">
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">Card in Teams</div>
+        <img src="assets/card-real.png" alt="Card in Teams with 2 of 3 items checked">
+      </div>
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">Flow run results</div>
+        <img src="assets/run-flow.png" alt="Flow run results with green checks on every step">
+      </div>
+    </div>
+    <div class="callout green"><strong>After adding the conditions: Save → Test → Manually.</strong> Check 2 items again and submit:
+      見積書を送る = <b>done</b> / 議事録を共有する = <b>unchanged</b> / 請求書を確認する = <b>done</b>.
+      <b>Only the 2 checked items</b> changed.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S18 ===== -->
+<section class="slide" id="s18">
+  <span class="slide-num">23 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Ask when you get an error ④</div><h1 class="slide-title">Paste error messages as is, without translating</h1><div class="concept-dot">Copilot</div></div>
+  <div class="slide-body">
+
+    <div class="tiprow"><span class="tipno">4</span><h3>Pasting it in English is fastest</h3></div>
+    <div class="tipgrid">
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">What to do</div>
+        <div class="prompt">I got this error
+in Power Automate.
+<span class="fill">(paste the full error message as is)</span>
+
+<span class="em">What does it mean, and where should I fix it?</span></div>
+      </div>
+      <div>
+        <div style="font-size:19px;font-weight:800;color:var(--muted);margin-bottom:7px;">Why not translate it</div>
+        <ul class="blist" style="font-size:22px;">
+          <li>The error contains the <b>action name, line and type</b></li>
+          <li>Translating loses those clues</li>
+          <li>Paste it all and you get <b>where to fix</b> too</li>
+        </ul>
+        <div class="callout small" style="margin-top:10px;">Before pasting, just check it has nothing you shouldn't share, like company, people or client names.</div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:12px;"><strong>English error messages are where beginners stop most often.</strong>
+      You don't need to read them. Once you decide <b>reading them isn't your job</b>, you won't get stuck there.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S20 ===== -->
+<section class="slide" id="s20">
+  <span class="slide-num">24 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Going further & notes</div><h1 class="slide-title">Where to use it, and what to know</h1><div class="concept-dot">More</div></div>
+  <div class="slide-body">
+
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">📥</div><h3>Use it for</h3><ul><li>Daily inspection sheets and checklists</li><li>Clearing handover items</li><li>Checking items to bring or submit</li></ul></div>
+      <div class="card green"><div class="ico">🔧</div><h3>Going further</h3><ul><li>Add checkboxes to match the item count</li><li>Carry unchecked items over to the next day</li><li>Count completed items</li></ul></div>
+      <div class="card yellow"><div class="ico">⚠️</div><h3>Notes</h3><ul><li>Today is <b>fixed at 3 items</b>. Variable counts are an advanced topic</li><li>With fewer than 3 items, card rows are blank</li><li>Teams needs the "Workflows" app</li></ul></div>
+    </div>
+    <div class="callout pa" style="margin-top:12px;"><strong>Why fix it at 3 items?</strong>
+      Growing the card rows to match the list needs steps that build the JSON, and that won't fit in 45 minutes.
+      <b>Get it working with a fixed count first</b>. Expanding after it works is the fastest route.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<!-- ===== S21 ===== -->
+<section class="slide" id="s21">
+  <span class="slide-num">25 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 28 / Summary</div><h1 class="slide-title">What we put together today</h1><div class="concept-dot">Wrap</div></div>
+  <div class="slide-body">
+
+    <div class="cards-2">
+      <div class="card blue"><h3>What you can do now</h3><ul class="check"><li>Get only the open items</li><li>Send a checkbox card and wait</li><li>Mark only the checked ones done, all at once</li></ul></div>
+      <div class="card purple"><h3>4 things we asked <span class="cop">Copilot</span></h3><ul class="check"><li>Why Japanese column names don't work</li><li>Card JSON (with the format specified)</li><li>Expression to get the answer (data shown first)</li><li>Error messages (as is, untranslated)</li></ul></div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;margin-bottom:8px;font-size:25px;padding:18px;">You do the building. Where you get stuck, ask Copilot like you'd ask a person.</div>
+
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+
+<section class="slide" id="s22">
+  <span class="slide-num">26 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">About PA45</div><h1 class="slide-title">What PA45 is like</h1><div class="concept-dot">About</div></div>
+  <div class="slide-body">
+    <div class="introrow" style="grid-template-columns:170px 1fr;">
+      <img class="illus" src="assets/irasutoya_search.png" alt="" style="max-height:150px;">
+      <ul class="blist" style="margin:2px 0 0;">
+        <li style="font-size:22px;"><b>Every Thursday 20:15〜21:00</b> (exactly 45 min)</li>
+        <li style="font-size:22px;"><b>Online and free</b> / no camera or mic needed</li>
+        <li style="font-size:22px;"><b>No need to ask questions; watching is fine</b></li>
+        <li style="font-size:22px;"><b>Each session stands alone</b>. You can follow any single one</li>
+        <li style="font-size:22px;">Materials, slides and flows <b>stay available for every session</b></li>
+      </ul>
+    </div>
+    <div class="linkrow" style="margin-top:12px;"><span class="lbl">Site:</span><a class="pathpill" href="https://haru-powerplatform.github.io/pa45/" target="_blank" rel="noopener">haru-powerplatform.github.io/pa45/</a><span class="lbl">This session on connpass:</span><a class="pathpill" href="https://powerautomate-create.connpass.com/event/406563/" target="_blank" rel="noopener">connpass.com/event/406563/</a></div>
+    <div class="callout green" style="margin-top:auto;font-size:20px;">Learn Power Automate <strong>in small pieces, until you can really use it</strong>. One bite each week. From the full contents page you can jump to past slides too.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Share what you notice with #PA45! Screenshots OK!</span></div>
+</section>
+<section class="slide title-slide" id="s23">
+  <span class="slide-num">27 / 27</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Thanks for joining 🎉</h1></div>
+  <div class="slide-body" style="justify-content:center;text-align:center;">
+    <h1 style="font-size:38px;">Please fill in the survey 🙏</h1>
+    <p class="lead" style="font-size:23px;">Share what you noticed with <strong>#PA45</strong>.<br>Start by trying one card sent to yourself.</p>
+    <div class="linkrow" style="justify-content:center;margin:0 auto 6px;max-width:1000px;">
+      <span class="lbl">connpass:</span><a class="pathpill" href="https://powerautomate-create.connpass.com/" target="_blank" rel="noopener">powerautomate-create.connpass.com</a>
+      <span class="lbl">Site:</span><a class="pathpill" href="https://haru-powerplatform.github.io/pa45/" target="_blank" rel="noopener">haru-powerplatform.github.io/pa45/</a>
+    </div>
+    <div class="pull-quote" style="font-size:26px;padding:18px;max-width:900px;margin:8px auto 0;">Anything unclear can wait until next time 😊</div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:56px;bottom:24px;height:150px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<script>
+=document.getElementById('tocToggle');
+  toggle&&toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    var y=window.scrollY+140,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',onScroll);onScroll();
+})();
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

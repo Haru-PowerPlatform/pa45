@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 24 Hands-on guide | Count attendance with a 👍 in Teams</title>
+<meta name="description" content="PA45 Session 24 hands-on guide. When someone reacts to a Teams message with an emoji (👍), Power Automate runs, records that person's name in a SharePoint attendance list, and posts the current number of attendees. No buttons or forms needed.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--pa-bg);border-color:#aab6f0;color:var(--pa-dark);}
+  .flowpath .st.end{background:#ecfdf5;border-color:#86efac;color:#065f46;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  figure.shotwrap{margin:14px 0 8px;}
+  figure.shotwrap .ph{display:flex;align-items:center;justify-content:center;text-align:center;min-height:120px;background:#f1f5f9;border:1.5px dashed #cbd5e1;border-radius:12px;color:#64748b;font-size:13px;font-weight:700;padding:16px;}
+  figure.shotwrap figcaption{font-size:13px;color:var(--muted);margin-top:7px;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;}
+  pre .c{color:#7dd3a8;} pre .kw{color:#93c5fd;} pre .s{color:#fca5a5;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 24 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 home</a><span class="sep">›</span>
+    <a href="links.html">Session 24 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 24 | Hands-on guide</span>
+    <h1>Count attendance automatically with a 👍 in Teams<small>When someone taps 👍 on a Teams post, their name is added to a list, and you get the current attendee count. No buttons or forms. Follow the steps in order and you'll get there.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow where tapping <b>👍</b> on a post in the 「懇親会出欠」 (party attendance) channel <b>records that person as attending</b>, and <b>the Flow bot sends the current attendee count</b>.<div class="flowpath">
+      <span class="st">👍 Reaction</span><span class="ar">→</span>
+      <span class="st">🪪 Get the name</span><span class="ar">→</span>
+      <span class="st">📝 Record in list</span><span class="ar">→</span>
+      <span class="st hot">🔢 Count attendees</span><span class="ar">→</span>
+      <span class="st end">📣 Post "N now"</span>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start from here. <b>You can finish it alone</b> — tap 👍 on your own post, and you're recorded as attending, with the count reaching "1". No need to gather other people.</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">0. Prep</a>
+    <a href="#p1">1. Trigger on 👍</a>
+    <a href="#p2">2. Get the name</a>
+    <a href="#p3">3. Record in list</a>
+    <a href="#p4">4. Gather attendees</a>
+    <a href="#p5">5. Count</a>
+    <a href="#p6">6. Notify</a>
+    <a href="#pt">7. Test</a>
+  </nav>
+
+  <!-- ===== 0. 準備 ===== -->
+  <section class="part" id="p0">
+    <div class="part-h"><span class="part-badge sp">STEP 0</span><h2>Prep (make the channel and the list)</h2></div>
+    <p class="part-note">First set up the "place" to collect attendance and the "list" to record it. You only do this once.</p>
+    <ol class="steps sp">
+      <li>In Teams, create a <b>「懇親会出欠」 channel</b> in the team that collects attendance (e.g. <b>PA45</b>).<ul class="sub"><li>Click "<b>⋯</b>" next to the team name → 「<b>チャネルを追加</b>」 (Add channel) → name <span class="k">懇親会出欠</span> / type <b>Standard</b>.</li></ul></li>
+      <li>In SharePoint, create a <b>「出欠台帳」 (attendance list)</b> list for records.<ul class="sub"><li>Site → 「<b>新規</b>」 (New) → 「<b>リスト</b>」 (List) → 「<b>空白のリスト</b>」 (Blank list) → name <span class="k">出欠台帳</span>.</li></ul></li>
+      <li><b>Add one column</b> to 「出欠台帳」: 「<b>回答</b>」 (answer; type = <b>Single line of text</b>). For the <b>name</b>, use the default 「<b>タイトル</b>」 (Title) column as is.<ul class="sub"><li><b>No need to make a date column</b>. SharePoint records 「<b>作成日時</b>」 (Created) automatically (one less expression).</li></ul></li>
+    </ol>
+    <div class="callout tip"><b>💡 Why a "Standard" channel?</b> For attendance, <b>everyone taps 👍</b>. A private channel limits who can tap, so use <b>"Standard," visible to everyone</b>.</div>
+  </section>
+
+  <!-- ===== 1. トリガー ===== -->
+  <section class="part" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><h2>A trigger that runs when 👍 is tapped</h2></div>
+    <p class="part-note">In Power Automate, choose <b>「最初から作成」 (Start from blank) → Automated cloud flow</b> and search for the trigger.</p>
+    <ol class="steps">
+      <li>In the trigger search, open <b>Microsoft Teams</b> and choose <b>「チャットでメッセージに応答があったとき」 (When someone reacts to a message in chat)</b>.</li>
+      <li>Enter the 4 settings as below. <b>This is today's main event</b>.<div class="setrow"><span class="kv"><span class="kk">Emoji to track</span><span class="vv">👍 (just one)</span></span><span class="kv"><span class="kk">Trigger frequency</span><span class="vv">すべてのリアクション（複数） (every reaction)</span></span><span class="kv"><span class="kk">Who can trigger</span><span class="vv">全員 (everyone)</span></span><span class="kv"><span class="kk">Message type</span><span class="vv">チャネル (Channel)</span></span></div></li>
+      <li>When you choose Message type = Channel, <b>Team / Channel</b> fields appear below. Pick <b>the team first</b> (e.g. PA45), then <b>the channel</b> (懇親会出欠).</li>
+    </ol>
+    <div class="callout warn"><b>⚠️ Can't pick the channel? (a common snag):</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Pick <b>the team first</b>. With no team, you can't pick a channel.</li>
+        <li><b>Don't click the text area</b> of the channel field (it opens a different input list = dynamic content). Pick from the <b>picker (icon) at the right end</b> of the field.</li>
+        <li>If it freezes or nothing appears, <b>reloading the page</b> often fixes it.</li>
+      </ul>
+    </div>
+    <div class="callout pa"><b>Why change these two?</b> Without <span class="pick">すべてのリアクション（複数）</span> it stops after the first person, and without <span class="pick">全員</span> it won't catch anyone's 👍 but yours. They're required to <b>collect everyone's attendance</b>. / Track <b>only one</b> emoji (👍 in this session).</div>
+  </section>
+
+  <!-- ===== 2. 名前を取り出す ===== -->
+  <section class="part" id="p2">
+    <div class="part-h"><span class="part-badge">STEP 2</span><h2>Get the name of "who tapped"</h2></div>
+    <p class="part-note">The trigger only gives the person's <b>ID (a string of characters)</b>. We turn it into a <b>name</b>.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → add <b>Office 365 Users</b> <b>「ユーザー プロファイルの取得 (V2)」 (Get user profile (V2))</b>.<ul class="sub"><li>The first time, <b>sign in to create a connection</b> (once, with your own account).</li></ul></li>
+      <li>In the <b>「ユーザー (UPN)」 (User (UPN))</b> field, put <b>ユーザー ID</b> (User ID; the trigger's <span class="k">userId</span>) from dynamic content.</li>
+    </ol>
+    <div class="callout tip"><b>💡 The lesson here:</b> systems handle people by <b>ID</b>. "Only an ID comes → turn it into a name" is a classic extra step in many automations. Next, we write this <b>display name</b> to the list.</div>
+  </section>
+
+  <!-- ===== 3. 台帳に記録 ===== -->
+  <section class="part" id="p3">
+    <div class="part-h"><span class="part-badge sp">STEP 3</span><h2>Record one row in 出欠台帳</h2></div>
+    <p class="part-note">Write one row for the person who tapped into the 「出欠台帳」 list made in STEP 0.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → add <b>SharePoint</b> <b>「項目の作成」 (Create item)</b>. Pick the site address and the list <span class="k">出欠台帳</span>.</li>
+      <li>Fill in only 2 fields. <b>Neither uses an expression</b>.<div class="setrow"><span class="kv"><span class="kk">Title (name)</span><span class="vv">表示名 (Display Name)</span></span><span class="kv"><span class="kk">回答</span><span class="vv">参加</span></span></div><ul class="sub"><li>For "Title," pick <span class="k">表示名</span> (Display Name, from STEP 2) from <b>dynamic content</b>.</li><li>For 「回答」, just type <span class="k">参加</span> (attending).</li></ul></li>
+    </ol>
+    <div class="callout tip"><b>💡 No date needed:</b> SharePoint <b>records 「作成日時」 (Created) automatically</b>, so the flow doesn't need to add a date (one less expression). If <b>the 回答 column doesn't show</b>, click 「<b>すべて表示</b>」 (Show all) (pick it by display name).</div>
+  </section>
+
+  <!-- ===== 4. 参加者を集める ===== -->
+  <section class="part" id="p4">
+    <div class="part-h"><span class="part-badge sp">STEP 4</span><h2>Gather everyone marked 「参加」</h2></div>
+    <p class="part-note">To count, take <b>only the 「参加」 rows</b> from the list.</p>
+    <ol class="steps sp">
+      <li><b>+ New step</b> → add <b>SharePoint</b> <b>「複数の項目の取得」 (Get items)</b>. The list is <span class="k">出欠台帳</span>.</li>
+      <li>In the advanced <b>「フィルター クエリ」 (Filter Query)</b>, enter the line below to keep only 「参加」.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Filter Query (copy and paste)</span>
+      <button class="copybtn" data-code="filter">Copy</button>
+<pre id="filter">answer eq '参加'</pre>
+    </div>
+    <div class="callout tip"><b>💡 What's <span class="k">answer</span>? (handy to know)</b> It's the <b>internal name</b> of the 「回答」 column. Filters use the <b>internal name</b> (<span class="k">answer</span>), not the display name (回答). The internal name is set when the column is created; check it in <span class="k">Field=</span> in the URL of the column settings page (<span class="k">FldEdit</span>). * This is <b>filter syntax</b>, not an expression (fx), so the flow still uses only one expression, <span class="k">length()</span>.</div>
+  </section>
+
+  <!-- ===== 5. 人数を数える ===== -->
+  <section class="part" id="p5">
+    <div class="part-h"><span class="part-badge">STEP 5</span><h2>Count the attendees</h2></div>
+    <p class="part-note">Count <b>how many</b> 「参加」 rows we got. <b>This is the only expression (fx) in the flow</b>.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → add <b>「作成」 (Compose)</b> (Data Operation).</li>
+      <li>In "Inputs," paste the line below as an <b>expression (fx)</b>. <b>Number of rows = number of people</b>.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Expression (paste into fx; counts people)</span>
+      <button class="copybtn" data-code="len">Copy</button>
+<pre id="len">length(body('複数の項目の取得')?['value'])</pre>
+    </div>
+    <div class="callout pa"><b>What the magic words mean:</b> <span class="k">length(…)</span> means "count how many." <span class="k">body('複数の項目の取得')?['value']</span> is "the list of attendees we just gathered." Together: <b>"how many in the attendee list" = the attendee count</b>.</div>
+  </section>
+
+  <!-- ===== 6. 通知する ===== -->
+  <section class="part" id="p6">
+    <div class="part-h"><span class="part-badge">STEP 6</span><h2>Post "XX joined! N now"</h2></div>
+    <p class="part-note">Finally, post the name of the person who tapped and the current attendee count.</p>
+    <ol class="steps">
+      <li><b>+ New step</b> → add <b>Microsoft Teams</b> <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.</li>
+      <li>Post as = <b>Flow bot</b>. For Post in, start with the reliable <b>「フロー ボットとのチャット」 (Chat with Flow bot)</b> (to yourself) so you don't get stuck live.</li>
+      <li>Insert the name (STEP 2 <b>Display Name</b>) and the count (STEP 5 <b>Outputs</b>) into the message.</li>
+    </ol>
+    <div class="codewrap">
+      <span class="lbl">Sample message</span>
+      <button class="copybtn" data-code="msg">Copy</button>
+<pre id="msg">👍 ［Display Name］ is joining! Now ［Compose Outputs］ people</pre>
+    </div>
+    <div class="callout info"><b>📣 To post in the channel:</b> change Post in to "<b>Channel</b>" → Team = PA45 → Channel = 懇親会出欠, and "N now" appears where everyone can see it (use the same <b>team first → channel</b> tip as STEP 1).</div>
+  </section>
+
+  <!-- ===== 7. テスト ===== -->
+  <section class="part" id="pt">
+    <div class="part-h"><span class="part-badge">STEP 7</span><h2>Save and test</h2></div>
+    <ol class="steps">
+      <li>At the top right, <b>「保存」 (Save)</b> → turn the flow <b>on</b>.</li>
+      <li><b>Post anything</b> in the 「懇親会出欠」 channel and tap <b>👍</b> on that post.</li>
+      <li>After a few seconds, each step shows a <b>green check ✓</b>. Your row is added to <b>出欠台帳</b>, and <b>the Flow bot sends "👍 XX is joining! Now 1 people"</b>.</li>
+    </ol>
+    <div class="callout tip"><b>💡 It works this far even alone.</b> Tapping 👍 on your own post is fine (everyone in this channel includes you). For real use, use it in <b>your usual team channel</b>, and everyone's 👍 is collected as is.</div>
+    <div class="callout warn"><b>If it doesn't work:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li>Flow doesn't run → did you <b>pick the channel</b> in the trigger? Is the flow <b>on</b>?</li>
+        <li>Name missing → did you pass <b>userId</b> in STEP 2? Is the connection working?</li>
+        <li>Not added to the list → in STEP 3, did you pick 回答 and date from 「<b>すべて表示</b>」 (Show all)?</li>
+        <li>No count → did you enter the STEP 5 expression with <b>fx</b> (as an expression, not plain input)?</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 24 materials</a>
+    <a class="btn sec" href="../../">🏠 Site home</a>
+  </div>
+
+  <footer>
+    PA45 Session 24 Hands-on guide / Teams emoji reactions × Power Automate<br>
+    All names and numbers are fictional samples. Screens and steps are as of publication and may change.</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

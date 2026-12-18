@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 18 Slides | Approval escalation (the flow chases stalled approvals and sends them up)</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;--teal:#0f7b8a;--purple:#7c3aed;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:#2a7dd4;}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#2a7dd4;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;
+    font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  .title-slide .slide-head,.anchor .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow,.anchor .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .anchor .slide-eyebrow{color:#92400e;}
+  .title-slide .slide-title,.anchor .slide-title{color:var(--text);}
+  .anchor .slide-title{color:#78350f;}
+  .title-slide .slide-title small,.anchor .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;
+    border-radius:20px;font-weight:600;font-size:14px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--blue-mid);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .code-block{background:#0f172a;color:#e2e8f0;padding:14px 18px;border-radius:10px;
+    font-family:"DM Mono","Consolas",monospace;font-size:18px;line-height:1.6;margin:12px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+  .code-block .hl{color:#fbbf24;}.code-block .key{color:#7dd3fc;}.code-block .str{color:#86efac;}
+  .code-block .br{color:#fca5a5;font-weight:700;}.code-block .cm{color:#64748b;font-size:14px;}
+  .title-slide{background:linear-gradient(135deg,#eaf2fc 0%,#d4e6f7 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;}
+  .title-slide .pill{background:rgba(255,255,255,.85);color:var(--blue-text);padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--blue-mid);border:2px solid var(--blue-mid);}
+  .title-slide h1{font-size:42px;font-weight:800;line-height:1.18;color:var(--blue-text);margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.7);border-left:5px solid var(--blue-mid);padding:16px 26px;border-radius:8px;max-width:1040px;}
+  .meta-table dt{display:inline-block;width:110px;color:var(--blue-mid);font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  ul.cross li::before{content:'✕';color:var(--red);}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;
+    font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.red{background:#fff1f2;border-left-color:#e11d48;color:#9f1239;}
+  .callout.red strong{color:#9f1239;}
+  .anchor{background:linear-gradient(135deg,#fde68a 0%,#fcd34d 100%);}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .opening-bar{background:var(--blue-mid);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .pull-quote{font-size:22px;font-weight:700;color:var(--blue-text);text-align:center;background:var(--blue-bg);padding:14px;border-radius:12px;margin:12px 0;}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;}
+  .stepflow{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:stretch;gap:6px;margin-top:16px;}
+  .stepflow .arr{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--hint);}
+  .stepbox{border-radius:14px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;border:2px solid;}
+  .stepbox .badge{font-size:15px;font-weight:800;letter-spacing:.04em;padding:3px 14px;border-radius:12px;margin-bottom:10px;}
+  .stepbox h3{margin:0 0 8px;font-size:23px;line-height:1.3;}
+  .stepbox p{margin:0;font-size:17px;line-height:1.55;color:var(--muted);}
+  .stepbox .act{font-family:"DM Mono","Consolas",monospace;font-size:14px;background:#0f172a;color:#7dd3fc;padding:4px 11px;border-radius:6px;margin-top:10px;}
+  .ba{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:8px;margin-top:14px;}
+  .ba .arrow{text-align:center;font-size:28px;color:var(--blue-mid);font-weight:800;}
+  .ba .box{border-radius:12px;padding:16px 20px;font-size:19px;line-height:1.65;}
+  .ba .bad{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  .ba .good{background:var(--green-bg);border:1px solid #86efac;color:#065f46;}
+  .ba .lab{font-weight:800;font-size:16px;display:block;margin-bottom:5px;}
+  .maillink{color:#1d4ed8;text-decoration:underline;font-weight:700;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:17px;line-height:1.55;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;
+    background:var(--blue-mid);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .steplist li:last-child{border-bottom:none;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  /* ===== Power Automate アクションカード風 ===== */
+  .paact{background:#fff;border:1px solid #d7dde3;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);overflow:hidden;}
+  .paact .pahdr{display:flex;align-items:center;gap:10px;padding:11px 16px;background:#faf9f8;border-bottom:1px solid #e5e7eb;}
+  .paact .paicon{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#0b5cab,#3b82c4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 30px;}
+  .paact .patitle{font-size:18px;font-weight:700;color:#242424;}
+  .paact .pabody{padding:12px 16px 16px;}
+  .pafield{margin-bottom:11px;}
+  .pafield .lbl{font-size:14px;font-weight:600;color:#3b3a39;margin-bottom:4px;display:block;}
+  .pafield .lbl b{color:#a4262c;font-weight:700;}
+  .pafield .inp{border:1px solid #b3b0ad;border-bottom:2px solid #0f6cbd;border-radius:2px;padding:8px 12px;font-size:16px;color:#242424;background:#fff;min-height:20px;}
+  .pafield .inp.ph{color:#8a8886;}
+  .pafield .inp.dd{display:flex;justify-content:space-between;align-items:center;}
+  .pafield .inp.dd::after{content:'⌄';color:#605e5c;font-size:20px;line-height:.6;}
+  .pafield .tok{display:inline-block;background:#eef6fc;border:1px solid #b6d7f2;color:#0f6cbd;border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600;}
+  .padrop{border:1px solid #b3b0ad;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);overflow:hidden;background:#fff;}
+  .padrop div{padding:9px 14px;font-size:15px;color:#242424;border-bottom:1px solid #f0f0f0;}
+  .padrop div.sel{background:#eef6fc;font-weight:700;color:#0f6cbd;}
+  .padrop div:last-child{border-bottom:none;}
+  /* ===== Teams 承認アダプティブカード風 ===== */
+  .appcard{background:#fff;border:1px solid #e1dfdd;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.10);overflow:hidden;max-width:560px;}
+  .appcard .achdr{display:flex;align-items:center;gap:9px;padding:10px 16px;border-bottom:1px solid #eee;}
+  .appcard .acic{width:26px;height:26px;border-radius:6px;background:#0f7b8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .appcard .actag{font-size:14px;font-weight:700;color:#0f7b8a;}
+  .appcard .acname{margin-left:auto;font-size:13px;color:#8a8886;}
+  .appcard .acttl{padding:12px 16px 4px;font-size:19px;font-weight:800;color:#242424;line-height:1.35;}
+  .appcard .acgrid{padding:4px 16px 8px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px;}
+  .appcard .acgrid .k{color:#8a8886;font-weight:600;}
+  .appcard .acgrid .v{color:#242424;}
+  .appcard .acgrid .v a{color:#0f6cbd;text-decoration:underline;}
+  .appcard .accmt{margin:2px 16px 10px;border:1px solid #c8c6c4;border-radius:4px;padding:8px 10px;font-size:14px;color:#a19f9d;}
+  .appcard .acbtns{display:flex;gap:10px;padding:0 16px 16px;}
+  .appcard .acbtn{border-radius:4px;padding:9px 0;font-size:16px;font-weight:700;text-align:center;flex:1;}
+  .appcard .acbtn.ok{background:#0f7b8a;color:#fff;}
+  .appcard .acbtn.no{background:#fff;color:#a4262c;border:1px solid #a4262c;}
+  .appcard .acbtn.info{background:#fff;color:#8a5a00;border:1px solid #caa04a;}
+  /* ===== メール風カード ===== */
+  .mail{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .mail .mhdr{background:#f3f6fb;padding:11px 18px;border-bottom:1px solid var(--border);font-size:16px;color:var(--muted);}
+  .mail .mhdr .mfrom{font-weight:800;color:#0f172a;}
+  .mail .msub{padding:12px 18px 4px;font-size:20px;font-weight:800;color:#9f1239;}
+  .mail .mbody{padding:6px 18px 16px;font-size:19px;line-height:1.75;color:var(--text);}
+  /* ===== 並列分岐図 ===== */
+  .par{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px;}
+  .parcol{border:2px solid;border-radius:14px;padding:14px 16px;}
+  .parcol .ph{font-size:17px;font-weight:800;padding:3px 12px;border-radius:12px;display:inline-block;margin-bottom:8px;color:#fff;}
+  .parcol .st{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:16px;line-height:1.4;}
+  .parcol .st b{color:#0f172a;}
+  .parcol .st .a{font-family:"DM Mono","Consolas",monospace;font-size:12px;color:#0f6cbd;display:block;}
+  .parcol .dn{text-align:center;color:#94a3b8;font-size:15px;margin:-2px 0 6px;}
+  /* 密なスライド微調整 */
+  #s2 .introrow{margin:2px 0 8px;}
+  #s2 .introrow .illus{max-height:114px;}
+  #s2 .introrow p{font-size:20px;line-height:1.7;}
+  #s2 .cards-2{margin-top:12px;}
+  #s2 .card{padding:15px 24px;}
+  #s2 .callout{margin-top:10px;padding:13px 22px;}
+  #s11 .cards-2{margin-top:12px;}
+  #s11 .card{padding:14px 20px;}
+  #s11 .paact .pabody{padding:10px 14px 12px;}
+  #s11 .pafield{margin-bottom:9px;}
+  #s11 .callout{margin-top:12px;padding:13px 22px;}
+  #s14 .code-block{font-size:14px;margin:6px 0;}
+  #s14 .callout{padding:10px 18px;font-size:18px;line-height:1.6;}
+  #s14 .cards-2{margin-top:8px;}
+  #s14 .card{padding:13px 18px;}
+  #s14 .card h3{font-size:22px;margin-bottom:6px;}
+  #s14 .card p{font-size:15px;}
+  #s14 .padrop{margin:6px 0;}
+  #s14 .padrop div{padding:7px 12px;font-size:14px;}
+  #s16 .cards-3{margin-top:10px;gap:16px;}
+  #s16 .card{padding:13px 18px;}
+  #s16 .card .ico{font-size:32px;margin-bottom:4px;}
+  #s16 .card h3{margin-bottom:6px;}
+  #s16 .card p{font-size:16px;line-height:1.5;}
+  #s16 .callout{margin-top:12px;padding:13px 22px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 18</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before you start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Before we begin</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 18 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Today's 3 goals</a></li>
+    <li><a href="#s8"><span class="n">08</span>The problem</a></li>
+    <li><a href="#s9"><span class="n">09</span>The big picture</a></li>
+    <li><a href="#s10"><span class="n">10</span>★ What's an approval action?</a></li>
+    <li><a href="#s11"><span class="n">11</span>★ "Split" request and wait</a></li>
+    <li><a href="#s12"><span class="n">12</span>★ Remind in parallel</a></li>
+    <li><a href="#s13"><span class="n">13</span>★ Branch on outcome &amp; escalate</a></li>
+    <li><a href="#s14"><span class="n">14</span>★ Going further (smarter)</a></li>
+    <li><a href="#s15"><span class="n">15</span>★ Let's build it together</a></li>
+    <li><a href="#s16"><span class="n">16</span>Use cases</a></li>
+    <li><a href="#s17"><span class="n">17</span>⚠️ Things to watch</a></li>
+    <li><a href="#s18"><span class="n">18</span>Wrap-up &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 18 Slides</h1>
+  <div>Thu, Jul 9, 2026 20:15– / Approval escalation — the flow chases stalled approvals and sends them up</div>
+</div>
+
+<!-- ===== S1: 20:15 START ===== -->
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 18</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 18 / Vol.18</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--blue-mid);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:var(--blue-text);font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:36px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 18 | Approval escalation ✅🔔</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">We'll start in just a moment ☕</p>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<!-- ===== S2: 事前準備 ===== -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18</div><h1 class="slide-title">Before we start <small>(just sign in)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_businessman.png" alt="">
+      <p style="font-size:21px;color:var(--muted);margin:0;line-height:1.75;">Today we build an <strong>approval flow</strong> together. It shows <strong>Approve / Reject buttons</strong> for a request, and if it's ignored it <strong>sends reminders automatically, then escalates to a higher manager if it's still stuck</strong>. We <strong>create the request list on the spot</strong>, so no prep needed. Approvals use a <strong>standard connector = no premium</strong>.</p>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num">1</div><h3>Sign in to Power Automate</h3><p>Open <span class="pathpill">make.powerautomate.com</span> and sign in. Today we build <strong>one flow from scratch</strong>.</p></div>
+      <div class="card green"><div class="num">2</div><h3>Approvals work out of the box</h3><p>Approvals is a <strong>standard connector</strong>. In the default environment, <strong>no setup needed</strong>. Watching only is fine.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px;"><strong>📥 Today's goal:</strong> build one flow yourself that <strong>chases a request stuck waiting for approval, and passes it up if it stays ignored</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S3: PA45とは？ ===== -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45? </h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p>No long training. <strong>Just the essentials</strong>, so you learn fast. You can use one flow the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Practical hands-on</h3><p>Not just lectures. <strong>Build on the spot</strong> and learn skills you can use. Watching only is welcome too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Build together</h3><p>Building <strong>from scratch together</strong> helps you understand how it works. Once you see why it works, you can adapt it yourself.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No Power Automate experience needed! Take home one "I did it!" today.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S4: 講師自己紹介（Haru） ===== -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA/Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG"; speaks at external communities</li>
+          <li style="margin-bottom:16px;">📱 Regularly posts beginner Power Automate tips on X</li>
+          <li>🕐 Hosts PA45 (a 45-min "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's create some "I did it!" moments together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S5: ご参加にあたって ===== -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Before we start <small>(rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn comfortably</h3><ul><li>No insults or inappropriate remarks</li><li>Let's respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>Recording</h3><ul><li>To be posted on YouTube later</li><li>Join anonymously to hide your name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Chat freely</h3><ul><li>"Done!" messages are very welcome</li><li>Small questions are OK</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output makes it stick</h3><p>Post with <strong>#PA45</strong>! Anything you noticed or found handy is OK.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners welcome</h3><p>🚫 No hard jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S6: 第18回タイトル ===== -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">Power Automate for Beginners</div><h1 class="slide-title">Vol.18 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Approval actions</span><span class="pill alt">Parallel branches</span><span class="pill alt">Escalation</span><span class="pill alt">No premium</span></div>
+    <h1>Session 18: Approval escalation<br>The flow chases stalled approvals and "sends them up"</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Approval actions × parallel branches — send an approval request, remind automatically if ignored, and pass it up if it's still stuck</dd></dl>
+      <dl><dt>Target</dt><dd>For people whose approvals "stall when ignored" / who want to go beyond basic approve/reject (no knowledge needed)</dd></dl>
+      <dl><dt>Time</dt><dd>Explanation + building together, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:46px;bottom:20px;height:190px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S7: 今日やること（3つ） ===== -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18</div><h1 class="slide-title">Today's plan <small>(just 3 things)</small></h1><div class="concept-dot">Agenda</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="num">1</div><div class="ico">✅</div><h3>Show approval buttons</h3><p>An <strong>approval action</strong> delivers <strong>Approve / Reject buttons</strong> to the approver's Teams / Outlook automatically.</p></div>
+      <div class="card purple"><div class="num">2</div><div class="ico">🔀</div><h3>Split request and wait</h3><p>Splitting into <strong>Create an approval → Wait for an approval</strong> lets you <strong>run another path while waiting</strong>.</p></div>
+      <div class="card green"><div class="num">3</div><div class="ico">🔔</div><h3>Remind → send it up</h3><p>Watch <strong>in parallel</strong> for "no reply after X days?", then <strong>remind → if still ignored, go to the manager's boss</strong>.</p></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>🎯 Today's motto:</strong> "<strong>Don't let approvals stall.</strong>" — the flow gets people to click, and has a way out when they don't.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S8: こんな困りごと ===== -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18 / Intro</div><h1 class="slide-title">Sound familiar? <small>— approval headaches</small></h1><div class="concept-dot">Why</div></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_search.png" alt="">
+      <p style="margin:0;color:var(--muted);">"Is that request approved yet…?" "It's awkward to chase…" The approver is busy and <strong>requests sit for days</strong>. You can build basic <strong>approve/reject</strong>, but <strong>"when it's ignored" is left untouched</strong> — today the flow handles that.</p>
+    </div>
+    <div class="cards-3">
+      <div class="card"><h3 style="color:#991b1b;">Approver forgets</h3><p>The request arrived but gets buried and sits for days.</p></div>
+      <div class="card"><h3 style="color:#92400e;">Chasing or escalating is awkward</h3><p>"Is it done yet?" or "I'll ask your boss" causes friction when a person does it.</p></div>
+      <div class="card green"><h3 style="color:#15803d;">So: auto reminders &amp; escalation</h3><p><strong>The flow</strong> gently reminds, and if still stuck, <strong>passes it up</strong>.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>🎯 Today's goal:</strong> <strong>Approve/Reject buttons</strong> + <strong>reminders and a way out when ignored</strong>. Take home <strong>approvals that don't stall</strong> in 45 min.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S9: 仕組みの全体像 ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18</div><h1 class="slide-title">The big picture <small>— request, then watch while waiting</small></h1><div class="concept-dot">Overview</div></div>
+  <div class="slide-body">
+    <div class="stepflow" style="grid-template-columns:1fr 26px 1fr 26px 1.25fr 26px 1fr;">
+      <div class="stepbox" style="border-color:#2a7dd4;background:var(--blue-bg);">
+        <div class="badge" style="background:#2a7dd4;color:#fff;">① Start</div>
+        <h3>📝 A request arrives</h3><p>Starts when an entry lands in Forms or the request list</p><span class="act">Trigger</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#0f7b8a;background:#e6f4f6;">
+        <div class="badge" style="background:#0f7b8a;color:#fff;">② Request</div>
+        <h3>✅ Create an approval</h3><p>Send the approval request to the manager and move on without waiting</p><span class="act">Create an approval</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#7c3aed;background:#f5f3ff;">
+        <div class="badge" style="background:#7c3aed;color:#fff;">③ Watch in parallel</div>
+        <h3>🔀 Wait / remind</h3><p>One side waits for the outcome, the other watches for neglect</p><span class="act">Parallel branch</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#dc2626;background:#fff1f2;">
+        <div class="badge" style="background:#dc2626;color:#fff;">④ Finish</div>
+        <h3>🔔 Branch / escalate</h3><p>Branch on the outcome; escalate if ignored</p><span class="act">Condition</span></div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card blue" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>🧩 Approvals is a standard connector</strong><br>No premium. Works right away in the default environment.</p></div>
+      <div class="card purple" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>🔑 The key is ② and ③</strong><br>Splitting request (create) and wait lets reminders run while waiting.</p></div>
+      <div class="card green" style="padding:13px 20px;"><p style="font-size:17px;line-height:1.55;"><strong>🔁 Build once, runs every time</strong><br>After that, reminders and the way out are automatic for every request.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>The job: "request → watch while waiting → finish".</strong> The "parallel" in ③ is what takes you a step beyond a basic approval flow.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S10: ★ 承認アクションって？ ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ① APPROVALS</div><h1 class="slide-title">What's an approval action? <small>— buttons reach the approver</small></h1><div class="concept-dot">Approvals</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1.05fr 1fr;">
+      <div class="card blue" style="padding:18px 22px;"><h3 style="margin-bottom:8px;">What approval actions do</h3>
+        <p style="font-size:19px;">Send an approval request and <strong>Approve / Reject buttons</strong> arrive in the approver's <strong>Outlook email, Teams and Approvals center</strong>; the flow branches on what they click.</p>
+        <ul class="check" style="font-size:18px;margin-top:8px;">
+          <li>Actions: <strong>Start and wait for an approval</strong> / <strong>Create an approval</strong></li>
+          <li>Approval types: <strong>Approve/Reject, Custom responses, Sequential</strong>, etc.</li>
+          <li><strong>Standard connector</strong> (no premium)</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:14px;color:var(--hint);font-weight:700;margin-bottom:6px;">▼ The card that arrives in the approver's Teams (sample)</div>
+        <div class="appcard">
+          <div class="achdr"><span class="acic">✔</span><span class="actag">Approval</span><span class="acname">Power Automate</span></div>
+          <div class="acttl">Please approve this expense request</div>
+          <div class="acgrid">
+            <span class="k">Requested by</span><span class="v">Taro Tanaka</span>
+            <span class="k">Details</span><span class="v">Travel costs ¥12,800 (July)</span>
+            <span class="k">Item link</span><span class="v"><a>Open request details</a></span>
+          </div>
+          <div class="accmt">Add a comment (optional)</div>
+          <div class="acbtns"><div class="acbtn ok">Approve</div><div class="acbtn no">Reject</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Key point:</strong> approvers <strong>don't need to open any app</strong> — they <strong>just click a button right there</strong> on the email or Teams card. The result (approve/reject) goes straight back to the flow.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S11: ★ 依頼と待機を分ける ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ② CREATE + WAIT</div><h1 class="slide-title">"Split" request and wait <small>— today's key point</small></h1><div class="concept-dot">Create / Wait</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.05fr;">
+      <div>
+        <div style="font-size:14px;color:var(--hint);font-weight:700;margin-bottom:6px;">▼ Settings for the 「承認を作成」 (Create an approval) action (sample)</div>
+        <div class="paact">
+          <div class="pahdr"><span class="paicon">✔</span><span class="patitle">Create an approval</span></div>
+          <div class="pabody">
+            <div class="pafield"><span class="lbl">承認の種類 (Approval type) <b>*</b></span><div class="inp dd">Approve/Reject - First to respond</div></div>
+            <div class="pafield"><span class="lbl">タイトル (Title) <b>*</b></span><div class="inp">Please approve this expense request</div></div>
+            <div class="pafield"><span class="lbl">割り当て先 (Assigned to) <b>*</b></span><div class="inp"><span class="tok">Manager's email</span></div></div>
+            <div class="pafield" style="margin-bottom:0;"><span class="lbl">詳細 (Details)</span><div class="inp ph">Request from <span class="tok">Requester</span> …</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card purple" style="padding:18px 22px;"><h3 style="margin-bottom:8px;">Why "split" it?</h3>
+        <p style="font-size:19px;">The basic <strong>「開始して承認を待機」 (Start and wait for an approval)</strong> <strong>just waits</strong> until a result comes. If ignored, you can do nothing.</p>
+        <div class="ba" style="grid-template-columns:1fr;gap:8px;margin-top:10px;">
+          <div class="box good" style="padding:12px 16px;font-size:18px;"><span class="lab">Split it and…</span><strong>Create an approval</strong> sends the request first, and <strong>Wait for an approval</strong> receives the result. In <strong>the time between</strong>, another path can send reminders.</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Remember:</strong> "Create" = <strong>post the request</strong> / "Wait" = <strong>receive the reply</strong>. The next page makes good use of the <strong>gap</strong> between posting and the reply.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S12: ★ 並列でリマインド ===== -->
+<section class="slide" id="s12">
+  <span class="slide-num">12 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ③ PARALLEL</div><h1 class="slide-title">Remind in parallel <small>— watch while waiting</small></h1><div class="concept-dot">Parallel branch</div></div>
+  <div class="slide-body">
+    <p style="margin:0 0 2px;font-size:19px;color:var(--muted);">Put a <strong>parallel branch</strong> after Create an approval and run 2 paths at once.</p>
+    <div class="par">
+      <div class="parcol" style="border-color:#0f7b8a;">
+        <span class="ph" style="background:#0f7b8a;">Path A: wait for the result</span>
+        <div class="st"><b>Wait for an approval</b><span class="a">承認を待機</span></div>
+        <div class="dn">↓ When approve/reject comes back…</div>
+        <div class="st">Act on the result (next page)</div>
+      </div>
+      <div class="parcol" style="border-color:#dc2626;">
+        <span class="ph" style="background:#dc2626;">Path B: watch for neglect</span>
+        <div class="st"><b>Delay</b>: wait 3 days<span class="a">遅延</span></div>
+        <div class="dn">↓ Still waiting for approval?</div>
+        <div class="st"><b>Send a reminder</b>: to the approver, "Looks like this is still pending"<span class="a">Email / Teams</span></div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>Key point:</strong> if the approval comes back first, B's reminder isn't needed. If B finds "ignored for 3 days", it moves to <strong>escalation on the next page</strong>. Because it's <strong>parallel</strong>, you can remind while waiting.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S13: ★ 結果で分岐＆エスカレーション ===== -->
+<section class="slide" id="s13">
+  <span class="slide-num">13 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ④ OUTCOME + ESCALATE</div><h1 class="slide-title">Branch on outcome &amp; escalate <small>— approve/reject, and a way out</small></h1><div class="concept-dot">Outcome</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1fr;">
+      <div class="card"><h3 style="margin-bottom:6px;">Branch on the result</h3>
+        <p style="font-size:18px;">Check the <strong>Outcome (dynamic content)</strong> of Wait for an approval with a <strong>Condition</strong>.</p>
+        <div class="ba" style="grid-template-columns:1fr;gap:9px;margin-top:8px;">
+          <div class="box good" style="padding:11px 15px;font-size:17px;"><span class="lab">Outcome = Approve</span>Log to SharePoint + tell the requester "Approved🎉"</div>
+          <div class="box bad" style="padding:11px 15px;font-size:17px;"><span class="lab">Outcome = Reject</span>Send it back to the requester as "Rejected (with reason)"</div>
+        </div>
+        <p style="font-size:15px;color:var(--muted);margin:8px 0 0;">* You also get the <strong>comments</strong> on rejection along with the result.</p>
+      </div>
+      <div class="card yellow"><h3 style="margin-bottom:6px;">Still ignored? "Send it up"</h3>
+        <p style="font-size:18px;">If it's still stuck after Path B's reminder, go <strong>one level up</strong>.</p>
+        <ul class="check" style="font-size:17px;">
+          <li>Re-send with the manager's boss as <strong>Assigned to</strong></li>
+          <li>Or notify the boss: <strong>"The approval for X is stuck"</strong></li>
+        </ul>
+        <div class="callout red" style="margin:10px 0 0;padding:11px 15px;font-size:16px;"><strong>That's escalation.</strong> The awkward "sending it up" is done calmly by the flow.</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Tip:</strong> put the <strong>requester name, details and days stuck</strong> into the message with dynamic content, so the boss gets the situation at a glance.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S14: ★ 発展形 ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Going further / NEXT STEP</div><h1 class="slide-title">Smarter <small>— more buttons / route in order (watch only today)</small></h1><div class="concept-dot">For the future</div></div>
+  <div class="slide-body">
+    <div class="callout blue" style="margin-top:0;"><strong>This is the "next step".</strong> Just changing the approval type makes approval flows much more practical. No hands-on today — just add to your toolbox.</div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card purple" style="padding:18px 22px;"><h3 style="margin-bottom:8px;">① Custom responses (your own buttons)</h3>
+        <p style="font-size:18px;">Not just approve/reject — show <strong>buttons you define</strong>.</p>
+        <div class="padrop" style="margin:8px 0;">
+          <div class="sel">Custom Responses - Wait for one response</div>
+          <div>Approve</div><div>Reject</div><div>Need more info</div>
+        </div>
+        <p style="font-size:15px;color:var(--muted);margin:0;">Just add wording to 「応答オプション項目」 (Response options). You can build <strong>"conditional approval" and "send back"</strong>.</p>
+      </div>
+      <div class="card" style="padding:18px 22px;"><h3 style="margin-bottom:8px;">② Sequential approval (route in order)</h3>
+        <p style="font-size:18px;">Set the approval type to <strong>「順次承認」 (Sequential Approval)</strong> to route <strong>one person at a time</strong>, like <strong>section manager → department head</strong>.</p>
+        <div class="code-block" style="font-size:15px;margin:8px 0;"><span class="cm"># Approval type</span>
+<span class="key">承認の種類</span> : <span class="str">順次承認</span>
+<span class="key">割り当て先</span> : section manager ; department head <span class="cm">(routed in this order)</span></div>
+        <p style="font-size:15px;color:var(--muted);margin:0;">The next person gets it only after the previous one approves. Perfect for multi-step sign-offs.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Getting today's basic version working is enough.</strong> When you want "more buttons" or "in order", just change the <strong>approval type</strong> — remember this 👍</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S15: ★ いっしょにやってみよう ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">15 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ HANDS-ON</div><h1 class="slide-title">Let's build it together <small>— the full walk-through</small></h1><div class="concept-dot">Let's build</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card"><ul class="check" style="font-size:21px;">
+        <li><strong>①</strong> New flow → trigger is <strong>manual</strong> (or the request list)</li>
+        <li><strong>②</strong> <strong>「承認を作成」 (Create an approval)</strong>: type = Approve/Reject, title, Assigned to = yourself</li>
+        <li><strong>③</strong> Then add a <strong>parallel branch</strong> (split into 2)</li>
+        <li><strong>④</strong> Path A: add <strong>「承認を待機」 (Wait for an approval)</strong></li>
+      </ul></div>
+      <div class="card"><ul class="check" style="font-size:21px;">
+        <li><strong>⑤</strong> Path B: <strong>Delay</strong> → <strong>reminder email</strong></li>
+        <li><strong>⑥</strong> After A, a <strong>Condition</strong>: <strong>Outcome = Approve?</strong></li>
+        <li><strong>⑦</strong> Yes = approved email / No = rejected email</li>
+        <li><strong>⑧</strong> <strong>Test</strong> → click the approve button yourself to check🎉 → post to #PA45</li>
+      </ul></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>⚠️ Watch out:</strong> (1) Assigned to takes an <strong>email address</strong> (start with yourself). (2) Compare <strong>the 「結果」 (Outcome) dynamic content</strong> with "Approve". (3) The first time, you may <strong>wait a bit while the database is set up</strong> (usually instant in the default environment).</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S16: 活用事例（応用） ===== -->
+<section class="slide" id="s16">
+  <span class="slide-num">16 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18</div><h1 class="slide-title">Use cases <small>— "approvals that don't stall" work anywhere</small></h1><div class="concept-dot">Use cases</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🧾</div><h3 style="font-size:20px;">Request &amp; purchase approvals</h3><p>Change the approver by amount; auto-escalate if ignored.</p></div>
+      <div class="card green"><div class="ico">🏖️</div><h3 style="font-size:20px;">Leave &amp; overtime requests</h3><p>The manager approves with one click. Reminders if it sits.</p></div>
+      <div class="card yellow"><div class="ico">📄</div><h3 style="font-size:20px;">Contract &amp; document reviews</h3><p>Custom responses "Approve / Needs changes / Reject" handle send-backs too.</p></div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card"><div class="ico">🧑‍💼</div><h3 style="font-size:20px;">Multi-level sign-off</h3><p>Sequential approval: section manager → department head → division head.</p></div>
+      <div class="card"><div class="ico">🛠️</div><h3 style="font-size:20px;">Work &amp; change approvals</h3><p>Approve equipment changes or pre-release checks, with a record kept.</p></div>
+      <div class="card"><div class="ico">💳</div><h3 style="font-size:20px;">Expense claims</h3><p>Notify accounting when approved; send back with reasons when rejected.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>The common thread: include a human "approval" without stalling.</strong> Learn today's pattern (request → watch in parallel → branch on outcome) and you can build <strong>all kinds of approval flows</strong> just by swapping the content.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S17: ⚠️ 使うときの注意 ===== -->
+<section class="slide" id="s17">
+  <span class="slide-num">17 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 18 / Important</div><h1 class="slide-title">Things to watch <small>— keep these in mind</small></h1><div class="concept-dot">Cautions</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card"><div class="ico">🙇</div><h3 style="font-size:24px;color:#991b1b;">Don't over-remind</h3><p>Remind <strong>once after X days</strong>. Daily reminders backfire. Keep the wording soft, like <strong>"when you have a moment"</strong>.</p></div>
+      <div class="card"><div class="ico">👤</div><h3 style="font-size:24px;color:#92400e;">Plan for absent approvers</h3><p>Set an <strong>escalation target</strong> or <strong>delegate</strong> so it doesn't stall when someone is off.</p></div>
+      <div class="card green"><div class="ico">🧪</div><h3 style="font-size:24px;color:#15803d;">Try it yourself first</h3><p>Don't send to your boss right away. <strong>Assign it to yourself</strong>, check approve/reject and reminders, then go live.</p></div>
+    </div>
+    <div class="callout red" style="margin-top:auto;"><strong>Motto:</strong> approval flows should <strong>"not stall, but not rush people either"</strong>. Because a human decision is involved, add a little <strong>consideration for the other person</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S18: クロージング＆アンケート ===== -->
+<section class="slide anchor" id="s18">
+  <span class="slide-num">18 / 18</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Great work! <small>— please fill in the survey</small></h1></div>
+  <div class="slide-body">
+    <div class="pull-quote" style="background:rgba(255,255,255,.6);font-size:26px;padding:18px;">✅🔔 Approvals tend to "stall" — but from today, the flow does the chasing and the escalating!</div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3>📝 Please fill in the survey</h3>
+        <p style="margin:0 0 12px;">It takes 2 minutes. Respondents get a <strong>participation badge</strong> 🏅 Comments and "this part was confusing" are very welcome. It helps make the next session better.</p>
+        <p style="margin:0;font-size:22px;">▶ <a class="maillink" href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank">Answer the survey</a></p>
+      </div>
+      <div class="card blue"><h3>📚 Review &amp; book the next one</h3>
+        <p style="margin:0 0 10px;font-size:20px;">📚 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/" target="_blank">Participant site (all session slides)</a></p>
+        <p style="margin:0 0 10px;font-size:20px;">🌐 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/slides/vol-18/" target="_blank">Today's slides (for review)</a></p>
+        <p style="margin:0;font-size:20px;">📅 <a class="maillink" href="https://powerautomate-create.connpass.com/" target="_blank">Check the next session</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;color:#78350f;font-weight:700;margin-top:auto;line-height:1.5;">
+      <div style="font-size:25px;">From tomorrow, today's flow will chase approvals for you ✅</div>
+      <div style="font-size:22px;margin-top:6px;">See you next time — let's make another "I did it!" together 😊</div>
+    </div>
+  </div>
+  <img class="deco" src="assets/irasutoya_businessman.png" alt="" style="left:34px;bottom:24px;height:150px;">
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+
+<script>
+  var toc=document.getElementById('toc');
+  var toggle=document.getElementById('tocToggle');
+  toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var slides=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){var y=window.scrollY+140;var idx=0;
+    for(var i=0;i<slides.length;i++){if(slides[i]&&slides[i].offsetTop<=y)idx=i;}
+    links.forEach(function(a){a.classList.remove('active');});
+    if(links[idx])links[idx].classList.add('active');}
+  window.addEventListener('scroll',onScroll);onScroll();
+  var cur=0;
+  function go(n){cur=Math.max(0,Math.min(slides.length-1,n));
+    if(slides[cur])slides[cur].scrollIntoView({behavior:'smooth'});}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(cur+1);}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(cur-1);}});
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>

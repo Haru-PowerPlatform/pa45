@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA45 Session 19 Slides | Making automation results visible (why, plus a setup that logs savings automatically)</title>
+<style>
+  :root{
+    --blue-bg:#eaf2fc;--blue-mid:#2a7dd4;--blue-text:#14528f;--blue-light:#b8d3ef;
+    --orange:#e06030;--red:#c03520;--surface:#fff;--bg:#f3f6fa;--text:#1f2937;
+    --muted:#475569;--hint:#94a3b8;--border:#e2e8f0;--green-bg:#ecfdf5;--green-text:#065f46;
+    --yellow-bg:#fffbeb;--yellow-text:#92400e;--teal:#0f7b8a;--purple:#7c3aed;
+  }
+  body{margin:0;padding:24px 24px 24px 280px;background:#1a2233;
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--text);font-size:16px;}
+  .deck-header{color:#fff;max-width:1280px;margin:0 auto 24px;font-size:16px;opacity:.85;}
+  .deck-header h1{margin:0 0 4px;font-size:24px;}
+  .toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0f172a;color:#cbd5e1;
+    padding:22px 0;overflow-y:auto;z-index:100;border-right:1px solid #1e293b;box-shadow:4px 0 16px rgba(0,0,0,.3);}
+  .toc-header{padding:0 22px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px;}
+  .toc-header .title{font-size:14px;font-weight:800;color:#fff;}
+  .toc-header .sub{font-size:11px;color:#64748b;margin-top:4px;}
+  .toc ol{list-style:none;padding:0;margin:0;}
+  .toc li a{display:block;padding:9px 22px 9px 18px;color:#cbd5e1;text-decoration:none;font-size:13px;
+    line-height:1.45;border-left:3px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .toc li a:hover{background:#1e293b;color:#fff;}
+  .toc li a.active{background:#1e293b;color:#fff;border-left-color:#2a7dd4;}
+  .toc li a .n{display:inline-block;width:22px;color:#64748b;font-weight:700;font-size:12px;}
+  .toc li a.active .n{color:#2a7dd4;}
+  .toc-toggle{position:fixed;top:10px;left:270px;z-index:101;background:#1e293b;color:#fff;border:none;
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;}
+  body.toc-collapsed{padding-left:24px;}
+  body.toc-collapsed .toc{transform:translateX(-100%);}
+  body.toc-collapsed .toc-toggle{left:10px;}
+  .toc,.toc-toggle{transition:transform .2s,left .2s;}
+  .slide{width:1280px;height:720px;margin:0 auto 28px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);
+    border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .slide-num{position:absolute;top:10px;right:14px;font-size:14px;color:var(--hint);
+    background:rgba(255,255,255,.9);padding:3px 10px;border-radius:12px;z-index:10;}
+  .slide-head{padding:24px 48px 22px;background:linear-gradient(135deg,#14528f 0%,#2a7dd4 100%);
+    color:#fff;border-bottom:4px solid #fbbf24;}
+  .slide-eyebrow{font-size:15px;color:#93c5fd;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .slide-title{font-size:38px;font-weight:800;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.01em;}
+  .slide-title small{font-size:23px;color:rgba(255,255,255,.85);font-weight:600;}
+  .concept-dot{position:absolute;top:30px;right:60px;display:flex;align-items:center;gap:8px;
+    font-size:15px;color:#fbbf24;font-weight:700;}
+  .concept-dot::before{content:'';width:10px;height:10px;border-radius:50%;background:#fbbf24;}
+  .title-slide .slide-head,.anchor .slide-head{background:transparent;color:inherit;border-bottom:none;}
+  .title-slide .slide-eyebrow,.anchor .slide-eyebrow{color:var(--blue-mid);text-transform:none;letter-spacing:0;}
+  .anchor .slide-eyebrow{color:#92400e;}
+  .title-slide .slide-title,.anchor .slide-title{color:var(--text);}
+  .anchor .slide-title{color:#78350f;}
+  .title-slide .slide-title small,.anchor .slide-title small{color:var(--muted);}
+  .slide-body{flex:1;padding:24px 48px 0;display:flex;flex-direction:column;font-size:22px;}
+  .slide-footer{margin-top:auto;padding:14px 48px 18px;display:flex;justify-content:space-between;
+    align-items:center;font-size:14px;color:var(--hint);background:#fff;}
+  .slide-footer .chat-reminder{background:var(--blue-bg);color:var(--blue-text);padding:7px 16px;
+    border-radius:20px;font-weight:600;font-size:14px;}
+  .slide-footer .src{color:#b6becb;font-size:12px;}
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px;}
+  .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:20px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px 28px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .card.blue{background:var(--blue-bg);border-color:rgba(42,125,212,.25);}
+  .card.green{background:var(--green-bg);border-color:rgba(6,95,70,.25);}
+  .card.yellow{background:var(--yellow-bg);border-color:rgba(146,64,14,.25);}
+  .card.purple{background:#f5f3ff;border-color:rgba(124,58,237,.25);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;
+    border-radius:50%;background:var(--blue-mid);color:#fff;font-weight:800;font-size:26px;margin-bottom:12px;}
+  .card .ico{font-size:46px;margin-bottom:10px;display:block;}
+  .card h3{margin:0 0 12px;font-size:26px;font-weight:700;color:var(--text);line-height:1.35;}
+  .card p,.card ul{font-size:21px;line-height:1.8;color:var(--muted);margin:0;}
+  .card ul{padding-left:22px;}.card li{margin-bottom:9px;}
+  code,.code{font-family:"DM Mono","Consolas",monospace;background:#f1f5f9;padding:3px 9px;border-radius:5px;font-size:.94em;color:#0f172a;}
+  .code-block{background:#0f172a;color:#e2e8f0;padding:14px 18px;border-radius:10px;
+    font-family:"DM Mono","Consolas",monospace;font-size:18px;line-height:1.6;margin:12px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+  .code-block .hl{color:#fbbf24;}.code-block .key{color:#7dd3fc;}.code-block .str{color:#86efac;}
+  .code-block .br{color:#fca5a5;font-weight:700;}.code-block .cm{color:#64748b;font-size:14px;}
+  .title-slide{background:linear-gradient(135deg,#eaf2fc 0%,#d4e6f7 100%);}
+  .title-slide .badge-row{display:flex;gap:14px;margin-bottom:20px;}
+  .title-slide .pill{background:rgba(255,255,255,.85);color:var(--blue-text);padding:8px 20px;border-radius:22px;font-size:16px;font-weight:700;}
+  .title-slide .pill.alt{background:#fff;color:var(--blue-mid);border:2px solid var(--blue-mid);}
+  .title-slide h1{font-size:42px;font-weight:800;line-height:1.18;color:var(--blue-text);margin:0 0 20px;letter-spacing:-.02em;}
+  .title-slide .lead{font-size:21px;color:var(--muted);margin:0 0 22px;line-height:1.6;}
+  .meta-table{background:rgba(255,255,255,.7);border-left:5px solid var(--blue-mid);padding:16px 26px;border-radius:8px;max-width:1040px;}
+  .meta-table dt{display:inline-block;width:110px;color:var(--blue-mid);font-weight:700;font-size:18px;}
+  .meta-table dd{display:inline;margin:0;font-size:20px;color:var(--text);}
+  .meta-table dl{margin:11px 0;}
+  ul.check{padding:0;list-style:none;}
+  ul.check li{padding-left:34px;position:relative;font-size:22px;line-height:1.8;margin-bottom:12px;color:var(--text);}
+  ul.check li::before{content:'✓';position:absolute;left:4px;top:0;color:var(--blue-mid);font-weight:800;font-size:22px;}
+  ul.cross li::before{content:'✕';color:var(--red);}
+  .callout{background:var(--yellow-bg);border-left:6px solid #f59e0b;padding:18px 26px;border-radius:6px;
+    font-size:22px;line-height:1.75;color:#78350f;margin:12px 0;}
+  .callout strong{color:#78350f;}
+  .callout.blue{background:var(--blue-bg);border-left-color:#2a7dd4;color:#14528f;}
+  .callout.blue strong{color:#14528f;}
+  .callout.green{background:var(--green-bg);border-left-color:#059669;color:#065f46;}
+  .callout.green strong{color:#065f46;}
+  .callout.red{background:#fff1f2;border-left-color:#e11d48;color:#9f1239;}
+  .callout.red strong{color:#9f1239;}
+  .anchor{background:linear-gradient(135deg,#fde68a 0%,#fcd34d 100%);}
+  .haru-img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(42,125,212,.3);}
+  .opening-bar{background:var(--blue-mid);color:#fff;padding:12px 48px;display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+  .pull-quote{font-size:22px;font-weight:700;color:var(--blue-text);text-align:center;background:var(--blue-bg);padding:14px;border-radius:12px;margin:12px 0;}
+  .pathpill{display:inline-block;background:#0f172a;color:#fbbf24;font-family:"DM Mono","Consolas",monospace;font-weight:700;padding:4px 12px;border-radius:8px;font-size:16px;}
+  .stepflow{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:stretch;gap:6px;margin-top:16px;}
+  .stepflow .arr{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--hint);}
+  .stepbox{border-radius:14px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;border:2px solid;}
+  .stepbox .badge{font-size:15px;font-weight:800;letter-spacing:.04em;padding:3px 14px;border-radius:12px;margin-bottom:10px;}
+  .stepbox h3{margin:0 0 8px;font-size:23px;line-height:1.3;}
+  .stepbox p{margin:0;font-size:17px;line-height:1.55;color:var(--muted);}
+  .stepbox .act{font-family:"DM Mono","Consolas",monospace;font-size:14px;background:#0f172a;color:#7dd3fc;padding:4px 11px;border-radius:6px;margin-top:10px;}
+  .ba{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:8px;margin-top:14px;}
+  .ba .arrow{text-align:center;font-size:28px;color:var(--blue-mid);font-weight:800;}
+  .ba .box{border-radius:12px;padding:16px 20px;font-size:19px;line-height:1.65;}
+  .ba .bad{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;}
+  .ba .good{background:var(--green-bg);border:1px solid #86efac;color:#065f46;}
+  .ba .lab{font-weight:800;font-size:16px;display:block;margin-bottom:5px;}
+  .maillink{color:#1d4ed8;text-decoration:underline;font-weight:700;}
+  .steplist{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steplist li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:17px;line-height:1.55;border-bottom:1px dashed var(--border);}
+  .steplist li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;
+    background:var(--blue-mid);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .steplist li:last-child{border-bottom:none;}
+  .deco{position:absolute;pointer-events:none;z-index:1;}
+  .illus{display:block;width:auto;}
+  .introrow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin:6px 0 12px;}
+  .introrow .illus{max-height:140px;margin:0 auto;}
+  /* ===== Power Automate アクションカード風 ===== */
+  .paact{background:#fff;border:1px solid #d7dde3;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);overflow:hidden;}
+  .paact .pahdr{display:flex;align-items:center;gap:10px;padding:11px 16px;background:#faf9f8;border-bottom:1px solid #e5e7eb;}
+  .paact .paicon{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#0b5cab,#3b82c4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 30px;}
+  .paact .paicon.sp{background:linear-gradient(135deg,#036c70,#12908a);}
+  .paact .paicon.var{background:linear-gradient(135deg,#7719aa,#9b30c9);}
+  .paact .paicon.sch{background:linear-gradient(135deg,#b25a00,#e0851d);}
+  .paact .patitle{font-size:18px;font-weight:700;color:#242424;}
+  .paact .pabody{padding:12px 16px 16px;}
+  .pafield{margin-bottom:11px;}
+  .pafield .lbl{font-size:14px;font-weight:600;color:#3b3a39;margin-bottom:4px;display:block;}
+  .pafield .lbl b{color:#a4262c;font-weight:700;}
+  .pafield .inp{border:1px solid #b3b0ad;border-bottom:2px solid #0f6cbd;border-radius:2px;padding:8px 12px;font-size:16px;color:#242424;background:#fff;min-height:20px;}
+  .pafield .inp.ph{color:#8a8886;}
+  .pafield .inp.dd{display:flex;justify-content:space-between;align-items:center;}
+  .pafield .inp.dd::after{content:'⌄';color:#605e5c;font-size:20px;line-height:.6;}
+  .pafield .tok{display:inline-block;background:#eef6fc;border:1px solid #b6d7f2;color:#0f6cbd;border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600;}
+  .pafield .tok.fx{background:#fdf2e9;border-color:#f3c99a;color:#b25a00;}
+  .padrop{border:1px solid #b3b0ad;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);overflow:hidden;background:#fff;}
+  .padrop div{padding:9px 14px;font-size:15px;color:#242424;border-bottom:1px solid #f0f0f0;}
+  .padrop div.sel{background:#eef6fc;font-weight:700;color:#0f6cbd;}
+  .padrop div:last-child{border-bottom:none;}
+  /* ===== SharePoint リスト風テーブル ===== */
+  .sptable{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border:1px solid #e1dfdd;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .sptable th{background:#f3f2f1;color:#323130;font-weight:700;text-align:left;padding:10px 16px;border-bottom:1px solid #e1dfdd;font-size:15px;}
+  .sptable td{padding:10px 16px;border-bottom:1px solid #f0f0f0;color:#242424;}
+  .sptable tr:last-child td{border-bottom:none;}
+  .sptable .new td{background:#eef6fc;font-weight:700;}
+  .sptable .num{text-align:right;font-variant-numeric:tabular-nums;}
+  /* ===== KPI 帯（ダッシュボードの作られ方） ===== */
+  .kpirow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px;}
+  .kpibox{border-radius:12px;padding:14px 18px;color:#fff;}
+  .kpibox .kl{font-size:15px;font-weight:700;opacity:.92;}
+  .kpibox .kf{font-family:"DM Mono","Consolas",monospace;font-size:16px;margin-top:8px;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:6px;line-height:1.4;}
+  /* 密なスライド微調整 */
+  #s2 .introrow{margin:2px 0 8px;}
+  #s2 .introrow .illus{max-height:114px;}
+  #s2 .introrow p{font-size:19px;line-height:1.65;}
+  #s2 .cards-2{margin-top:8px;}
+  #s2 .card{padding:11px 24px;}
+  #s2 .callout{margin-top:6px;padding:9px 22px;}
+  #s7 .cards-3{margin-top:14px;}
+  #s7 .card{padding:16px 22px;}
+  #s7 .card p{font-size:18px;line-height:1.65;}
+  #s7 .card .ico{font-size:38px;margin-bottom:6px;}
+  #s7 .callout{margin-top:auto;}
+  #s9 .stepbox{padding:14px 12px;}
+  #s9 .callout{padding:12px 18px;}
+  #s13 .cards-2{margin-top:12px;}
+  #s13 .card{padding:16px 22px;}
+  #s14 .card{padding:16px 22px;}
+  #s14 .code-block{font-size:15px;margin:8px 0;}
+  #s15 .cards-2{margin-top:8px;}
+  #s15 .paact .pabody{padding:9px 14px 10px;}
+  #s15 .pafield{margin-bottom:7px;}
+  #s15 .pafield .inp{padding:6px 12px;}
+  #s15 .sptable th{padding:7px 14px;}
+  #s15 .sptable td{padding:7px 14px;}
+  #s15 .callout{margin-top:8px;padding:10px 18px;font-size:18px;line-height:1.6;}
+  #s15 .callout.green{margin-top:10px;padding:9px 14px;}
+  #s16 .kpirow{gap:7px;}
+  #s16 .kpibox{padding:9px 16px;}
+  #s16 .kpibox .kl{font-size:14px;}
+  #s16 .kpibox .kf{margin-top:5px;padding:5px 9px;font-size:15px;}
+  #s16 h3{font-size:20px !important;margin-bottom:6px !important;}
+  #s16 img{max-height:408px;object-fit:contain;}
+  #s16 .callout{margin-top:9px;padding:9px 18px;font-size:17px;line-height:1.55;}
+  #s17 .cards-2{margin-top:12px;}
+  #s17 .card{padding:16px 22px;}
+  #s18 .check li{font-size:20px;margin-bottom:9px;}
+  #s18 .callout{padding:14px 22px;}
+  #s19 .cards-3{margin-top:10px;gap:16px;}
+  #s19 .card{padding:13px 18px;}
+  #s19 .card .ico{font-size:32px;margin-bottom:4px;}
+  #s19 .card h3{margin-bottom:6px;}
+  #s19 .card p{font-size:16px;line-height:1.5;}
+  #s19 .callout{margin-top:12px;padding:13px 22px;}
+  /* ===== 実機フローノード（デザイナー風） ===== */
+  .flowmap{display:flex;flex-direction:column;align-items:stretch;}
+  .flownode{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #d7dde3;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 18px;position:relative;overflow:hidden;}
+  .flownode .fnbar{position:absolute;left:0;top:0;bottom:0;width:6px;}
+  .flownode .fnico{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex:0 0 36px;margin-left:4px;}
+  .flownode .fntitle{font-size:20px;font-weight:700;color:#242424;}
+  .flownode.sel{border:2px solid #2563EB;}
+  .flowarrow{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;color:#9aa4b2;}
+  .flowarrow .plus{width:28px;height:28px;border-radius:50%;border:1px solid #c7ccd3;display:flex;align-items:center;justify-content:center;font-size:18px;color:#5b6472;background:#fff;}
+  #s12 .cards-2{margin-top:14px;}
+  #s12 .flownode{padding:11px 16px;}
+  #s12 .flownode .fnico{width:32px;height:32px;flex:0 0 32px;font-size:18px;}
+  #s12 .flownode .fntitle{font-size:18px;}
+  #s12 .flowarrow{height:28px;}
+  #s12 .paact .pabody{padding:9px 14px 11px;}
+  #s12 .pafield{margin-bottom:8px;}
+  #s12 .callout.blue{margin-top:12px;padding:11px 16px;font-size:16px;}
+  #s12 .slide-body>.callout{margin-top:auto;padding:11px 18px;font-size:18px;}
+</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="index.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<nav class="toc" id="toc">
+  <div class="toc-header">
+    <div class="title">📑 Contents — PA45 Session 19</div>
+    <div class="sub">Click to jump</div>
+  </div>
+  <ol>
+    <li><a href="#s1"><span class="n">01</span>20:15 START</a></li>
+    <li><a href="#s2"><span class="n">02</span>Before you start</a></li>
+    <li><a href="#s3"><span class="n">03</span>What is PA45?</a></li>
+    <li><a href="#s4"><span class="n">04</span>About the instructor (Haru)</a></li>
+    <li><a href="#s5"><span class="n">05</span>Before we begin</a></li>
+    <li><a href="#s6"><span class="n">06</span>Session 19 title</a></li>
+    <li><a href="#s7"><span class="n">07</span>Why make it visible</a></li>
+    <li><a href="#s8"><span class="n">08</span>Share it for others to use</a></li>
+    <li><a href="#s9"><span class="n">09</span>Results that log themselves (real example)</a></li>
+    <li><a href="#s10"><span class="n">10</span>Today's 3 tasks</a></li>
+    <li><a href="#s11"><span class="n">11</span>How it fits together</a></li>
+    <li><a href="#s12"><span class="n">12</span>★ The real flow (daily)</a></li>
+    <li><a href="#s13"><span class="n">13</span>★ (1) Set the savings "rate"</a></li>
+    <li><a href="#s14"><span class="n">14</span>★ (2) Run time in Japan time</a></li>
+    <li><a href="#s15"><span class="n">15</span>★ (3) Add a row to a list</a></li>
+    <li><a href="#s16"><span class="n">16</span>★ (4) Visualize in Power BI</a></li>
+    <li><a href="#s17"><span class="n">17</span>★ Going further (production)</a></li>
+    <li><a href="#s18"><span class="n">18</span>★ Let's try it together</a></li>
+    <li><a href="#s19"><span class="n">19</span>Use cases</a></li>
+    <li><a href="#s20"><span class="n">20</span>⚠️ Things to watch</a></li>
+    <li><a href="#s21"><span class="n">21</span>Closing &amp; survey</a></li>
+  </ol>
+</nav>
+<button class="toc-toggle" id="tocToggle" type="button">≡ Contents</button>
+
+<div class="deck-header">
+  <h1>PA45 Session 19 Slides</h1>
+  <div>Thu, Jul 16, 2026 20:15– / Making automation results visible — why show them, and a setup where savings "pile up automatically the more it's used"</div>
+</div>
+
+<!-- ===== S1: 20:15 START ===== -->
+<section class="slide title-slide" id="s1">
+  <span class="slide-num">1 / 21</span>
+  <div class="opening-bar"><span>PA45 — Power Automate 45 | Session 19 / Vol.19</span><span>Online Hands-on</span></div>
+  <div class="slide-body" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="font-size:30px;color:var(--blue-mid);font-weight:800;margin-bottom:4px;">Starting soon</div>
+    <div style="font-size:128px;color:var(--blue-text);font-weight:900;line-height:1;margin:8px 0 4px;letter-spacing:.02em;">20:15 <span style="font-size:56px;">START</span></div>
+    <h1 style="font-size:36px;color:var(--text);font-weight:800;line-height:1.3;margin:20px 0 12px;">Session 19 | Making automation results visible 📊🪙</h1>
+    <p style="font-size:24px;color:var(--muted);margin:0;">We'll start in just a moment ☕</p>
+  </div>
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span style="color:var(--hint);">Copyright © PA45</span></div>
+</section>
+<!-- ===== S2: 事前準備 ===== -->
+<section class="slide" id="s2">
+  <span class="slide-num">2 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19</div><h1 class="slide-title">Before we start <small>(just sign in)</small></h1></div>
+  <div class="slide-body">
+    <div class="introrow">
+      <img class="illus" src="assets/irasutoya_programming.png" alt="">
+      <p style="font-size:23px;color:var(--text);margin:0;line-height:1.8;">Today we build two layers: <strong>"automation" + "a log at the end"</strong>.<br>A flow where <strong>"saved X min" piles up on its own</strong> each time it runs.<br><span style="font-size:17px;color:var(--muted);">Standard connectors only, no premium</span></p>
+    </div>
+    <div class="cards-2">
+      <div class="card blue"><div class="num">1</div><h3>Sign in to Power Automate</h3><p>Open <span class="pathpill">make.powerautomate.com</span> and sign in. Today we build <strong>one flow from scratch</strong>.</p></div>
+      <div class="card green"><div class="num">2</div><h3>Prepare 2 SharePoint lists</h3><p><strong>「回答一覧」 (Responses)</strong> to copy into (Title only), and <strong>「自動化ログ」 (Automation log)</strong> to record into (columns for run time and minutes saved). <strong>Creating them in advance</strong> makes it smoother.</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px;"><strong>📥 Today's goal:</strong> build one setup yourself where <strong>"saved X min" piles up each time the automation runs</strong>, and feel how <strong>efficiency gains become numbers</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S3: PA45とは？ ===== -->
+<section class="slide" id="s3">
+  <span class="slide-num">3 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">INTRODUCTION</div><h1 class="slide-title">What is PA45? </h1><div class="concept-dot">Concept</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;color:var(--blue-text);font-weight:800;font-size:28px;">45-minute hands-on for busy people</div>
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">⏱️</div><h3>Done in 45 min</h3><p>No long training. <strong>Just the essentials</strong>, so you learn fast. You can use one flow the same day.</p></div>
+      <div class="card green"><div class="ico">💻</div><h3>Practical hands-on</h3><p>Not just lectures. <strong>Build on the spot</strong> and learn skills you can use. Watching only is welcome too.</p></div>
+      <div class="card yellow"><div class="ico">👥</div><h3>Build together</h3><p>Building <strong>from scratch together</strong> helps you understand how it works. Once you see why it works, you can adapt it yourself.</p></div>
+    </div>
+    <div style="text-align:center;color:var(--green-text);font-weight:700;margin-top:auto;padding:18px;background:var(--green-bg);border-radius:10px;font-size:23px;">✓ No Power Automate experience needed! Take home one "I did it!" today.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S4: 講師自己紹介（Haru） ===== -->
+<section class="slide" id="s4">
+  <span class="slide-num">4 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">SPEAKER</div><h1 class="slide-title">Power Automate 45 (PA45) </h1><div class="concept-dot">Speaker</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center;margin-top:8px;">
+      <img class="haru-img" src="https://www.automate136.com/wp-content/uploads/2026/04/haru-profile.png" alt="Haru" style="width:280px;height:280px;">
+      <div>
+        <div style="font-size:40px;font-weight:800;color:var(--blue-text);line-height:1.1;">Haru</div>
+        <div style="font-size:23px;color:var(--muted);margin:6px 0 18px;">💻 Power Platform / DX promotion</div>
+        <ul class="check" style="font-size:24px;">
+          <li style="margin-bottom:16px;">🏢 Runs in-house PA/Copilot hands-on courses to drive DX</li>
+          <li style="margin-bottom:16px;">🎤 Runs the Hiroshima community "PLUG"; speaks at external communities</li>
+          <li style="margin-bottom:16px;">📱 Regularly posts beginner Power Automate tips on X</li>
+          <li>🕐 Hosts PA45 (a 45-min "bite-size hands-on") every week</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pull-quote" style="margin-top:auto;font-size:26px;padding:18px;">Let's create some "I did it!" moments together today 😊</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S5: ご参加にあたって ===== -->
+<section class="slide" id="s5">
+  <span class="slide-num">5 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 Online Course</div><h1 class="slide-title">Before we start <small>(rules)</small></h1><div class="concept-dot">Guidelines</div></div>
+  <div class="slide-body">
+    <div class="cards-3">
+      <div class="card blue"><div class="ico">🤝</div><h3>Learn comfortably</h3><ul><li>No insults or inappropriate remarks</li><li>Let's respect each other</li></ul></div>
+      <div class="card green"><div class="ico">🎥</div><h3>Recording</h3><ul><li>To be posted on YouTube later</li><li>Join anonymously to hide your name</li></ul></div>
+      <div class="card yellow"><div class="ico">💬</div><h3>Chat freely</h3><ul><li>"Done!" messages are very welcome</li><li>Small questions are OK</li></ul></div>
+    </div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3 style="color:var(--blue-text);">🖌️ Output makes it stick</h3><p>Post with <strong>#PA45</strong>! Anything you noticed or found handy is OK.</p></div>
+      <div class="card"><h3 style="color:var(--green-text);">🎓 Beginners welcome</h3><p>🚫 No hard jargon / 🚶 We go slowly so no one is left behind.</p></div>
+    </div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S6: 第19回タイトル ===== -->
+<section class="slide title-slide" id="s6">
+  <span class="slide-num">6 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">Power Automate for Beginners</div><h1 class="slide-title">Vol.19 </h1></div>
+  <div class="slide-body">
+    <div class="badge-row"><span class="pill">Forms→auto copy</span><span class="pill alt">Variable (rate)</span><span class="pill alt">Log to SharePoint</span><span class="pill alt">Power BI visuals</span><span class="pill alt">No premium</span></div>
+    <h1>Session 19: Making automation results visible<br>Build a "time piggy bank" that adds X min per run</h1>
+    <div class="meta-table">
+      <dl><dt>Theme</dt><dd>Log the "time saved" each time a flow runs, and show the efficiency gains in Power BI</dd></dl>
+      <dl><dt>Target</dt><dd>For people who can build flows but can't show "so how much does it help?" (no knowledge needed)</dd></dl>
+      <dl><dt>Time</dt><dd>Explanation + building together, about 45 min</dd></dl>
+    </div>
+    <img class="deco" src="assets/irasutoya_robot.png" alt="" style="right:46px;bottom:20px;height:190px;">
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S7: なぜ"見える化"するのか（WHY） ===== -->
+<section class="slide" id="s7">
+  <span class="slide-num">7 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19 / Why</div><h1 class="slide-title">Why make efficiency gains visible? <small>— so it doesn't end at "built it"</small></h1><div class="concept-dot">Why</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:center;gap:4px;margin-top:8px;">
+      <!-- コマ1：自動化で時間が生まれる -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 280 190" style="width:100%;max-width:300px;">
+          <rect x="70" y="70" width="90" height="80" rx="14" fill="#2a7dd4"/>
+          <rect x="86" y="90" width="18" height="14" rx="4" fill="#fff"/>
+          <rect x="126" y="90" width="18" height="14" rx="4" fill="#fff"/>
+          <rect x="92" y="120" width="46" height="8" rx="4" fill="#9cc4f5"/>
+          <rect x="100" y="46" width="30" height="18" rx="6" fill="#14528f"/>
+          <circle cx="115" cy="40" r="5" fill="#fbbf24"/>
+          <rect x="52" y="92" width="14" height="34" rx="7" fill="#2a7dd4"/>
+          <rect x="164" y="92" width="14" height="34" rx="7" fill="#2a7dd4"/>
+          <circle cx="212" cy="80" r="34" fill="#fff" stroke="#0e9f6e" stroke-width="7"/>
+          <line x1="212" y1="80" x2="212" y2="60" stroke="#0e9f6e" stroke-width="6" stroke-linecap="round"/>
+          <line x1="212" y1="80" x2="228" y2="88" stroke="#0e9f6e" stroke-width="6" stroke-linecap="round"/>
+          <text x="212" y="140" text-anchor="middle" font-size="22" font-weight="900" fill="#0e9f6e">+time</text>
+        </svg>
+        <div style="font-size:21px;font-weight:800;color:var(--blue-text);margin-top:4px;">Automation creates time</div>
+      </div>
+      <div style="text-align:center;font-size:34px;color:var(--hint);font-weight:800;">→</div>
+      <!-- コマ2：でも成果が見えない -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 280 190" style="width:100%;max-width:300px;">
+          <circle cx="110" cy="72" r="26" fill="#e5e7eb"/>
+          <path d="M74 150 q36 -44 72 0 z" fill="#e5e7eb"/>
+          <ellipse cx="196" cy="66" rx="46" ry="27" fill="#f3f4f6" stroke="#d1d5db" stroke-width="3"/>
+          <ellipse cx="160" cy="94" rx="12" ry="8" fill="#f3f4f6" stroke="#d1d5db" stroke-width="3"/>
+          <text x="196" y="76" text-anchor="middle" font-size="30" font-weight="900" fill="#9ca3af">?</text>
+          <text x="110" y="80" text-anchor="middle" font-size="24" fill="#6b7280">...</text>
+        </svg>
+        <div style="font-size:21px;font-weight:800;color:#92400e;margin-top:4px;">But the results are invisible</div>
+      </div>
+      <div style="text-align:center;font-size:34px;color:var(--hint);font-weight:800;">→</div>
+      <!-- コマ3：数字にすると伝わる -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 280 190" style="width:100%;max-width:300px;">
+          <rect x="46" y="34" width="188" height="122" rx="12" fill="#fff" stroke="#0e9f6e" stroke-width="4"/>
+          <rect x="70" y="112" width="26" height="30" rx="4" fill="#a7f3d0"/>
+          <rect x="110" y="94" width="26" height="48" rx="4" fill="#57cfa2"/>
+          <rect x="150" y="72" width="26" height="70" rx="4" fill="#0e9f6e"/>
+          <path d="M78 104 L120 84 L160 62 L196 46" fill="none" stroke="#f4c04e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M182 44 L202 40 L196 60 Z" fill="#f4c04e"/>
+          <text x="222" y="120" font-size="26">✨</text>
+          <text x="36" y="120" font-size="26">😊</text>
+        </svg>
+        <div style="font-size:21px;font-weight:800;color:var(--green-text);margin-top:4px;">Put it in numbers and it gets across</div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;text-align:center;font-size:24px;"><strong>Visualizing = the last step that turns effort into results you can talk about.</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S8-NEW: 配って使ってもらう（情景イメージ） ===== -->
+<section class="slide" id="s8">
+  <span class="slide-num">8 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19 / The idea</div><h1 class="slide-title">Share your flow for others to use <small>— one automation saves time for everyone</small></h1><div class="concept-dot">Share</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 52px 1fr 52px 1.3fr;gap:6px;align-items:center;margin-top:4px;">
+      <div style="text-align:center;">
+        <img src="assets/irasutoya_businessman.png" alt="" style="height:168px;">
+        <div style="background:var(--blue-bg);border:2px solid rgba(42,125,212,.35);border-radius:12px;padding:10px 12px;margin-top:10px;">
+          <div style="font-weight:800;color:var(--blue-text);font-size:19px;">① I build a flow</div>
+          <div style="font-size:15px;color:var(--muted);margin-top:4px;">One automation that helps everyone</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:32px;color:var(--hint);font-weight:700;">→</div>
+      <div style="text-align:center;">
+        <div style="display:inline-block;background:#fff;border:2px solid #f59e0b;border-radius:14px;padding:16px 26px;box-shadow:0 6px 16px rgba(0,0,0,.12);">
+          <div style="font-size:54px;line-height:1;">📦</div>
+          <div style="font-family:'DM Mono','Consolas',monospace;font-weight:700;font-size:18px;margin-top:8px;color:#92400e;">flow.zip</div>
+        </div>
+        <div style="background:var(--yellow-bg);border:2px solid rgba(146,64,14,.3);border-radius:12px;padding:10px 12px;margin-top:12px;">
+          <div style="font-weight:800;color:#92400e;font-size:19px;">② Share it as a ZIP</div>
+          <div style="font-size:15px;color:var(--muted);margin-top:4px;">Just send it by email or Teams</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:32px;color:var(--hint);font-weight:700;">→</div>
+      <div style="text-align:center;">
+        <div style="display:flex;justify-content:center;align-items:flex-end;gap:10px;">
+          <img src="assets/irasutoya_order_man.png" alt="" style="height:128px;">
+          <img src="assets/irasutoya_teams_man.png" alt="" style="height:150px;">
+          <img src="assets/irasutoya_robot.png" alt="" style="height:106px;">
+        </div>
+        <div style="background:var(--green-bg);border:2px solid rgba(6,95,70,.3);border-radius:12px;padding:10px 12px;margin-top:10px;">
+          <div style="font-weight:800;color:var(--green-text);font-size:19px;">③ It runs for everyone</div>
+          <div style="font-size:15px;color:var(--muted);margin-top:4px;">10 people using it daily = 200+ runs a month</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;"><strong>One person builds it, many use it.</strong> The more it's used, the more "time saved" grows — the next slide shows the setup that turns that into numbers automatically.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Illustrations: Irasutoya</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S8: 使うほど自動でたまる仕掛け（実例・会社は伏せる） ===== -->
+<section class="slide" id="s9">
+  <span class="slide-num">9 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19 / Real example</div><h1 class="slide-title">Results that pile up "automatically" the more it's used <small>— what I do at work</small></h1><div class="concept-dot">Real example</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.28fr 1fr;gap:24px;align-items:start;">
+      <div>
+        <p style="font-size:22px;color:var(--text);margin:0 0 10px;line-height:1.7;font-weight:700;">I run this setup at work too.<br><span style="color:var(--green-text);">The more it's used, the more the results chart themselves.</span></p>
+        <div class="stepflow" style="grid-template-columns:1fr 22px 1fr 22px 1fr;">
+          <div class="stepbox" style="border-color:#2a7dd4;background:var(--blue-bg);"><div class="badge" style="background:#2a7dd4;color:#fff;">STEP 1</div><h3 style="font-size:19px;">📦 Build and share</h3><p>Build useful flows and share them</p></div>
+          <div class="arr">→</div>
+          <div class="stepbox" style="border-color:#0f7b8a;background:#e6f4f6;"><div class="badge" style="background:#0f7b8a;color:#fff;">STEP 2</div><h3 style="font-size:19px;">🗂️ Logs itself</h3><p>Each run, the flow records the time saved</p></div>
+          <div class="arr">→</div>
+          <div class="stepbox" style="border-color:#059669;background:var(--green-bg);"><div class="badge" style="background:#059669;color:#fff;">STEP 3</div><h3 style="font-size:19px;">📊 Auto charts</h3><p>Power BI totals and refreshes it daily, on its own</p></div>
+        </div>
+        <div class="callout green" style="margin-top:14px;"><strong>Users just use it as usual.</strong> Logging and totals are fully automatic, so result data <strong>builds up on its own</strong>.</div>
+      </div>
+      <div>
+        <img src="assets/dashboard.png" alt="Efficiency dashboard (masked sample)" style="width:100%;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);">
+        <div style="text-align:center;font-size:14px;color:var(--hint);margin-top:6px;">↑ The numbers grow as it's used (refreshed daily; masked sample)</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>Today's hands-on breaks this setup into 45-min "parts".</strong> We build it in order: "① set the savings rate → ② add a row → ③ show it".</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Dashboard is a masked sample for participants / Power BI</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S9: 今日やること（3つ） ===== -->
+<section class="slide" id="s10">
+  <span class="slide-num">10 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19</div><h1 class="slide-title">Today's plan <small>(just 3 things)</small></h1><div class="concept-dot">Agenda</div></div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card blue" style="text-align:center;padding:26px 20px;">
+        <div class="num" style="margin:0 auto 10px;">1</div>
+        <svg viewBox="0 0 200 110" style="width:170px;margin:0 auto;display:block;">
+          <rect x="18" y="22" width="64" height="76" rx="8" fill="#7719aa"/>
+          <rect x="28" y="34" width="44" height="7" rx="3" fill="#fff" opacity=".9"/>
+          <rect x="28" y="48" width="44" height="7" rx="3" fill="#fff" opacity=".7"/>
+          <rect x="28" y="62" width="30" height="7" rx="3" fill="#fff" opacity=".5"/>
+          <path d="M92 60 L124 60 M114 50 L126 60 L114 70" stroke="#2a7dd4" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="132" y="22" width="56" height="76" rx="8" fill="#0f6cbd"/>
+          <rect x="140" y="34" width="40" height="10" rx="2" fill="#fff" opacity=".9"/>
+          <rect x="140" y="50" width="40" height="10" rx="2" fill="#fff" opacity=".7"/>
+          <rect x="140" y="66" width="40" height="10" rx="2" fill="#fff" opacity=".5"/>
+        </svg>
+        <h3 style="margin:10px 0 4px;">Build the automation</h3>
+        <p style="font-size:18px;">Forms → auto copy to a list</p>
+      </div>
+      <div class="card purple" style="text-align:center;padding:26px 20px;">
+        <div class="num" style="margin:0 auto 10px;background:#7c3aed;">2</div>
+        <svg viewBox="0 0 200 110" style="width:170px;margin:0 auto;display:block;">
+          <circle cx="100" cy="26" r="16" fill="#f4c04e" stroke="#b07820" stroke-width="3"/>
+          <text x="100" y="33" text-anchor="middle" font-size="18" font-weight="900" fill="#7a5000">15</text>
+          <path d="M100 46 L100 58" stroke="#b07820" stroke-width="3" stroke-dasharray="4 4"/>
+          <path d="M46 78 q0 -16 18 -16 h72 q18 0 18 16 v14 q0 12 -14 12 h-80 q-14 0 -14 -12 Z" fill="#e0851d"/>
+          <rect x="84" y="60" width="32" height="7" rx="3.5" fill="#7a3d05"/>
+        </svg>
+        <h3 style="margin:10px 0 4px;">Add a log at the end</h3>
+        <p style="font-size:18px;">1 run = 15 min, clink</p>
+      </div>
+      <div class="card green" style="text-align:center;padding:26px 20px;">
+        <div class="num" style="margin:0 auto 10px;background:#0e9f6e;">3</div>
+        <svg viewBox="0 0 200 110" style="width:170px;margin:0 auto;display:block;">
+          <rect x="30" y="12" width="140" height="88" rx="10" fill="#fff" stroke="#0e9f6e" stroke-width="4"/>
+          <rect x="48" y="66" width="20" height="24" rx="3" fill="#a7f3d0"/>
+          <rect x="80" y="52" width="20" height="38" rx="3" fill="#57cfa2"/>
+          <rect x="112" y="36" width="20" height="54" rx="3" fill="#0e9f6e"/>
+          <path d="M52 60 L88 44 L120 28 L148 20" stroke="#f4c04e" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M138 16 L156 14 L150 30 Z" fill="#f4c04e"/>
+        </svg>
+        <h3 style="margin:10px 0 4px;">Visualize in Power BI</h3>
+        <p style="font-size:18px;">Runs × minutes saved = results</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:24px;">🎯 Motto: <strong>"It saves as much as it runs."</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S10: 仕組みの全体像 ===== -->
+<section class="slide" id="s11">
+  <span class="slide-num">11 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19</div><h1 class="slide-title">How it fits together <small>— log it, store it, show it</small></h1><div class="concept-dot">Overview</div></div>
+  <div class="slide-body">
+    <div class="stepflow" style="grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1.15fr;">
+      <div class="stepbox" style="border-color:#038387;background:#e6f6f5;">
+        <div class="badge" style="background:#038387;color:#fff;">① Automate</div>
+        <h3>📝 Forms→copy</h3><p>When a response arrives, copy it to a list (where the time is saved)</p><span class="act">When a new response is submitted</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#7c3aed;background:#f5f3ff;">
+        <div class="badge" style="background:#7c3aed;color:#fff;">② Rate</div>
+        <h3>🪙 Set minutes saved</h3><p>Put "saves X min per run" in a variable</p><span class="act">Initialize variable</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#0f7b8a;background:#e6f4f6;">
+        <div class="badge" style="background:#0f7b8a;color:#fff;">③ Log</div>
+        <h3>🗂️ Add a row</h3><p>Add "name, time, minutes saved" to a list</p><span class="act">Create item</span></div>
+      <div class="arr">→</div>
+      <div class="stepbox" style="border-color:#059669;background:var(--green-bg);">
+        <div class="badge" style="background:#059669;color:#fff;">④ Visualize</div>
+        <h3>📊 Power BI</h3><p>Total and show gains as runs × minutes saved</p><span class="act">Dashboard</span></div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:34px;margin-top:22px;align-items:center;">
+      <div style="text-align:center;">
+        <div style="font-size:15px;font-weight:800;color:#038387;letter-spacing:.04em;margin-bottom:6px;">We build this</div>
+        <div style="border:3px solid #038387;border-radius:14px;padding:8px 26px;font-size:22px;font-weight:900;color:#036c70;background:#e6f6f5;">① + ② + ③</div>
+      </div>
+      <div style="font-size:28px;color:var(--hint);font-weight:800;">/</div>
+      <div style="text-align:center;">
+        <div style="font-size:15px;font-weight:800;color:#059669;letter-spacing:.04em;margin-bottom:6px;">See the finished one</div>
+        <div style="border:3px dashed #059669;border-radius:14px;padding:8px 26px;font-size:22px;font-weight:900;color:#065f46;background:var(--green-bg);">④ Power BI</div>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;text-align:center;font-size:23px;"><strong>Build → add a log → show it.</strong> Just these 3 beats.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S11-NEW: ★ 実機のフロー（毎日スケジュール） ===== -->
+<section class="slide" id="s12">
+  <span class="slide-num">12 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Real flow</div><h1 class="slide-title">This is the real flow <small>— add a log at the "end" of your automation</small></h1><div class="concept-dot">Real flow</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1fr;align-items:start;gap:22px;">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--blue-text);margin-bottom:8px;">STEP1 | The automation itself <span style="font-weight:600;color:var(--muted);font-size:13px;">(Forms→copy = where time is saved)</span></div>
+        <div class="flowmap">
+          <div class="flownode sel"><span class="fnbar" style="background:#038387;"></span><span class="fnico" style="background:linear-gradient(135deg,#038387,#0aa5a0);">📝</span><span class="fntitle">When a new response is submitted</span></div>
+          <div class="flowarrow"><span class="plus">+</span></div>
+          <div class="flownode"><span class="fnbar" style="background:#038387;"></span><span class="fnico" style="background:linear-gradient(135deg,#038387,#0aa5a0);">📄</span><span class="fntitle">Get response details</span></div>
+          <div class="flowarrow"><span class="plus">+</span></div>
+          <div class="flownode"><span class="fnbar" style="background:#036c70;"></span><span class="fnico" style="background:linear-gradient(135deg,#036c70,#12908a);">▦</span><span class="fntitle">Create item (copy to 回答一覧)</span></div>
+        </div>
+        <div style="font-size:14px;color:var(--hint);margin-top:8px;">▲ Up to here is "your automation" = zero manual copy-paste</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#92400e;margin-bottom:8px;">STEP2 | Logging part <span style="font-weight:600;color:var(--muted);font-size:13px;">(today's star: 3 actions added at the end)</span></div>
+        <div class="flowmap">
+          <div class="flownode"><span class="fnbar" style="background:#7719aa;"></span><span class="fnico" style="background:linear-gradient(135deg,#7719aa,#9b30c9);font-family:monospace;">{x}</span><span class="fntitle">Variable: 削減分 = 15 (Integer)</span></div>
+          <div class="flowarrow"><span class="plus">+</span></div>
+          <div class="flownode"><span class="fnbar" style="background:#7719aa;"></span><span class="fnico" style="background:linear-gradient(135deg,#7719aa,#9b30c9);font-family:monospace;">{x}</span><span class="fntitle">Variable: フロー名 (String)</span></div>
+          <div class="flowarrow"><span class="plus">+</span></div>
+          <div class="flownode"><span class="fnbar" style="background:#036c70;"></span><span class="fnico" style="background:linear-gradient(135deg,#036c70,#12908a);">▦</span><span class="fntitle">Create item (log to 自動化ログ)</span></div>
+        </div>
+        <div style="font-size:14px;color:var(--hint);margin-top:8px;">▲ Just add these 3 to the "end" of any flow</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:23px;"><strong>Just connect STEP2 to the end of STEP1.</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Real screen: Power Automate (PA45 demo environment)</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S11: ★ ①削減分をレートで決める（変数の初期化） ===== -->
+<section class="slide" id="s13">
+  <span class="slide-num">13 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ① RATE</div><h1 class="slide-title">Set the minutes saved as a "rate" <small>— Initialize variable</small></h1><div class="concept-dot">Variable</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1.05fr 1fr;">
+      <div class="card purple" style="padding:16px 22px;text-align:center;">
+        <h3 style="margin-bottom:2px;">Analogy: decide the "coin per run" for the piggy bank</h3>
+        <svg viewBox="0 0 340 240" style="width:100%;max-width:360px;margin:0 auto;display:block;">
+          <!-- フローが動く（歯車ロボ） -->
+          <rect x="22" y="58" width="72" height="60" rx="10" fill="#2a7dd4"/>
+          <rect x="36" y="74" width="14" height="10" rx="3" fill="#fff"/>
+          <rect x="66" y="74" width="14" height="10" rx="3" fill="#fff"/>
+          <rect x="42" y="96" width="32" height="6" rx="3" fill="#9cc4f5"/>
+          <text x="58" y="146" text-anchor="middle" font-size="16" font-weight="800" fill="#14528f">Flow runs</text>
+          <!-- 矢印 -->
+          <path d="M104 88 L142 88 M132 78 L146 88 L132 98" stroke="#94a3b8" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- コイン15分（落下） -->
+          <circle cx="196" cy="52" r="27" fill="#f4c04e" stroke="#b07820" stroke-width="4"/>
+          <text x="196" y="59" text-anchor="middle" font-size="20" font-weight="900" fill="#7a5000">15 min</text>
+          <path d="M196 86 L196 112" stroke="#b07820" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
+          <!-- 貯金箱 -->
+          <path d="M126 168 q0 -26 30 -26 h80 q30 0 30 26 v26 q0 20 -24 20 h-92 q-24 0 -24 -20 Z" fill="#e0851d"/>
+          <rect x="176" y="134" width="44" height="9" rx="4.5" fill="#7a3d05"/>
+          <circle cx="150" cy="188" r="5" fill="#7a3d05" opacity=".5"/>
+          <text x="196" y="232" text-anchor="middle" font-size="17" font-weight="800" fill="#92400e">Clink = minutes saved add up</text>
+          <!-- キラ -->
+          <text x="286" y="150" font-size="22">✨</text>
+        </svg>
+        <p style="font-size:16px;color:var(--muted);margin:6px 0 0;">Keep the estimate <strong>modest</strong> (don't inflate it)</p>
+      </div>
+      <div>
+        <div style="font-size:14px;color:var(--hint);font-weight:700;margin-bottom:6px;">▼ Settings for the 「変数を初期化する」 (Initialize variable) action (sample)</div>
+        <div class="paact">
+          <div class="pahdr"><span class="paicon var">𝒙</span><span class="patitle">Initialize variable</span></div>
+          <div class="pabody">
+            <div class="pafield"><span class="lbl">名前 (Name) <b>*</b></span><div class="inp">削減分 (minutes saved)</div></div>
+            <div class="pafield"><span class="lbl">種類 (Type) <b>*</b></span><div class="inp dd">整数 (Integer)</div></div>
+            <div class="pafield" style="margin-bottom:0;"><span class="lbl">値 (Value)</span><div class="inp">15</div></div>
+          </div>
+        </div>
+        <div class="callout blue" style="margin:12px 0 0;padding:11px 15px;font-size:16px;"><strong>Type is 「整数」 (Integer).</strong> "15" means "this job takes 15 min by hand".</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:23px;">Decide just one thing: <strong>"How many minutes would this take by hand?"</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S12: ★ ②実行日時を日本時間で ===== -->
+<section class="slide" id="s14">
+  <span class="slide-num">14 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ② WHEN</div><h1 class="slide-title">Run time in "Japan time" <small>— one expression for monthly charts (review of Vol.17)</small></h1><div class="concept-dot">JST</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.05fr;">
+      <div class="card" style="padding:16px 22px;text-align:center;">
+        <h3 style="margin-bottom:2px;">As is, it's 9 hours off → one expression fixes it to Japan time</h3>
+        <svg viewBox="0 0 360 210" style="width:100%;max-width:380px;margin:0 auto;display:block;">
+          <!-- UTC時計（グレー・困り） -->
+          <circle cx="80" cy="86" r="52" fill="#f3f4f6" stroke="#9ca3af" stroke-width="5"/>
+          <line x1="80" y1="86" x2="80" y2="52" stroke="#6b7280" stroke-width="6" stroke-linecap="round"/>
+          <line x1="80" y1="86" x2="104" y2="98" stroke="#6b7280" stroke-width="6" stroke-linecap="round"/>
+          <text x="80" y="164" text-anchor="middle" font-size="19" font-weight="800" fill="#6b7280">UTC 11:30</text>
+          <text x="80" y="186" text-anchor="middle" font-size="14" fill="#9ca3af">UTC (9 hours behind)</text>
+          <!-- 変換の魔法 -->
+          <path d="M146 86 L206 86 M194 74 L210 86 L194 98" stroke="#7c3aed" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="177" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="#7c3aed">𝑓ₓ expression</text>
+          <!-- JST時計（青・正解） -->
+          <circle cx="278" cy="86" r="52" fill="#eaf2fc" stroke="#2a7dd4" stroke-width="5"/>
+          <line x1="278" y1="86" x2="278" y2="50" stroke="#14528f" stroke-width="6" stroke-linecap="round"/>
+          <line x1="278" y1="86" x2="256" y2="102" stroke="#14528f" stroke-width="6" stroke-linecap="round"/>
+          <text x="278" y="164" text-anchor="middle" font-size="19" font-weight="900" fill="#14528f">Japan 20:30</text>
+          <text x="278" y="186" text-anchor="middle" font-size="14" fill="#2a7dd4">Now monthly charts work</text>
+          <text x="322" y="42" font-size="20">✅</text>
+        </svg>
+      </div>
+      <div class="card blue" style="padding:18px 22px;"><h3 style="margin-bottom:8px;">Just paste this one expression</h3>
+        <p style="font-size:17px;margin-bottom:6px;">Just paste it into <span class="tok fx">𝑓ₓ expression</span> for the 「値」 (Value) field (the conversion from Vol.17).</p>
+        <div class="code-block" style="font-size:15px;margin:6px 0;"><span class="hl">convertTimeZone(</span>
+  <span class="key">utcNow()</span>,
+  <span class="str">'UTC'</span>,
+  <span class="str">'Tokyo Standard Time'</span>,
+  <span class="str">'yyyy/MM/dd HH:mm'</span>
+<span class="hl">)</span></div>
+        <p style="font-size:15px;color:var(--muted);margin:0;">Meaning: <strong>turn the current time into Japan time in the form "2026/07/16 20:30"</strong>.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:23px;">Today it's fine to <strong>copy-paste it as a "magic spell"</strong> (details in Vol.17)</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Source: Microsoft Learn (convertTimeZone function)</span><span class="chat-reminder">💬 Share what you notice with #PA45!</span></div>
+</section>
+<!-- ===== S13: ★ ③リストに1行ためる ===== -->
+<section class="slide" id="s15">
+  <span class="slide-num">15 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ③ LOG</div><h1 class="slide-title">Add a row to a list <small>— SharePoint 「項目の作成」 (Create item)</small></h1><div class="concept-dot">Create item</div></div>
+  <div class="slide-body">
+    <div class="cards-2" style="grid-template-columns:1fr 1.05fr;">
+      <div>
+        <div style="font-size:14px;color:var(--hint);font-weight:700;margin-bottom:6px;">▼ Settings for the 「項目の作成」 (Create item) action (sample)</div>
+        <div class="paact">
+          <div class="pahdr"><span class="paicon sp">▦</span><span class="patitle">Create item</span></div>
+          <div class="pabody">
+            <div class="pafield"><span class="lbl">サイトのアドレス (Site Address) <b>*</b></span><div class="inp dd">自動化ログ site</div></div>
+            <div class="pafield"><span class="lbl">リスト名 (List Name) <b>*</b></span><div class="inp dd">自動化ログ (Automation log)</div></div>
+            <div class="pafield"><span class="lbl">タイトル (Title)</span><div class="inp"><span class="tok">フロー名 (flow name)</span></div></div>
+            <div class="pafield"><span class="lbl">実行日時 (run time)</span><div class="inp"><span class="tok fx">𝑓ₓ run time (Japan time)</span></div></div>
+            <div class="pafield" style="margin-bottom:0;"><span class="lbl">削減分 (minutes saved)</span><div class="inp"><span class="tok">削減分 (variable)</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:14px;color:var(--hint);font-weight:700;margin-bottom:6px;">▼ How it "piles up" (自動化ログ)</div>
+        <table class="sptable">
+          <tr><th>Title (flow name)</th><th>実行日時 (run time)</th><th class="num">削減分 (minutes saved)</th></tr>
+          <tr><td>Forms→お礼メール (thank-you email)</td><td>07/16 09:02</td><td class="num">10</td></tr>
+          <tr><td>承認リマインド (approval reminder)</td><td>07/16 12:00</td><td class="num">20</td></tr>
+          <tr><td>アンケート転記 (survey copy)</td><td>07/16 18:30</td><td class="num">15</td></tr>
+          <tr class="new"><td>アンケート転記 (survey copy)</td><td>07/16 20:30</td><td class="num">15</td></tr>
+        </table>
+        <div class="callout green" style="margin:12px 0 0;padding:11px 15px;font-size:16px;"><strong>Each run adds one row at the bottom.</strong> That's the "clink in the piggy bank".</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:23px;">Just 3 columns: <strong>flow name, run time, minutes saved</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S14: ★ ④Power BIで見える化 ===== -->
+<section class="slide" id="s16">
+  <span class="slide-num">16 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Part ④ VISUALIZE</div><h1 class="slide-title">Visualize in Power BI <small>— your log turns into this</small></h1><div class="concept-dot">Dashboard</div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start;">
+      <div>
+        <img src="assets/dashboard.png" alt="Efficiency dashboard (sample)" style="width:100%;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);">
+      </div>
+      <div>
+        <h3 style="font-size:22px;margin:0 0 8px;color:var(--blue-text);">Built from runs × minutes saved</h3>
+        <div class="kpirow" style="grid-template-columns:1fr;gap:10px;">
+          <div class="kpibox" style="background:linear-gradient(135deg,#0f7b8a,#12908a);"><div class="kl">📈 Total runs</div><div class="kf">= count the log rows</div></div>
+          <div class="kpibox" style="background:linear-gradient(135deg,#2a7dd4,#14528f);"><div class="kl">⏱️ Time saved (h)</div><div class="kf">= total minutes saved ÷ 60</div></div>
+          <div class="kpibox" style="background:linear-gradient(135deg,#7c3aed,#9b30c9);"><div class="kl">💰 Cost saved (¥)</div><div class="kf">= time saved × hourly wage</div></div>
+        </div>
+        <p style="font-size:17px;color:var(--muted);margin:12px 0 0;line-height:1.6;"><strong>Just connect it to the list; refreshes daily</strong>.</p>
+      </div>
+    </div>
+    <div class="callout blue" style="text-align:center;font-size:23px;">🎁 Reward: a flow you built and forgot becomes <strong>"results you can talk about"</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="src">Dashboard is a masked sample for participants / Power BI</span><span class="chat-reminder">💬 Post to #PA45!</span></div>
+</section>
+<!-- ===== S15: ★ 発展（本番運用） ===== -->
+<section class="slide" id="s17">
+  <span class="slide-num">17 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ Going further / NEXT STEP</div><h1 class="slide-title">How to use it for real? <small>— "just add it at the end of each flow" (watch only today)</small></h1><div class="concept-dot">For the future</div></div>
+  <div class="slide-body">
+    <div style="text-align:center;margin-top:6px;">
+      <svg viewBox="0 0 760 190" style="width:100%;max-width:780px;margin:0 auto;display:block;">
+        <!-- 既存フロー3本、それぞれのおしりに金の記録ブロック -->
+        <g>
+          <rect x="30" y="30" width="130" height="44" rx="9" fill="#eaf2fc" stroke="#2a7dd4" stroke-width="3"/>
+          <text x="95" y="57" text-anchor="middle" font-size="17" font-weight="700" fill="#14528f">Thank-you email</text>
+          <rect x="170" y="30" width="76" height="44" rx="9" fill="#f4c04e" stroke="#b07820" stroke-width="3"/>
+          <text x="208" y="57" text-anchor="middle" font-size="16" font-weight="900" fill="#7a5000">+log</text>
+        </g>
+        <g>
+          <rect x="30" y="92" width="130" height="44" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+          <text x="95" y="119" text-anchor="middle" font-size="17" font-weight="700" fill="#5b21b6">Daily report alert</text>
+          <rect x="170" y="92" width="76" height="44" rx="9" fill="#f4c04e" stroke="#b07820" stroke-width="3"/>
+          <text x="208" y="119" text-anchor="middle" font-size="16" font-weight="900" fill="#7a5000">+log</text>
+        </g>
+        <g>
+          <rect x="30" y="154" width="130" height="30" rx="9" fill="#e6f4f6" stroke="#0f7b8a" stroke-width="3"/>
+          <text x="95" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#0f7b8a">Approval flow…</text>
+          <rect x="170" y="154" width="76" height="30" rx="9" fill="#f4c04e" stroke="#b07820" stroke-width="3"/>
+          <text x="208" y="175" text-anchor="middle" font-size="14" font-weight="900" fill="#7a5000">+log</text>
+        </g>
+        <!-- 集まる矢印 -->
+        <path d="M258 52 q60 0 92 40 M258 114 L350 100 M258 168 q60 0 92 -56" stroke="#94a3b8" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- 共通の貯金箱リスト -->
+        <rect x="368" y="62" width="150" height="80" rx="12" fill="#fff" stroke="#0f7b8a" stroke-width="4"/>
+        <rect x="382" y="76" width="122" height="12" rx="3" fill="#e6f4f6"/>
+        <rect x="382" y="94" width="122" height="12" rx="3" fill="#e6f4f6"/>
+        <rect x="382" y="112" width="122" height="12" rx="3" fill="#c9ebe8"/>
+        <text x="443" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="#0f7b8a">自動化ログ (shared)</text>
+        <!-- 矢印 → BI -->
+        <path d="M528 102 L586 102 M574 90 L590 102 L574 114" stroke="#059669" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- BIグラフ -->
+        <rect x="600" y="52" width="140" height="100" rx="12" fill="#fff" stroke="#0e9f6e" stroke-width="4"/>
+        <rect x="618" y="112" width="22" height="26" rx="3" fill="#a7f3d0"/>
+        <rect x="652" y="96" width="22" height="42" rx="3" fill="#57cfa2"/>
+        <rect x="686" y="76" width="22" height="62" rx="3" fill="#0e9f6e"/>
+        <text x="670" y="172" text-anchor="middle" font-size="16" font-weight="800" fill="#065f46">Results for the whole team</text>
+      </svg>
+    </div>
+    <div class="callout" style="margin-top:auto;text-align:center;font-size:23px;">Remember one thing: <strong>every flow gets "+log at the end"</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S16: ★ いっしょにやってみよう ===== -->
+<section class="slide" id="s18">
+  <span class="slide-num">18 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">★ HANDS-ON</div><h1 class="slide-title">Let's build it together <small>— the full walk-through</small></h1><div class="concept-dot">Let's build</div></div>
+  <div class="slide-body">
+    <div class="cards-2">
+      <div class="card"><div style="font-weight:800;color:var(--blue-text);font-size:17px;margin-bottom:6px;">STEP1 | The automation itself (copy)</div><ul class="check" style="font-size:19px;">
+        <li><strong>①</strong> Create a 1-question survey in <strong>Forms</strong> (e.g. today's mood)</li>
+        <li><strong>②</strong> Prepare 2 lists: <strong>回答一覧</strong> / <strong>自動化ログ</strong> (実行日時, 削減分)</li>
+        <li><strong>③</strong> New flow → 「<strong>フォームが送信されたら</strong>」 (When a new response is submitted) + 「<strong>応答の詳細を取得</strong>」 (Get response details)</li>
+        <li><strong>④</strong> <strong>「項目の作成」 (Create item)</strong> → copy to 回答一覧 (= your automation)</li>
+      </ul></div>
+      <div class="card"><div style="font-weight:800;color:#92400e;font-size:17px;margin-bottom:6px;">STEP2 | Logging part (add at the end)</div><ul class="check" style="font-size:19px;">
+        <li><strong>⑤</strong> <strong>2 variables</strong>: 削減分 (Integer / <strong>15</strong>) + フロー名 (String / <strong>アンケート転記</strong>)</li>
+        <li><strong>⑥</strong> <strong>「項目の作成」 (Create item)</strong> → 自動化ログ (Title ← フロー名, 実行日時 = <strong>𝑓ₓ expression</strong>, 削減分 ← variable)</li>
+        <li><strong>⑦</strong> Test by <strong>submitting the form</strong> ▶</li>
+        <li><strong>⑧</strong> Success if <strong>each list gets one new row</strong>🎉 → post to #PA45</li>
+      </ul></div>
+    </div>
+    <div class="callout" style="margin-top:auto;"><strong>⚠️ Watch out:</strong> (1) Create the 削減分 column as a <strong>Number</strong>. (2) Use <strong>the same account for the form and the flow</strong> (check this if response details won't load). (3) If the run time is off, check <strong>'Tokyo Standard Time' in the expression</strong>.</div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S17: 活用事例 ===== -->
+<section class="slide" id="s19">
+  <span class="slide-num">19 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19</div><h1 class="slide-title">Use cases <small>— visualizing results works anywhere</small></h1><div class="concept-dot">Use cases</div></div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:10px;">
+      <div class="card blue" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">🏢</div><h3 style="font-size:22px;margin-bottom:4px;">Team totals</h3><p style="font-size:17px;">Team and department totals add up</p></div>
+      <div class="card green" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">📣</div><h3 style="font-size:22px;margin-bottom:4px;">Reporting to your manager</h3><p style="font-size:17px;">"X hours saved this month" in one chart</p></div>
+      <div class="card yellow" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">🏆</div><h3 style="font-size:22px;margin-bottom:4px;">In-house contest</h3><p style="font-size:17px;">Liven it up with a time-saved ranking</p></div>
+    </div>
+    <div class="cards-3" style="margin-top:14px;">
+      <div class="card" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">🧾</div><h3 style="font-size:22px;margin-bottom:4px;">Compare by flow</h3><p style="font-size:17px;">Decide what to build next</p></div>
+      <div class="card" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">📅</div><h3 style="font-size:22px;margin-bottom:4px;">Monthly review</h3><p style="font-size:17px;">Seeing growth keeps you going</p></div>
+      <div class="card" style="text-align:center;padding:22px 16px;"><div class="ico" style="font-size:54px;margin-bottom:8px;">💡</div><h3 style="font-size:22px;margin-bottom:4px;">Log errors too</h3><p style="font-size:17px;">Success/failure for ops checks</p></div>
+    </div>
+    <div class="callout blue" style="margin-top:auto;text-align:center;font-size:23px;">The common thread: <strong>"turn effort into numbers and show it"</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S18: ⚠️ 使うときの注意 ===== -->
+<section class="slide" id="s20">
+  <span class="slide-num">20 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">PA45 | Session 19 / Important</div><h1 class="slide-title">Things to watch <small>— keep these in mind</small></h1><div class="concept-dot">Cautions</div></div>
+  <div class="slide-body">
+    <div class="cards-3" style="margin-top:12px;">
+      <div class="card" style="text-align:center;padding:26px 18px;"><div class="ico" style="font-size:60px;margin-bottom:10px;">🙅</div><h3 style="font-size:25px;color:#991b1b;margin-bottom:6px;">Don't inflate</h3><p style="font-size:18px;">Keep minutes saved <strong>modest and realistic</strong></p></div>
+      <div class="card" style="text-align:center;padding:26px 18px;"><div class="ico" style="font-size:60px;margin-bottom:10px;">🔐</div><h3 style="font-size:25px;color:#92400e;margin-bottom:6px;">No personal info</h3><p style="font-size:18px;">Store only <strong>name, time and minutes</strong></p></div>
+      <div class="card green" style="text-align:center;padding:26px 18px;"><div class="ico" style="font-size:60px;margin-bottom:10px;">🧪</div><h3 style="font-size:25px;color:#15803d;margin-bottom:6px;">Try it yourself first</h3><p style="font-size:18px;">Check a few rows before rolling it out</p></div>
+    </div>
+    <div class="callout red" style="margin-top:auto;text-align:center;font-size:23px;">Motto: <strong>"Honest numbers, quietly piled up"</strong></div>
+  </div><div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+<!-- ===== S19: クロージング＆アンケート ===== -->
+<section class="slide anchor" id="s21">
+  <span class="slide-num">21 / 21</span>
+  <div class="slide-head"><div class="slide-eyebrow">Thank you!</div><h1 class="slide-title">Great work! <small>— please fill in the survey</small></h1></div>
+  <div class="slide-body">
+    <div class="pull-quote" style="background:rgba(255,255,255,.6);font-size:26px;padding:18px;">🪙📊 A flow isn't done when it's built — from today, results pile up as it runs, where you can see them!</div>
+    <div class="cards-2" style="margin-top:14px;">
+      <div class="card"><h3>📝 Please fill in the survey</h3>
+        <p style="margin:0 0 12px;">It takes 2 minutes. Respondents get a <strong>participation badge</strong> 🏅 Comments and "this part was confusing" are very welcome. It helps make the next session better.</p>
+        <p style="margin:0;font-size:22px;">▶ <a class="maillink" href="https://forms.cloud.microsoft/r/mVzhNWH6JE" target="_blank">Answer the survey</a></p>
+      </div>
+      <div class="card blue"><h3>📚 Review &amp; book the next one</h3>
+        <p style="margin:0 0 10px;font-size:20px;">📚 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/" target="_blank">Participant site (all session slides)</a></p>
+        <p style="margin:0 0 10px;font-size:20px;">🌐 <a class="maillink" href="https://haru-powerplatform.github.io/pa45/slides/vol-19/" target="_blank">Today's slides (for review)</a></p>
+        <p style="margin:0;font-size:20px;">📅 <a class="maillink" href="https://powerautomate-create.connpass.com/" target="_blank">Check the next session</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;color:#78350f;font-weight:700;margin-top:auto;line-height:1.5;">
+      <div style="font-size:25px;">From tomorrow, today's flow will quietly save up your results 🪙</div>
+      <div style="font-size:22px;margin-top:6px;">See you next time — let's make another "I did it!" together 😊</div>
+    </div>
+  </div>
+  <img class="deco" src="assets/irasutoya_businessman.png" alt="" style="left:34px;bottom:24px;height:150px;">
+  <div class="slide-footer"><span>Power Automate for Beginners</span><span class="chat-reminder">💬 Post what you learn and notice with #PA45 in real time! Screenshots OK!</span></div>
+</section>
+
+<script>
+  var toc=document.getElementById('toc');
+  var toggle=document.getElementById('tocToggle');
+  toggle.addEventListener('click',function(){document.body.classList.toggle('toc-collapsed');});
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var slides=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){var y=window.scrollY+140;var idx=0;
+    for(var i=0;i<slides.length;i++){if(slides[i]&&slides[i].offsetTop<=y)idx=i;}
+    links.forEach(function(a){a.classList.remove('active');});
+    if(links[idx])links[idx].classList.add('active');}
+  window.addEventListener('scroll',onScroll);onScroll();
+  var cur=0;
+  function go(n){cur=Math.max(0,Math.min(slides.length-1,n));
+    if(slides[cur])slides[cur].scrollIntoView({behavior:'smooth'});}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(cur+1);}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(cur-1);}});
+</script>
+<!--fit-slides-->
+<script>
+(function(){
+  function fitSlides(){
+    var cs=getComputedStyle(document.body);
+    var padL=parseFloat(cs.paddingLeft)||0, padR=parseFloat(cs.paddingRight)||0;
+    var avail=document.documentElement.clientWidth-padL-padR;
+    var scale=Math.min(1, avail/1280);
+    var s=document.querySelectorAll('.slide');
+    for(var i=0;i<s.length;i++){ s[i].style.zoom=scale; }
+  }
+  window.addEventListener('resize',fitSlides);
+  window.addEventListener('load',fitSlides);
+  fitSlides();
+})();
+</script>
+<!--en-fit--><script>
+(function () {
+  function overflow(sl) {
+    var sr = sl.getBoundingClientRect(), w = 0;
+    if (!sr.height) return 0;
+    sl.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.height >= sr.height) return;
+      w = Math.max(w, (r.bottom - sr.bottom) / sr.height, (r.right - sr.right) / sr.width);
+    });
+    return w;
+  }
+  function top(sl) { return !(sl.parentElement && sl.parentElement.closest('.slide')); }
+  function fitOne(sl) {
+    if (!top(sl) || !sl.getBoundingClientRect().height) return;
+    var kids = Array.prototype.filter.call(sl.children, function (c) {
+      var p = getComputedStyle(c).position;
+      return p !== 'absolute' && p !== 'fixed' && c.tagName.toLowerCase() !== 'script';
+    });
+    if (!kids.length) return;
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1;
+    while (overflow(sl) > 0.004 && z > 0.7) {
+      z = Math.round((z - 0.03) * 100) / 100;
+      kids.forEach(function (c) { c.style.zoom = z; });
+    }
+  }
+  function fit() {
+    document.querySelectorAll('section.slide, .slide').forEach(fitOne);
+  }
+  // 1枚ずつ表示するデッキは、表示された時に収める
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var t = m.target;
+        if (t.classList && t.classList.contains('slide')) { try { fitOne(t); } catch (e) {} }
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(run, 300); });
+  function run() { try { fit(); } catch (e) {} }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+})();
+</script><!--en-fit-->
+</body>
+</html>
