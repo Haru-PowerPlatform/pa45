@@ -8,8 +8,8 @@ Power Automate の「ソリューション」形式なので、展開せずに�
 
 | 回 # | テーマ / Topic | ZIP | 講座スライド / Slides |
 |---:|---|---|:---:|
-| 36 | 届いたExcelを打ち直さなくていい。ボタン1つでリストへ<br>*Stop retyping Excel sheets: one button copies them into a list* | [PA45-Vol36-ExcelImport.zip](vol-36/PA45-Vol36-ExcelImport.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-36/) |
-| 35 | 「資料どこ？」と探さなくていい。会議の前にTeamsに届く<br>*No more "Where are the files?": meeting info arrives in Teams first* | [PA45-Vol35-MeetingNotice.zip](vol-35/PA45-Vol35-MeetingNotice.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-35/) |
+| 36 | 届いたExcelを打ち直さなくていい。ボタン1つでリストへ<br>*Stop retyping Excel sheets: one button copies them into a list* | [PA45-Vol36-ExcelImport.zip](vol-36/PA45-Vol36-ExcelImport.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-36/) ／ [English](https://haru-powerplatform.github.io/pa45/slides/vol-36/index.en.html) |
+| 35 | 「資料どこ？」と探さなくていい。会議の前にTeamsに届く<br>*No more "Where are the files?": meeting info arrives in Teams first* | [PA45-Vol35-MeetingNotice.zip](vol-35/PA45-Vol35-MeetingNotice.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-35/) ／ [English](https://haru-powerplatform.github.io/pa45/slides/vol-35/index.en.html) |
 | 34 | リストのステータスが変わったときだけTeamsに通知<br>*Notify Teams only when the list status changes* | [PA45-Vol34-StatusNotify.zip](vol-34/PA45-Vol34-StatusNotify.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-34/) ／ [English](https://haru-powerplatform.github.io/pa45/slides/vol-34/index.en.html) |
 | 33 | 内部名で困らない。内部名はフローが自動で調べる<br>*Internal names made easy: let the flow look them up* | [PA45-Vol33-InternalNames.zip](vol-33/PA45-Vol33-InternalNames.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-33/) ／ [English](https://haru-powerplatform.github.io/pa45/slides/vol-33/index.en.html) |
 | 32 | 置くだけで月別フォルダに片付くファイル整理<br>*Drop a file and it is filed into a monthly folder* | [PA45-Vol32-FileSort.zip](vol-32/PA45-Vol32-FileSort.zip) | [開く](https://haru-powerplatform.github.io/pa45/slides/vol-32/) ／ [English](https://haru-powerplatform.github.io/pa45/slides/vol-32/index.en.html) |

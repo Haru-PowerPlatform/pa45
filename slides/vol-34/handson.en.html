@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- generated: pac-flows/vol34-statusnotify/build_vol34_handson.py（直接編集しない） -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 34 Hands-on guide | List alerts in Teams only when the status changes</title>
+<style>
+  .card2{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 24px;margin:34px 0;box-shadow:0 4px 14px rgba(15,23,42,.06);}
+  .card2 .part-h{display:flex;align-items:center;gap:12px;}
+  .card2 .ph-ic{width:44px;height:44px;object-fit:contain;}
+  .goal2{margin:14px 0 8px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;color:#14532d;}
+  .goal2 b,.why2 b{display:inline-block;background:#16a34a;color:#fff;border-radius:6px;padding:1px 8px;margin-right:10px;font-size:13px;}
+  .why2{margin:0 0 16px;font-size:14px;color:#475569;line-height:1.7;} .why2 b{background:#64748b;}
+  .blks{display:flex;flex-direction:column;gap:14px;}
+  .blk{display:flex;gap:14px;align-items:flex-start;background:#f8fafc;border-radius:14px;padding:14px 16px;}
+  .blk .bn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#4358c8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .blk .bc{flex:1;min-width:0;font-size:15px;line-height:1.8;}
+  .blk .bc small{color:#64748b;font-size:13px;}
+  .act{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px;}
+  .act img{width:30px;height:30px;object-fit:contain;}
+  table.kv{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 4px;font-size:14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+  table.kv th{width:34%;text-align:left;background:#eef1fc;color:#2c3a94;padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:800;vertical-align:top;}
+  table.kv td{padding:8px 12px;border-bottom:1px solid #e2e8f0;}
+  table.kv tr:last-child th,table.kv tr:last-child td{border-bottom:none;}
+  .dyn{background:#ede9fe;color:#6b21a8;border-radius:6px;padding:1px 8px;font-weight:800;white-space:nowrap;}
+  details.mihon{margin-top:14px;} details.mihon summary{cursor:pointer;font-weight:800;color:#2c3a94;}
+  .blk .codewrap{margin-top:8px;}
+  .shot{display:block;max-width:100%;max-height:420px;width:auto;border:1px solid #cbd5e1;border-radius:10px;margin:10px 0 6px;box-shadow:0 2px 8px rgba(15,23,42,.08);}
+  .src{font-size:12px;color:#64748b;margin-left:4px;}
+  .later{margin-top:10px;background:#fff7ed;border-left:5px solid #f97316;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7;color:#7c2d12;}
+  .later b{display:inline-block;background:#f97316;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:13px;}
+  table.kv3 th{width:26%;} table.kv3 td.lt{width:34%;background:#fff7ed;color:#7c2d12;font-size:13px;}
+  table.kv3 tr.kvh th,table.kv3 tr.kvh td{background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;padding:5px 12px;}
+  .tree{font-family:Consolas,"Meiryo UI",monospace;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;line-height:1.8;font-size:14px;white-space:pre;}
+</style>
+
+<meta name="description" content="PA45 Session 29 hands-on guide. Build a flow that runs at 8 every morning, gets emails with PA45 in the subject, extracts the count and newest subject with expressions, and sends them in one Teams message. You learn to extract values not in the dynamic content list yourself.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+  .chap{display:inline-block;font-size:12px;font-weight:900;background:#fbbf24;color:#1e293b;border-radius:6px;padding:2px 8px;margin-right:8px;white-space:nowrap;}
+  .whyline{margin:4px 0 10px;font-size:15px;font-weight:800;color:#9a3412;background:#fff7ed;border-left:5px solid #ea580c;border-radius:6px;padding:6px 12px;}
+</style>
+<style>.shot img{max-width:640px;margin:0 auto;}</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 34 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 top</a><span class="sep">›</span>
+    <a href="links.html">Session 34 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 34 | Hands-on guide</span>
+    <h1>No more asking "Is it done?" List alerts in Teams only when the status changes<small>In the SharePoint list 「問い合わせ管理」 (Inquiries), the flow tells which column changed. Adding notes stays quiet; Teams gets an alert only when the status changes.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow that, when a list row is edited, posts to Teams <b>only when the status changed</b>.
+    <div class="flowpath">
+      <span class="st">✏️ When an item or a file is modified</span><span class="ar">→</span>
+      <span class="st">🔍 Get changes for an item or a file</span><span class="ar">→</span>
+      <span class="st hot">⚖️ Condition (status changed?)</span><span class="ar">→</span>
+      <span class="st end">💬 Post to Teams</span>
+    </div>
+  </div>
+
+  <div class="callout tip" style="margin-bottom:10px;"><b>📖 How to read this guide:</b> Each action has a table, in this order: <b>field / what to enter (which action's ⚡ to pick) / why, and how it helps later</b>. The orange "Passed on" box shows what that action hands to the later actions.</div>
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start right here. You need a work or school account with SharePoint and Teams (a personal Microsoft account won't work).</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">Prep Create the list</a>
+    <a href="#p1">1. Trigger</a>
+    <a href="#p2">2. Get changes</a>
+    <a href="#p3">3. Condition</a>
+    <a href="#p4">4. Post to Teams</a>
+    <a href="#p5">5. Try it</a>
+    <a href="#p6">Bonus</a>
+  </nav>
+
+  <section class="part card2" id="p0">
+    <div class="part-h"><span class="part-badge">Prep</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Create the 「問い合わせ管理」 list in SharePoint (5 min)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Your SharePoint site has a 「問い合わせ管理」 list with 4 columns (Title, 担当, ステータス, メモ) and 3 rows</div>
+    <p class="why2"><b>Why</b>First create the list the flow watches. Making status a choice column lets STEP 4 use values like 「完了」 (Done) as is in the message.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Open a SharePoint site where you may create lists (e.g. your team site), then <b>「＋ 新規」 (+ New) → 「リスト」 (List) → 「空白のリスト」 (Blank list)</b>. Name it <span class="k">問い合わせ管理</span>.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">Use <b>「＋ 列の追加」 (+ Add column)</b> to create these 3.<br><span class="k">担当</span> (owner; Single line of text) / <span class="k">ステータス</span> (status; Choice: 未対応・対応中・完了) / <span class="k">メモ</span> (notes; Multiple lines of text)<br><small>The built-in 「タイトル」 (Title) column holds the inquiry subject.</small></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Add 3 practice rows (Title / 担当 / ステータス / メモ).<div class="codewrap"><button class="copybtn" data-code="rows">Copy</button>
+<pre id="rows">請求書の再発行をお願いしたい／佐藤／対応中／10/28 電話で受付
+ログインできない／鈴木／未対応／
+見積の有効期限を知りたい／山田／完了／メールで回答済み</pre></div><div class="later"><b>Passed on</b>List → list name in STEPS 1 and 2 / ステータス column → ⚡ in STEP 3</div></div></div>
+    </div>
+    <div class="callout warn"><b>⚠️ Versioning:</b> the action that checks which column changed works when list versioning is on (per the connector docs on Microsoft Learn). The new list made in the demo had it on from the start. With an older list, check that versioning is on in the list settings.</div>
+  </section>
+
+  <section class="part card2" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Create the flow (trigger = When an item or a file is modified)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The trigger 「アイテムまたはファイルが修正されたとき」 (When an item or a file is modified) has the site and list from Prep</div>
+    <p class="why2"><b>Why</b>This is the starting point that runs when a list row is edited. At this point, it runs for any column edit, notes or status. STEPS 2 and 3 tell them apart.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>「作成」 (Create) → 「自動化したクラウド フロー」 (Automated cloud flow)</b>. Name the flow <span class="k">PA45 第34回 ステータス通知</span>. Type <b>SharePoint</b> in the trigger search box, choose <b>「アイテムまたはファイルが修正されたとき」 (When an item or a file is modified)</b>, and click 「作成」 (Create).<img class="shot" src="assets/real-s1-trigger-pick.png" alt="Build an automated cloud flow. Searched SharePoint and picked When an item or a file is modified"><br><small>Searching 「修正されたとき」 returned 0 results (same on Nov 3, 2026). Searching 「SharePoint」 lists it. Don't confuse it with the similar 「項目が作成されたとき」 (When an item is created) or 「ファイルが作成または変更されたとき (プロパティのみ)」 (When a file is created or modified (properties only)).</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_sharepoint.png" alt="">SharePoint <b>「アイテムまたはファイルが修正されたとき」 (When an item or a file is modified)</b></div><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Site Address</th><td>The site where you made the list in Setup</td><td class="lt">Pick the same site in STEP 2</td></tr><tr><th>List or Library Name</th><td>問い合わせ管理 (Inquiries)</td><td class="lt">Same list in STEP 2</td></tr></table><div class="later"><b>Passed on</b><span class="dyn">⚡ ID</span> (the edited row) and the start/end markers of the time the trigger looked at (start token, end token) → fields in STEP 2. <span class="dyn">⚡ タイトル</span> and <span class="dyn">⚡ ステータス Value</span> → message in STEP 4</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p2">
+    <div class="part-h"><span class="part-badge">STEP 2</span><img class="ph-ic" src="assets/icon_sharepoint.png" alt=""><h2>Check which column changed</h2></div>
+    <div class="goal2"><b>Goal of this part</b>「アイテムやファイルの変更を取得する (プロパティのみ)」 (Get changes for an item or a file (properties only)) has site, list, ID, since and until filled in</div>
+    <p class="why2"><b>Why</b>The list keeps a version for each edit (1.0 → 2.0 → 3.0). This action compares the version the trigger saw before with the current one and returns, per column, changed (true) or not (false).</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Click <b>「＋」</b> under the trigger, type <b>アイテムやファイルの変更</b> in the search box, and choose SharePoint <b>「アイテムやファイルの変更を取得する (プロパティのみ)」 (Get changes for an item or a file (properties only))</b>.<br><small>Searching 「変更を取得」 did not show this action.</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_sharepoint.png" alt="">SharePoint <b>「アイテムやファイルの変更を取得する (プロパティのみ)」 (Get changes for an item or a file (properties only))</b></div><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Site Address, List Name</th><td>Same as STEP 1</td><td class="lt">Watch changes in the same list</td></tr><tr><th>ID</th><td><span class="dyn">⚡ ID</span><span class="src"> (When an item or a file is modified)</span></td><td class="lt">The edited row</td></tr><tr><th>Since</th><td><span class="dyn">⚡ ウィンドウ開始のトークンのトリガー</span><span class="src"> (When an item or a file is modified)</span></td><td class="lt">Previous version. From here</td></tr><tr><th>期限 (Due)</th><td><span class="dyn">⚡ ウィンドウ終了のトークンのトリガー</span><span class="src"> (When an item or a file is modified)</span></td><td class="lt">Current version. Up to here</td></tr></table><small>「期限」 (Until) is hidden at first. Click 「すべて表示」 (Show all) under Advanced parameters to show it. Type <b>トークン</b> in the ⚡ list search to narrow it to just the start and end ones. After saving, the ⚡ in the field shows an English internal name ({TriggerWindow…), but the content is the same.</small><p style="margin:10px 0 4px;font-weight:800;">Since = the previous version (trigger window start token), Until = this version (window end token) → returns true/false for columns changed in between. If Until is blank, it compares up to the latest version (the on-screen hint says blank defaults to the latest version).</p><small>On the canvas, this card goes right under the trigger.</small><img class="shot" src="assets/real-s2-card.png" alt="Canvas card: Get changes for an item or a file (properties only), right under the trigger"><img class="shot" src="assets/real-s2-panel.png" alt="Settings of Get changes for an item or a file (properties only): site, list, ID, Since, Until"><div class="later"><b>Passed on</b>⚡ 「列が変更されています。 ステータス」 (Has Column Changed: ステータス; true/false) → condition in STEP 3. You also get 「開始バージョン番号」 (Since version number), 「終了バージョン番号」 (Until version number), and one 「列が変更されています。 ○○」 per column (16 in the demo)</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p3">
+    <div class="part-h"><span class="part-badge">STEP 3</span><img class="ph-ic" src="assets/pa_logo.png" alt=""><h2>Branch on whether the status changed (Condition)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The condition has ⚡ 列が変更されています。 ステータス on the left, 「等しい」 (is equal to) in the middle, and true on the right</div>
+    <p class="why2"><b>Why</b>This decides whether to alert. A notes-only edit gives false, goes to the No side and does nothing.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>「＋」 → Control → 「条件」 (Condition)</b>.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Left value</th><td><span class="dyn">⚡ 列が変更されています。 ステータス</span><span class="src"> (Get changes for an item or a file)</span></td><td class="lt">Did the status change</td></tr><tr><th>Operator</th><td>等しい (is equal to)</td><td class="lt">As is</td></tr><tr><th>Right value</th><td>true (type it)</td><td class="lt">Changed = Yes</td></tr></table><img class="shot" src="assets/real-s2-dyn-status.png" alt="Searching ⚡ for ステータス shows 列が変更されています。 ステータス"><img class="shot" src="assets/real-s3-condition.png" alt="First row of the condition: ⚡ on the left, is equal to in the middle, true on the right"><small>For the ⚡ on the left, typing <b>ステータス</b> in the list search finds it easily. The condition always shows an empty second row, but only the first row is saved (no need to delete it). After saving and reopening, the left value shows as <b>body/ColumnH…</b>. The content is the same, so don't pick it again. The ⚡ list has one entry per column, like 「列が変更されています。 タイトル／担当／ステータス／メモ」. Each is described as a Boolean showing whether the field changed.</small><div class="later"><b>Passed on</b>Yes (True) → STEP 4. No (False) → do nothing</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p4">
+    <div class="part-h"><span class="part-badge">STEP 4</span><img class="ph-ic" src="assets/icon_teams.png" alt=""><h2>Post to Teams only on Yes</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Inside the condition's True is 「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel), with subject and status in the message</div>
+    <p class="why2"><b>Why</b>Alert only when it changed. Put what changed and how in the message, so it's clear without opening the list.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">In the condition's <b>True</b>, click 「＋」 → Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.<br><small>To add ⚡ to the message, typing <b>/</b> in the body for 「動的コンテンツを挿入する」 (Insert dynamic content) is the reliable way. After entering a name in Recipient, click the message box before typing (otherwise text can end up in Recipient).</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_teams.png" alt="">Microsoft Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b></div><img class="shot" src="assets/real-s4-teams.png" alt="Settings of Post message in a chat or channel. Message has ⚡ Title and ⚡ ステータス Value"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Post as</th><td>Flow bot</td><td class="lt">Sender in Teams</td></tr><tr><th>Post in</th><td>Chat with Flow bot</td><td class="lt">Send to yourself for practice</td></tr><tr><th>Recipient</th><td>Your email address</td><td class="lt">Who gets it</td></tr><tr><th>Message</th><td>問い合わせのステータスが変わりました／件名：<span class="dyn">⚡ タイトル</span>／ステータス：<span class="dyn">⚡ ステータス Value</span> ("Inquiry status changed / Subject / Status")</td><td class="lt">← All are ⚡ from the STEP 1 trigger</td></tr></table><div class="later"><b>Passed on</b>It all comes together here: subject ← Title from STEP 1 / status ← ステータス Value from STEP 1</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p5">
+    <div class="part-h"><span class="part-badge">STEP 5</span><img class="ph-ic" src="assets/ira_computer_businesswoman4_laugh.png" alt=""><h2>Save, and try two ways</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Adding notes sends nothing; setting status to 完了 (Done) sends an alert to Teams</div>
+    <p class="why2"><b>Why</b>The flow runs for either edit (both show in run history). Check that the STEP 3 condition decides whether Teams gets it.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Top right <b>「保存」 (Save)</b>. Back in the list, add to <b>only the メモ</b> of 「請求書の再発行をお願いしたい」 and save.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">Open the flow's run history: there's a new run. Green up to the condition, nothing in Teams.<img class="shot" src="assets/real-run-memo.png" alt="Run after adding notes: green up to the condition, no Teams post"></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Next, change the same row's <b>ステータス from 「対応中」 (In progress) to 「完了」 (Done)</b> and save. It arrives in Teams in about a minute (in the demo it ran within a minute of editing; same on Nov 3, 2026).<img class="shot" src="assets/real-run-status.png" alt="Run after setting status to Done: posts to Teams on the True side"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Message received (demo)</th><td>問い合わせのステータスが変わりました／件名：請求書の再発行をお願いしたい／ステータス：完了 (Status changed / Reissue invoice request / Done)</td><td class="lt">As in the STEP 4 message</td></tr></table></div></div>
+    </div>
+    <div class="callout warn"><b>⚠️ When you're done trying:</b> this trigger keeps watching the list. After practice, choose 「オフにする」 (Turn off) on the flow's details page to stop it.</div>
+  </section>
+
+  <section class="part card2" id="p6">
+    <div class="part-h"><span class="part-badge">Bonus</span><img class="ph-ic" src="assets/ira_businesswoman2_idea.png" alt=""><h2>If you have time</h2></div>
+    <div class="goal2"><b>Goal of this part</b>(optional)</div>
+    <p class="why2"><b>Why</b>Not covered in the 45 minutes. For those who try it later.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>Only when it becomes 「完了」:</b> add a row to the STEP 3 condition with 「かつ」 (And): <span class="dyn">⚡ ステータス Value</span> is equal to 完了. Then going back to 対応中 sends no alert. <small>(Not tested in the demo yet.)</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><b>Post to a team channel:</b> set Post in for STEP 4 to 「チャネル」 (Channel) and pick the team and channel. The whole desk gets it. <small>(Not tested in the demo yet.)</small></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc"><b>How it differs from list "Rules":</b> if email is enough, list rules can also notify people "when a column changes" (Microsoft Support says rules send email notifications). Use a flow when you want Teams, or your own message and conditions. Classic SharePoint alerts are announced to retire in July 2026.</div></div>
+      <div class="blk"><div class="bn">4</div><div class="bc"><b>Continued from Session 9:</b> Session 9 was "alert when something changes". This time STEPS 2 and 3 sit in between to branch on which column changed.</div></div>
+    </div>
+
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 34 materials</a>
+    <a class="btn sec" href="../../">🏠 Site top</a>
+  </div>
+
+  <footer>
+    PA45 Session 34 Hands-on guide / SharePoint Get changes for an item or a file × Condition × Teams post<br>
+    All names, companies and inquiry contents are fictional samples. Screens and steps are as of publication and may change.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>

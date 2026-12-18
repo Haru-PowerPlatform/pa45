@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- generated: pac-flows/vol35-meetingprep/build_vol35_handson.py（直接編集しない） -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA45 Session 35 Hands-on guide | No more "Where are the materials?" Teams tells you before the meeting</title>
+<style>
+  .card2{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 24px;margin:34px 0;box-shadow:0 4px 14px rgba(15,23,42,.06);}
+  .card2 .part-h{display:flex;align-items:center;gap:12px;}
+  .card2 .ph-ic{width:44px;height:44px;object-fit:contain;}
+  .goal2{margin:14px 0 8px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;color:#14532d;}
+  .goal2 b,.why2 b{display:inline-block;background:#16a34a;color:#fff;border-radius:6px;padding:1px 8px;margin-right:10px;font-size:13px;}
+  .why2{margin:0 0 16px;font-size:14px;color:#475569;line-height:1.7;} .why2 b{background:#64748b;}
+  .blks{display:flex;flex-direction:column;gap:14px;}
+  .blk{display:flex;gap:14px;align-items:flex-start;background:#f8fafc;border-radius:14px;padding:14px 16px;}
+  .blk .bn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#4358c8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .blk .bc{flex:1;min-width:0;font-size:15px;line-height:1.8;}
+  .blk .bc small{color:#64748b;font-size:13px;}
+  .act{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px;}
+  .act img{width:30px;height:30px;object-fit:contain;}
+  table.kv{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 4px;font-size:14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+  table.kv th{width:34%;text-align:left;background:#eef1fc;color:#2c3a94;padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:800;vertical-align:top;}
+  table.kv td{padding:8px 12px;border-bottom:1px solid #e2e8f0;}
+  table.kv tr:last-child th,table.kv tr:last-child td{border-bottom:none;}
+  .dyn{background:#ede9fe;color:#6b21a8;border-radius:6px;padding:1px 8px;font-weight:800;white-space:nowrap;}
+  details.mihon{margin-top:14px;} details.mihon summary{cursor:pointer;font-weight:800;color:#2c3a94;}
+  .blk .codewrap{margin-top:8px;}
+  .shot{display:block;max-width:100%;max-height:420px;width:auto;border:1px solid #cbd5e1;border-radius:10px;margin:10px 0 6px;box-shadow:0 2px 8px rgba(15,23,42,.08);}
+  .src{font-size:12px;color:#64748b;margin-left:4px;}
+  .later{margin-top:10px;background:#fff7ed;border-left:5px solid #f97316;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7;color:#7c2d12;}
+  .later b{display:inline-block;background:#f97316;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:13px;}
+  table.kv3 th{width:26%;} table.kv3 td.lt{width:34%;background:#fff7ed;color:#7c2d12;font-size:13px;}
+  table.kv3 tr.kvh th,table.kv3 tr.kvh td{background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;padding:5px 12px;}
+  .tree{font-family:Consolas,"Meiryo UI",monospace;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;line-height:1.8;font-size:14px;white-space:pre;}
+</style>
+
+<meta name="description" content="PA45 Session 29 hands-on guide. Build a flow that runs at 8 every morning, gets emails with PA45 in the subject, extracts the count and newest subject with expressions, and sends them in one Teams message. You learn to extract values not in the dynamic content list yourself.">
+<style>
+  :root{
+    --pa:#3a4fb8;--pa-dark:#2c3a94;--pa-bg:#eef1fc;
+    --sp:#0f6cbd;--sp-bg:#e6f0fb;
+    --teams:#5b5fc7;--teams-dark:#4347a8;--teams-bg:#eef0fb;
+    --blue-text:#14528f;--blue-mid:#2a7dd4;--blue-bg:#eaf2fc;
+    --ink:#1f2937;--muted:#475569;--border:#e2e8f0;--amber:#b45309;--code-bg:#0f172a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(160deg,#eef1fc 0%,#f5f8fc 42%,#fff 100%);
+    font-family:"Meiryo UI","Yu Gothic UI","Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;padding:0 16px 70px;line-height:1.7;}
+  .wrap{max-width:860px;margin:0 auto;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+    box-shadow:0 2px 10px rgba(20,82,143,.08);margin-bottom:18px;}
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;text-decoration:none;color:var(--blue-text);font-weight:800;font-size:18px;line-height:1;}
+  .brand span{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;}
+  .tnav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .tnav a{text-decoration:none;color:var(--blue-text);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;}
+  .tnav a:hover{background:var(--blue-bg);}
+  .tnav a.cur{background:var(--pa);color:#fff;}
+
+  header{text-align:center;margin-bottom:6px;}
+  .eyebrow{display:inline-block;background:var(--pa);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:5px 16px;border-radius:20px;}
+  h1{font-size:29px;font-weight:800;color:var(--pa-dark);margin:14px 0 6px;line-height:1.28;}
+  h1 small{display:block;font-size:15.5px;color:var(--muted);font-weight:600;margin-top:6px;}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px;justify-content:center;}
+  .crumbs a{color:var(--blue-mid);text-decoration:none;font-weight:700;}
+  .crumbs .sep{color:#cbd5e1;}
+
+  .goal{background:#fff;border:1px solid var(--border);border-left:5px solid var(--pa);border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .goal b{color:var(--pa-dark);}
+  .flowpath{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px 0 0;font-weight:800;color:var(--pa-dark);font-size:14.5px;}
+  .flowpath .st{background:var(--sp-bg);border:1px solid #a9cdec;border-radius:22px;padding:7px 15px;}
+  .flowpath .st.hot{background:var(--teams-bg);border-color:#c3c5ef;color:var(--teams-dark);}
+  .flowpath .st.end{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+  .flowpath .ar{color:var(--pa);font-size:18px;}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:22px;box-shadow:0 2px 8px rgba(20,82,143,.05);}
+  .toc-lbl{font-size:12px;font-weight:800;color:var(--pa-dark);background:var(--pa-bg);padding:4px 11px;border-radius:8px;}
+  .toc a{text-decoration:none;color:var(--blue-text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+  .toc a:hover{background:var(--blue-bg);border-color:var(--blue-mid);}
+
+  .part{scroll-margin-top:70px;margin:26px 0 0;}
+  .part-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .part-badge{flex:0 0 auto;background:var(--pa);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px;}
+  .part-badge.sp{background:var(--sp);}
+  .part-badge.tm{background:var(--teams);}
+  .part-h h2{font-size:20px;font-weight:800;color:var(--pa-dark);margin:0;}
+  .part-note{font-size:14px;color:var(--muted);margin:0 0 12px;}
+
+  ol.steps{list-style:none;counter-reset:st;padding:0;margin:0;}
+  ol.steps>li{position:relative;padding:14px 16px 14px 54px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(20,82,143,.05);font-size:15px;}
+  ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--pa);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  ol.steps.sp>li::before{background:var(--sp);}
+  ol.steps.tm>li::before{background:var(--teams);}
+  ol.steps>li b{color:var(--pa-dark);}
+  .k{display:inline-block;background:#f1f5f9;border:1px solid #d7dee7;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13.5px;color:#334155;white-space:nowrap;}
+  .pick{display:inline-block;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:1px 8px;font-weight:800;font-size:13.5px;color:#c2410c;}
+  ul.sub{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted);}
+  ul.sub li{margin:3px 0;}
+
+  .setrow{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:13.5px;}
+  .setrow .kv{display:flex;gap:6px;align-items:center;}
+  .setrow .kv .kk{font-weight:800;color:var(--pa-dark);}
+  .setrow .kv .vv{background:#fff;border:1px solid #d7dee7;border-radius:6px;padding:1px 9px;font-weight:700;color:#334155;}
+
+  .callout{border-radius:10px;padding:12px 18px;font-size:14px;margin:12px 0;line-height:1.7;}
+  .callout.tip{background:var(--sp-bg);border-left:5px solid var(--sp);color:#0b4a7a;}
+  .callout.warn{background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;}
+  .callout.info{background:var(--blue-bg);border-left:5px solid var(--blue-mid);color:#14528f;}
+  .callout.pa{background:var(--pa-bg);border-left:5px solid var(--pa);color:var(--pa-dark);}
+  .callout.tm{background:var(--teams-bg);border-left:5px solid var(--teams);color:var(--teams-dark);}
+
+  .codewrap{position:relative;margin:10px 0;}
+  .codewrap .lbl{font-size:12px;font-weight:800;color:#cbd5e1;background:#1e293b;display:inline-block;padding:4px 12px;border-radius:8px 8px 0 0;}
+  pre{margin:0;background:var(--code-bg);color:#e2e8f0;border-radius:0 10px 10px 10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace;white-space:pre-wrap;word-break:break-word;}
+  .copybtn{position:absolute;top:6px;right:8px;background:#334155;color:#e2e8f0;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .copybtn:hover{background:#475569;}
+
+  table.fx{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.fx th{background:var(--pa-bg);color:var(--pa-dark);font-weight:800;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
+  table.fx td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top;}
+  table.fx code{background:#0f172a;color:#fbbf24;border-radius:5px;padding:2px 7px;font-family:"Consolas",monospace;font-size:12px;}
+  table.fx td.v{font-weight:800;color:#0b5e37;white-space:nowrap;}
+
+  .backrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
+  .btn.sec{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-text);border:1px solid var(--blue-mid);text-decoration:none;font-size:14px;font-weight:700;padding:10px 20px;border-radius:9px;}
+  .btn.sec:hover{background:var(--blue-bg);}
+  figure.shot{margin:14px 0 6px;}
+  figure.shot img{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 6px 18px rgba(20,82,143,.14);}
+  figure.shot.narrow img{max-width:420px;margin:0 auto;}
+  figure.shot figcaption{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;}
+  footer{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.8;}
+  .chap{display:inline-block;font-size:12px;font-weight:900;background:#fbbf24;color:#1e293b;border-radius:6px;padding:2px 8px;margin-right:8px;white-space:nowrap;}
+  .whyline{margin:4px 0 10px;font-size:15px;font-weight:800;color:#9a3412;background:#fff7ed;border-left:5px solid #ea580c;border-radius:6px;padding:6px 12px;}
+</style>
+<style>.shot img{max-width:640px;margin:0 auto;}</style>
+</head>
+<body>
+<!--lang-switch--><a class="lang-switch" href="handson.html" hreflang="ja" lang="ja" style="position:fixed;top:8px;right:10px;z-index:99999;font:600 12px/1 'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b3e72;border:1px solid #b8c9e0;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.15)">日本語</a><!--lang-switch-->
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Site menu">
+    <div class="topbar-in">
+      <a class="brand" href="../../">PA45<span>Power Automate 45</span></a>
+      <div class="tnav">
+        <a href="../../">🏠 Home</a>
+        <a href="links.html">🗂️ Session 35 materials</a>
+        <a href="./index.en.html" class="cur">🛠️ Hands-on guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="crumbs">
+    <a href="../../">🏠 PA45 top</a><span class="sep">›</span>
+    <a href="links.html">Session 35 materials</a><span class="sep">›</span>
+    <span>Hands-on guide</span>
+  </div>
+
+  <header>
+    <span class="eyebrow">PA45 Session 35 | Hands-on guide</span>
+    <h1>No more "Where are the materials?" Teams tells you before the meeting<small>Just before an Outlook event starts, the flow sends its subject, start time, location and body (materials link) to Teams. No button needed: the flow runs because the event is getting close.</small></h1>
+  </header>
+
+  <div class="goal">
+    <b>What we build today:</b> a flow that, 10 min before an event, <b>sends the meeting details to the Teams 「ワークフロー」 (Workflows) chat</b>.
+    <div class="flowpath">
+      <span class="st">📅 When an event is starting soon</span><span class="ar">→</span>
+      <span class="st hot">🕘 Start time to Japan time (one expression)</span><span class="ar">→</span>
+      <span class="st end">💬 Arrives in Teams</span>
+    </div>
+  </div>
+
+  <div class="callout tip" style="margin-bottom:10px;"><b>📖 How to read this guide:</b> Each action has a table, in this order: <b>field / what to enter (which action's ⚡ to pick) / why, and how it helps later</b>. The orange "Passed on" box shows what that action hands to the later actions.</div>
+  <div class="callout info" style="margin-bottom:4px;"><b>🔰 First time here?</b> You can start right here. You need a work or school account with Outlook and Teams (a personal Microsoft account won't work).</div>
+
+  <nav class="toc" aria-label="Steps contents">
+    <span class="toc-lbl">Contents</span>
+    <a href="#p0">Prep Add an event</a>
+    <a href="#p1">1. Trigger</a>
+    <a href="#p2">2. Send to Teams</a>
+    <a href="#p3">3. Save and check</a>
+    <a href="#p4">Bonus</a>
+  </nav>
+
+  <section class="part card2" id="p0">
+    <div class="part-h"><span class="part-badge">Prep</span><img class="ph-ic" src="assets/icon_outlook.png" alt=""><h2>Add a practice event in Outlook (2 min)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>Your Outlook calendar has an upcoming practice event (materials link in the body)</div>
+    <p class="why2"><b>Why</b>This flow runs for "upcoming events". For practice, add one event that starts in a few minutes. You can also add it after saving in STEP 3.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Open your Outlook calendar and click <b>「新しいイベント」 (New event)</b>.<img class="shot" src="assets/real-outlook.png" alt="New Outlook event: subject, time, location, body"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Subject</th><td><span class="k">週次の進捗共有（練習）</span> (Weekly progress sync, practice)</td><td class="lt">Shown after "まもなく：" in Teams</td></tr><tr><th>Time</th><td>Starts <b>5–8 min from now</b></td><td class="lt">The flow runs for events starting within 10 min</td></tr><tr><th>Location</th><td><span class="k">会議室A</span></td><td class="lt">Shown after "場所：" in Teams</td></tr><tr><th>Body</th><td>Materials link (e.g. the PA45 site URL)</td><td class="lt">Arrives in Teams as is</td></tr></table><small>No attendees needed (it works with an event just for you).</small><div class="later"><b>Passed on</b>Subject, location, body → message in STEP 2 / start time → expression in STEP 2</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="part card2" id="p1">
+    <div class="part-h"><span class="part-badge">STEP 1</span><img class="ph-ic" src="assets/icon_outlook.png" alt=""><h2>Create the flow (trigger = event starting soon)</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The trigger's 「カレンダー ID」 (Calendar id) is 予定表 (Calendar) and 「ルックアヘッド タイム」 (Look-Ahead Time) is 10</div>
+    <p class="why2"><b>Why</b>You want it to run because an event is getting close, without a button. The starting point for that is 「予定しているイベントが間もなく開始されるとき (V3)」 (When an upcoming event is starting soon (V3)).</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>「作成」 (Create) → 「自動化したクラウド フロー」 (Automated cloud flow)</b>. Name the flow <span class="k">PA45 第35回 会議の前に資料</span> and type <span class="k">間もなく</span> in the trigger search box. <b>Two appear; pick the Office 365 Outlook one</b> and click 「作成」 (Create).<img class="shot" src="assets/real-search.png" alt="Trigger search results: Office 365 Outlook and Outlook.com"><small>Outlook.com's 「予定しているイベントがすぐに開始されるとき (V2)」 is for personal Microsoft accounts.</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_outlook.png" alt="">Office 365 Outlook <b>「予定しているイベントが間もなく開始されるとき (V3)」 (When an upcoming event is starting soon (V3))</b></div><img class="shot" src="assets/real-trigger.png" alt="Trigger settings: Calendar id = 予定表 (Calendar), Look-Ahead Time = 10"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>カレンダー ID (Calendar id)</th><td>予定表 (Calendar)</td><td class="lt">Watch your usual calendar</td></tr><tr><th>ルックアヘッド タイム (Look-Ahead Time)</th><td>10 (shown via Advanced parameters → 「すべて表示」 (Show all))</td><td class="lt">How many min before an event to run. Blank = 15 min</td></tr></table><div class="later"><b>Passed on</b><span class="dyn">⚡ 件名</span>, <span class="dyn">⚡ 場所</span>, <span class="dyn">⚡ 本文</span>, <span class="dyn">⚡ タイムゾーンが指定された開始時刻</span> → message in STEP 2</div></div></div>
+    </div>
+    <div class="callout tip"><b>💡 How it works:</b> this trigger checks your calendar every minute. When it finds an event starting within the Look-Ahead Time, it runs once per event.</div>
+  </section>
+
+  <section class="part card2" id="p2">
+    <div class="part-h"><span class="part-badge">STEP 2</span><img class="ph-ic" src="assets/icon_teams.png" alt=""><h2>Send the event details to Teams</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The message of 「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel) has subject, start (expression), location and body</div>
+    <p class="why2"><b>Why</b>The event details are all in the trigger's ⚡. Just pick and arrange them, and what you want before the meeting arrives in one place. Only the time arrives in UTC, so an expression converts it to Japan time.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Click <b>「＋」</b> under the trigger to open the 「アクションを追加する」 (Add an action) search panel on the right. Type <span class="k">チャットまたはチャネルでメッセージ</span> and choose Microsoft Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b>.<img class="shot" src="assets/real-add.png" alt="Add an action panel: searching チャットまたはチャネルでメッセージ puts Microsoft Teams at the top"><small>Searching 「メッセージを投稿」 lists "Post message" actions from Viva Engage, Slack and others first, with Teams lower down.</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><div class="act"><img src="assets/icon_teams.png" alt="">Microsoft Teams <b>「チャットまたはチャネルでメッセージを投稿する」 (Post message in a chat or channel)</b></div><img class="shot" src="assets/real-teams.png" alt="Settings of Post message in a chat or channel"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>Post as</th><td>Flow bot</td><td class="lt">Comes from Flow bot</td></tr><tr><th>Post in</th><td>Chat with Flow bot</td><td class="lt">Arrives in your personal chat</td></tr><tr><th>Recipient</th><td>Type your name or email address and pick the suggestion</td><td class="lt">Comes to you</td></tr><tr><th>Message</th><td><span class="k">まもなく：</span> + <span class="dyn">⚡ 件名</span><br><span class="k">開始：</span> + the expression below<br><span class="k">場所：</span> + <span class="dyn">⚡ 場所</span><br>a blank line, then <span class="dyn">⚡ 本文</span></td><td class="lt">New line: Shift+Enter</td></tr></table><small>⚡ is the lightning button that appears on the right when you click the message box. The top of the list may show 「パラメーター」 (Parameters, environment settings). Subject and the rest are below it, under 「予定しているイベントが間もなく開始されるとき (V3)」. Type <span class="k">場所</span> etc. in the search box to find them faster.</small></div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">After <b>開始：</b>, click <b>fx</b> at the right of the box, paste the expression below, and click 「追加」 (Add).<div class="codewrap"><button class="copybtn" data-code="fx">Copy</button>
+<pre id="fx">convertTimeZone(triggerOutputs()?[&#x27;body/startWithTimeZone&#x27;], &#x27;UTC&#x27;, &#x27;Tokyo Standard Time&#x27;, &#x27;HH:mm&#x27;)</pre></div><img class="shot" src="assets/real-fx.png" alt="Expression editor with the convertTimeZone expression, then Add"><small>Clicking 「追加」 (Add) puts a pink <b>convertTimeZone(...)</b> token in the message box. To add 「場所：」 after it, click the right end of line 2, then Shift+Enter for a new line.</small><img class="shot" src="assets/real-dyn.png" alt="Trigger dynamic content: Subject, Start time, Start time with time zone, Body"><small>⚡ lists both 「開始時刻」 (Start time) and 「タイムゾーンが指定された開始時刻」 (Start time with time zone). Use 「タイムゾーンが指定された開始時刻」 in the expression (it arrives marked as UTC).</small></div></div>
+    </div>
+    <div class="callout warn"><b>⚠️ Using ⚡ start time without the expression:</b> a 10:51 meeting arrives as "2026-10-30T01:51:00…". Event times arrive in UTC (9 hours behind Japan) (confirmed in the Oct 30, 2026 demo).<img class="shot" src="assets/real-before.png" alt="Alert without the expression: start is 2026-10-30T01:51 in UTC"></div>
+    <details class="callout tip mihon"><summary><b>■ Reading the expression</b></summary>
+      <ul style="margin:6px 0 0;padding-left:20px;">
+        <li><b>convertTimeZone(datetime, source time zone, target time zone, format)</b> = converts a datetime to another time zone and formats it as text</li>
+        <li>'UTC' → 'Tokyo Standard Time' gives Japan time; 'HH:mm' gives "10:55". 'M/d HH:mm' gives "11/12 10:55"</li>
+        <li>convertFromUtc(⚡ 開始時刻, …) stopped in the demo with an error saying it is not a UTC datetime (the start time has no UTC marker)</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="part card2" id="p3">
+    <div class="part-h"><span class="part-badge">STEP 3</span><img class="ph-ic" src="assets/ira_computer_businesswoman4_laugh.png" alt=""><h2>Save, and check it arrives before the event</h2></div>
+    <div class="goal2"><b>Goal of this part</b>The Teams 「ワークフロー」 (Workflows) chat shows "まもなく：…／開始：10:55"</div>
+    <p class="why2"><b>Why</b>This flow starts when an event gets close. Save it and wait until 10 min before the event you added in Prep.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc">Top right <b>"Save"</b>.<br><small>An automated cloud flow turns on when you save it.</small></div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc">If you haven't added the Prep event, add an Outlook event starting <b>5–8 min from now</b>.</div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc">Wait 1–3 min and check the Teams <b>「ワークフロー」 (Workflows)</b> chat.<img class="shot" src="assets/real-after.png" alt="Alert after the expression: 開始：10:55"><small>In the Nov 10, 2026 demo, a 10:20 event added at 10:13 ran right away at 10:13 (already within 10 min). My flows run history also shows "Succeeded".</small><img class="shot" src="assets/real-run.png" alt="Run history: Nov 10, 10:13, Succeeded"><table class="kv kv3"><tr class="kvh"><th>Field</th><td>What to enter (where to pick it)</td><td class="lt">Why, and how it helps later</td></tr><tr><th>まもなく (Soon)</th><td>週次の進捗共有（練習） (Weekly progress sync, practice)</td><td class="lt">⚡ 件名 (Subject)</td></tr><tr><th>開始 (Start)</th><td>Japan time like 10:55</td><td class="lt">Expression from STEP 2</td></tr><tr><th>Location, materials</th><td>会議室A / materials link in the body</td><td class="lt">⚡ 場所, 本文 (Location, Body)</td></tr></table></div></div>
+    </div>
+    <div class="callout warn"><b>⚠️ If it doesn't run:</b> check ① you saved ② the event starts within 10 min ③ you waited 2–3 min. My flows 「実行の履歴」 (Run history) shows a record when it runs.</div>
+    <div class="callout tip"><b>💡 When you're done:</b> while this flow is on, it posts for every event. Editing an event can send it again for the same event (confirmed in the demo). If it was just practice, choose 「オフにする」 (Turn off) in My flows to stop it.</div>
+  </section>
+
+  <section class="part card2" id="p4">
+    <div class="part-h"><span class="part-badge">Bonus</span><img class="ph-ic" src="assets/ira_businesswoman2_idea.png" alt=""><h2>If you have time</h2></div>
+    <div class="goal2"><b>Goal of this part</b>(optional)</div>
+    <p class="why2"><b>Why</b>Not covered in the 45 minutes. For those who try it later.</p>
+    <div class="blks">
+      <div class="blk"><div class="bn">1</div><div class="bc"><b>Alert only important meetings:</b> add a 「条件」 (Condition) under the trigger and send to Teams only when <span class="dyn">⚡ 件名</span> contains <span class="k">商談</span>.</div></div>
+      <div class="blk"><div class="bn">2</div><div class="bc"><b>Tell the team:</b> set Post in to 「チャネル」 (Channel) to post in a team channel.</div></div>
+      <div class="blk"><div class="bn">3</div><div class="bc"><b>Add the date:</b> change 'HH:mm' in the expression to 'M/d HH:mm' to get "11/12 10:55". <small>(Not tested yet.)</small></div></div>
+    </div>
+
+  </section>
+
+  <div class="backrow">
+    <a class="btn sec" href="links.html">← Back to Session 35 materials</a>
+    <a class="btn sec" href="../../">🏠 Site top</a>
+  </div>
+
+  <footer>
+    PA45 Session 35 Hands-on guide / Office 365 Outlook When an upcoming event is starting soon (V3) × Teams<br>
+    All names, companies and events are fictional samples. Screens and steps are as of publication and may change.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.code);
+      var text = el.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>
