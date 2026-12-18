@@ -1,6 +1,9 @@
 # flows ― 講座で作ったフローのZIP / Flow ZIPs from each session
 
-[English](#english) ｜ 日本語
+- English → [Read in English](#english)
+- 日本語 → [日本語で読む](#日本語)
+
+## 日本語
 
 PA45 の各回で作ったフローの完成品です。\
 Power Automate の「ソリューション」形式なので、展開せずにそのままインポートできます。\

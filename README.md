@@ -1,8 +1,11 @@
 # PA45 ― Power Automate 45分ハンズオン / 45-minute Power Automate hands-on
 
-**[English version](#english-version)** ｜ [日本語](#目次)
+| English | 日本語 |
+|---|---|
+| A free, weekly, 45-minute online hands-on workshop where business users with no IT background build one Power Automate flow. Slides, step-by-step guides (Japanese and English), flow ZIPs, recordings and survey results. <br>**→ [Read in English](#english)** | Power Automate を初めて触る人が、45分で1本のフローを作り終える無料の週1回オンライン講座。スライド・手順書・フローZIP・録画・アンケート結果を公開しています。<br>**→ [日本語で読む](#日本語)** |
 
-> **PA45** is a free, weekly, 45-minute online hands-on workshop where business users with no IT background build one Power Automate cloud flow from start to finish. Slides, step-by-step guides (in Japanese and English), importable flow solutions (ZIP), recordings and survey results for every session are published openly in this repository and on the website. **[Read the full README in English ↓](#english-version)**
+## 日本語
+
 
 Power Automate を初めて触る人が、45分で1本のフローを作り終えるオンライン講座です。\
 週1回、無料で開催しています。
@@ -26,7 +29,7 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 
 運営：Haru（X [@isamu_Automate](https://x.com/isamu_Automate)／ブログ [automate136.com](https://www.automate136.com/)）
 
-## 目次
+### 目次
 
 - [数字で見る PA45](#数字で見る-pa45)
 - [公開している教材](#公開している教材)
@@ -35,9 +38,9 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 - [フローZIPの使い方](#フローzipの使い方)
 - [利用条件（ライセンス）](#利用条件ライセンス)
 - [リポジトリの構成](#リポジトリの構成)
-- [English version](#english-version)
+- [English](#english)
 
-## 数字で見る PA45
+### 数字で見る PA45
 
 第1回（2026/03/06）〜第36回（2026/11/19）の集計です。
 
@@ -59,7 +62,7 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 - 役立ち度スコア＝3択（役立ちそう100／少し役立ちそう50／まだイメージがついていない0）の加重平均。
 - 回ごとの内訳と自由記述は [アンケート結果](https://haru-powerplatform.github.io/pa45/achievements/insights/) にあります。
 
-## 公開している教材
+### 公開している教材
 
 | 教材 | 中身 | 場所 |
 |---|---|---|
@@ -72,7 +75,7 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 | 講座の設計 | 45分に収める理由、1回1テーマに絞る理由 | [PA45 Method](https://haru-powerplatform.github.io/pa45/method/) |
 | 登壇資料 | 外部のコミュニティイベントで話したときのスライド | [登壇・LT資料](https://haru-powerplatform.github.io/pa45/talks/) |
 
-## 全回の一覧
+### 全回の一覧
 
 | 回 | 開催日 | テーマ | 参加 | スライド・資料 | フロー | 録画 | アンケート | レポート |
 |---:|---|---|---:|:---:|:---:|:---:|:---:|:---:|
@@ -115,11 +118,11 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 
 「―」は、その回の公開物をまだこのリポジトリに置いていないことを表します。
 
-## 講座以外のコミュニティ活動
+### 講座以外のコミュニティ活動
 
 PA45 の外で、Power Platform／Copilot のコミュニティに関わった記録です。
 
-### 登壇・運営
+#### 登壇・運営
 
 | 日付 | 内容 | 役割 | 規模 | リンク |
 |---|---|---|---|---|
@@ -136,7 +139,7 @@ PA45 の外で、Power Platform／Copilot のコミュニティに関わった�
 | 2026/03/19 | 「一歩踏み出せTV」第25話にゲスト出演 | ゲスト出演 | ― | [connpass](https://ippo.connpass.com/event/386774/) |
 | 2026/03/14 | DX推進 Power Platform MeetUp文化祭 in Hiroshima（PLUG 広島初の現地開催）を主催 | 主催（運営メンバー）/ 開会あいさつ / LT登壇 | 参加83名（現地21 / 現地運営12 / オンライン48 / LT2） | [connpass](https://plug.connpass.com/event/381240/) ／ [レポート](https://www.automate136.com/powerplatform_fes_202603/) |
 
-### Microsoft への製品フィードバック
+#### Microsoft への製品フィードバック
 
 | 日付 | 内容 | 役割 | 規模 | リンク |
 |---|---|---|---|---|
@@ -144,7 +147,7 @@ PA45 の外で、Power Platform／Copilot のコミュニティに関わった�
 | 2026/10/29 | Microsoft へ製品フィードバック：Copilot Studio Evaluate で、範囲外の質問を正しく断っても 0%・失敗になる問題を既存アイデアに再現つきで追加 | 報告者 | Copilot Studio Ideas（公開・投票可） | [公開ページ](https://ideas.powervirtualagents.com/d365community/idea/98037dab-9da5-f111-85cd-6045bd856ac7) |
 | 2026/09/02 | Microsoft へ製品フィードバックを提出：Copilot Studio Evaluate で「Error（採点不能）」と「Fail（0点）」が区別できない問題の改善要望 | 報告者 | Copilot Studio Ideas（公開・投票可） | [公開ページ](https://ideas.powervirtualagents.com/d365community/idea/81439407-99a6-f111-85cd-7c1e52b98ad4) |
 
-### Power Platform Community での回答
+#### Power Platform Community での回答
 
 Microsoft のコミュニティフォーラムで、Power Automate や Copilot Studio の質問に答えた記録です。
 
@@ -213,7 +216,7 @@ Microsoft のコミュニティフォーラムで、Power Automate や Copilot S
 
 すべての記録は [`data/activities/`](data/activities/) に1件1ファイルで置いています。サイト上では [活動の記録](https://haru-powerplatform.github.io/pa45/achievements/) で見られます。
 
-## フローZIPの使い方
+### フローZIPの使い方
 
 ZIPは Power Automate の「ソリューション」形式です。\
 展開せずにそのままインポートします。
@@ -231,7 +234,7 @@ ZIPは Power Automate の「ソリューション」形式です。\
 組織の環境によっては、ソリューションのインポート権限が無いことがあります。\
 その場合は環境の管理者への確認が要ります。
 
-## 利用条件（ライセンス）
+### 利用条件（ライセンス）
 
 | 対象 | ライセンス | できること |
 |---|---|---|
@@ -241,7 +244,7 @@ ZIPは Power Automate の「ソリューション」形式です。\
 いらすとやのイラスト、Microsoft 製品の画面やロゴ、参加者が書いたアンケートの自由記述は、どちらのライセンスの対象にも含めていません。\
 詳しくは [LICENSE-CONTENT.md](LICENSE-CONTENT.md) にあります。
 
-## リポジトリの構成
+### リポジトリの構成
 
 このリポジトリは GitHub Pages で公開サイトとしてそのまま配信しています。\
 URLを変えないため、フォルダはサイトの階層と一致させています。
@@ -276,7 +279,7 @@ PA45 は個人が運営するコミュニティ講座で、Microsoft とは関�
 
 ---
 
-## English version
+## English
 
 PA45 is a free online workshop, held every week, where people who are new to Power Automate finish building one flow in 45 minutes.
 

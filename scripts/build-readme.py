@@ -179,12 +179,16 @@ w = L.append
 
 w("# PA45 ― Power Automate 45分ハンズオン / 45-minute Power Automate hands-on")
 w("")
-w("**[English version](#english-version)** ｜ [日本語](#目次)")
+w("| English | 日本語 |")
+w("|---|---|")
+w("| A free, weekly, 45-minute online hands-on workshop where business users with no IT background build one Power Automate flow. "
+  "Slides, step-by-step guides (Japanese and English), flow ZIPs, recordings and survey results. "
+  "<br>**→ [Read in English](#english)** "
+  "| Power Automate を初めて触る人が、45分で1本のフローを作り終える無料の週1回オンライン講座。スライド・手順書・フローZIP・録画・アンケート結果を公開しています。"
+  "<br>**→ [日本語で読む](#日本語)** |")
 w("")
-w("> **PA45** is a free, weekly, 45-minute online hands-on workshop where business users with no IT background "
-  "build one Power Automate cloud flow from start to finish. Slides, step-by-step guides (in Japanese and English), "
-  "importable flow solutions (ZIP), recordings and survey results for every session are published openly in this "
-  "repository and on the website. **[Read the full README in English ↓](#english-version)**")
+w("## 日本語")
+w("")
 w("")
 para(w, "Power Automate を初めて触る人が、45分で1本のフローを作り終えるオンライン講座です。週1回、無料で開催しています。")
 w("")
@@ -205,7 +209,7 @@ para(w, f"公開サイトの名前は[専門家じゃない私たちの自動化
 w("")
 w(f"運営：Haru（X [@isamu_Automate]({X_URL})／ブログ [automate136.com]({BLOG})）")
 w("")
-w("## 目次")
+w("### 目次")
 w("")
 w("- [数字で見る PA45](#数字で見る-pa45)")
 w("- [公開している教材](#公開している教材)")
@@ -214,10 +218,10 @@ w("- [講座以外のコミュニティ活動](#講座以外のコミュニテ�
 w("- [フローZIPの使い方](#フローzipの使い方)")
 w("- [利用条件（ライセンス）](#利用条件ライセンス)")
 w("- [リポジトリの構成](#リポジトリの構成)")
-w("- [English version](#english-version)")
+w("- [English](#english)")
 w("")
 
-w("## 数字で見る PA45")
+w("### 数字で見る PA45")
 w("")
 w(f"第{sessions[0]['vol']}回（{fmt_date(summ['first_date'])}）〜第{sessions[-1]['vol']}回（{fmt_date(summ['last_date'])}）の集計です。")
 w("")
@@ -240,7 +244,7 @@ w("- 役立ち度スコア＝3択（役立ちそう100／少し役立ちそう50
 w(f"- 回ごとの内訳と自由記述は [アンケート結果]({SITE}/achievements/insights/) にあります。")
 w("")
 
-w("## 公開している教材")
+w("### 公開している教材")
 w("")
 w("| 教材 | 中身 | 場所 |")
 w("|---|---|---|")
@@ -254,7 +258,7 @@ w(f"| 講座の設計 | 45分に収める理由、1回1テーマに絞る理由 
 w(f"| 登壇資料 | 外部のコミュニティイベントで話したときのスライド | [登壇・LT資料]({SITE}/talks/) |")
 w("")
 
-w("## 全回の一覧")
+w("### 全回の一覧")
 w("")
 if upcoming:
     w(f"次回は **第{upcoming['vol']}回 {md_escape(upcoming['theme'])}**"
@@ -277,7 +281,7 @@ w("")
 w("「―」は、その回の公開物をまだこのリポジトリに置いていないことを表します。")
 w("")
 
-w("## 講座以外のコミュニティ活動")
+w("### 講座以外のコミュニティ活動")
 w("")
 w("PA45 の外で、Power Platform／Copilot のコミュニティに関わった記録です。")
 w("")
@@ -301,14 +305,14 @@ def activity_table(rows) -> None:
     w("")
 
 
-w("### 登壇・運営")
+w("#### 登壇・運営")
 w("")
 activity_table([j for j in external if j["type"] == "Event"])
-w("### Microsoft への製品フィードバック")
+w("#### Microsoft への製品フィードバック")
 w("")
 activity_table([j for j in external if j["type"] == "Feedback"])
 support = [j for j in external if j["type"] == "Support"]
-w("### Power Platform Community での回答")
+w("#### Power Platform Community での回答")
 w("")
 w("Microsoft のコミュニティフォーラムで、Power Automate や Copilot Studio の質問に答えた記録です。")
 w("")
@@ -328,7 +332,7 @@ w(f"すべての記録は [`data/activities/`](data/activities/) に1件1ファ�
   f"サイト上では [活動の記録]({SITE}/achievements/) で見られます。")
 w("")
 
-w("## フローZIPの使い方")
+w("### フローZIPの使い方")
 w("")
 para(w, "ZIPは Power Automate の「ソリューション」形式です。展開せずにそのままインポートします。")
 w("")
@@ -345,7 +349,7 @@ w("")
 para(w, "組織の環境によっては、ソリューションのインポート権限が無いことがあります。その場合は環境の管理者への確認が要ります。")
 w("")
 
-w("## 利用条件（ライセンス）")
+w("### 利用条件（ライセンス）")
 w("")
 w("| 対象 | ライセンス | できること |")
 w("|---|---|---|")
@@ -355,7 +359,7 @@ w("")
 para(w, "いらすとやのイラスト、Microsoft 製品の画面やロゴ、参加者が書いたアンケートの自由記述は、どちらのライセンスの対象にも含めていません。詳しくは [LICENSE-CONTENT.md](LICENSE-CONTENT.md) にあります。")
 w("")
 
-w("## リポジトリの構成")
+w("### リポジトリの構成")
 w("")
 para(w, "このリポジトリは GitHub Pages で公開サイトとしてそのまま配信しています。URLを変えないため、フォルダはサイトの階層と一致させています。")
 w("")
@@ -407,7 +411,7 @@ para(w, "この README は `scripts/build-readme.py` が `data/` から生成し
 w("")
 w("---")
 w("")
-w("## English version")
+w("## English")
 w("")
 para(w, "PA45 is a free online workshop, held every week, where people who are new to Power Automate finish building one flow in 45 minutes.")
 w("")
@@ -599,7 +603,10 @@ F: list[str] = []
 f = F.append
 f("# flows ― 講座で作ったフローのZIP / Flow ZIPs from each session")
 f("")
-f("[English](#english) ｜ 日本語")
+f("- English → [Read in English](#english)")
+f("- 日本語 → [日本語で読む](#日本語)")
+f("")
+f("## 日本語")
 f("")
 para(f, "PA45 の各回で作ったフローの完成品です。Power Automate の「ソリューション」形式なので、展開せずにそのままインポートできます。"
       f"手順つきのダウンロードページは {SITE}/flows/ にあります。")
@@ -649,7 +656,10 @@ S: list[str] = []
 s = S.append
 s("# slides ― 講座スライド / Workshop slides")
 s("")
-s("[English](#english) ｜ 日本語")
+s("- English → [Read in English](#english)")
+s("- 日本語 → [日本語で読む](#日本語)")
+s("")
+s("## 日本語")
 s("")
 para(s, "PA45 の各回で使ったスライドです。1回ぶんが1つのHTMLで完結しているので、ブラウザで開けばそのまま手順を追えます。"
       f"回ごとの配布物（スライド・ZIP・アンケート）をまとめた目次は {SITE}/slides/links.html にあります。")

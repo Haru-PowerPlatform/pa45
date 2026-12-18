@@ -1,6 +1,9 @@
 # slides ― 講座スライド / Workshop slides
 
-[English](#english) ｜ 日本語
+- English → [Read in English](#english)
+- 日本語 → [日本語で読む](#日本語)
+
+## 日本語
 
 PA45 の各回で使ったスライドです。\
 1回ぶんが1つのHTMLで完結しているので、ブラウザで開けばそのまま手順を追えます。\
