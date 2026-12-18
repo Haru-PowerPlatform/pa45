@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Power Automate 講座の運営をクラウドフローで自動化した話｜RPACommunity LT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#142A5C;
+    --navy2:#1f3a7a;
+    --accent:#0066FF;
+    --accent2:#4FA8FF;
+    --text:#222;
+    --light:#6b6b6b;
+    --bg:#FAFAF6;
+    --sky:#E6EEF7;
+    --line:#d8d8cf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:"Meiryo UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;background:#000;color:var(--text);overflow:hidden}
+  body{display:flex}
+
+  /* === 目次サイドバー === */
+  .toc{
+    width:260px;flex-shrink:0;height:100vh;
+    background:var(--navy);color:#cfd8e8;
+    overflow-y:auto;padding:18px 14px;
+    border-right:3px solid var(--accent);
+    transition:margin-left .2s;
+  }
+  .toc.hidden{margin-left:-260px}
+  .toc h3{
+    color:#fff;font-size:13px;margin-bottom:14px;
+    padding-bottom:10px;border-bottom:1px solid #2a4a8c;
+    letter-spacing:.05em;
+  }
+  .toc ol{list-style:none}
+  .toc li{
+    padding:9px 10px;margin:3px 0;border-radius:6px;
+    cursor:pointer;color:#cfd8e8;font-size:12.5px;
+    line-height:1.4;transition:background .15s;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+  .toc li:hover{background:#2a4a8c;color:#fff}
+  .toc li.current{background:var(--accent);color:#fff;font-weight:700}
+  .toc li .num{
+    display:inline-block;min-width:18px;color:var(--accent);
+    font-weight:700;font-size:11.5px;padding-top:1px;
+  }
+  .toc li.current .num{color:#fff}
+  .toc li .ttlwrap{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .toc li .ttl{font-weight:600}
+  .toc li .sub{font-size:10.5px;line-height:1.35;color:#8497b8;font-weight:400}
+  .toc li:hover .sub{color:#dbe4f2}
+  .toc li.current .sub{color:#eaf2ff;font-weight:400}
+  .toc-foot{
+    margin-top:18px;padding-top:12px;border-top:1px solid #2a4a8c;
+    font-size:10.5px;color:#8da3c2;line-height:1.6;
+  }
+  .toc-foot kbd{
+    display:inline-block;background:#2a4a8c;color:#fff;
+    padding:1px 5px;border-radius:3px;font-size:10px;
+    margin:0 2px;
+  }
+
+  /* === ステージ（スライド領域） === */
+  .stage{flex:1;position:relative;height:100vh;overflow:hidden;container-type:inline-size}
+  .deck{position:relative;width:100%;height:100%}
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;justify-content:center;
+    padding:6cqh 6cqw;
+    background:var(--bg);
+  }
+  .slide.active{display:flex}
+  .slide.navy{background:var(--navy);color:#fff}
+  .slide.sky{background:var(--sky)}
+  .slide h1{font-size:5.5cqw;line-height:1.25;color:var(--navy);letter-spacing:.01em}
+  .slide.navy h1{color:#fff}
+  .slide h2{font-size:3.4cqw;line-height:1.25;color:var(--accent);font-weight:700;margin-bottom:1cqh}
+  .slide.navy h2{color:#fff}
+  .msg{font-size:3.2cqw;line-height:1.35;color:var(--light);font-weight:700;text-align:center;margin:1.5cqh 0 2cqh}
+  .slide.navy .msg{color:#cfd8e8}
+  .msg .accent{color:var(--accent)}
+  .slide .sub{font-size:1.7cqw;color:var(--light);margin-top:2cqh;line-height:1.6}
+  .slide.navy .sub{color:#cfd8e8}
+  .slide .meta{position:absolute;left:6cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .meta{color:#9eafc8}
+  .slide .pageno{position:absolute;right:5cqw;bottom:4cqh;font-size:1.1cqw;color:var(--light)}
+  .slide.navy .pageno{color:#9eafc8}
+  .accent{color:var(--accent)}
+  .slide.navy .accent{color:var(--accent2)}
+  .navy-text{color:var(--navy)}
+  .lead{font-size:2.4cqw;line-height:1.6;margin-top:3cqh}
+  .lead.big{font-size:3.4cqw;font-weight:700;line-height:1.4;color:var(--accent)}
+  .lead.huge{font-size:5cqw;font-weight:700;line-height:1.3;color:var(--accent)}
+  ul.bullets{font-size:1.9cqw;line-height:2;margin-top:3cqh;list-style:none}
+  ul.bullets li{padding-left:2cqw;position:relative;margin:.8cqh 0}
+  ul.bullets li::before{content:"・";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .cards{display:flex;gap:2cqw;margin-top:4cqh}
+  .card{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:3cqh 2cqw;text-align:center;
+  }
+  .card .tagline{font-size:1.3cqw;color:var(--accent);font-weight:700;margin-bottom:1cqh;letter-spacing:.05em}
+  .card .desc{font-size:1.2cqw;color:var(--light);margin-top:1cqh;line-height:1.5}
+  .steps{display:flex;align-items:center;gap:1.5cqw;margin-top:4cqh}
+  .step{
+    flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;
+    padding:2.5cqh 1.5cqw;text-align:center;
+  }
+  .step .n{font-size:1.4cqw;color:var(--accent);font-weight:700}
+  .step .t{font-size:1.5cqw;font-weight:700;color:var(--navy);margin-top:1cqh;line-height:1.4}
+  .arrow{font-size:2.5cqw;color:var(--accent);font-weight:700}
+  .progress{position:absolute;left:0;top:0;height:4px;background:var(--accent);transition:width .3s;z-index:5}
+  .big-num{font-size:11cqw;color:var(--accent);font-weight:700;line-height:1}
+  .footer-name{position:absolute;left:6cqw;bottom:8cqh;font-size:1.6cqw;color:#fff;line-height:1.7}
+  .badges{display:flex;gap:1.5cqw;flex-wrap:wrap;margin-top:3cqh}
+  .badge{background:#fff;border:2px solid var(--navy);border-radius:.6cqw;padding:1.2cqh 1.5cqw;font-size:1.4cqw;color:var(--navy);font-weight:700}
+  /* 画像テイスト：極太枠＋右上ロゴ */
+  .slide::after{content:'';position:absolute;top:.9cqh;left:.7cqw;right:.7cqw;bottom:.9cqh;border:.45cqw solid var(--accent);border-radius:.9cqw;pointer-events:none;z-index:4}
+  .brand{position:absolute;top:2.4cqh;right:3cqw;font-size:1.3cqw;font-weight:700;color:var(--accent);letter-spacing:.06em;z-index:6}
+  .slide.navy .brand{color:var(--accent2)}
+  /* 各スライド左上の走るタイトル（自動表示） */
+  .sectitle{position:absolute;top:2.4cqh;left:6cqw;max-width:62cqw;font-size:1.25cqw;font-weight:700;color:var(--accent);letter-spacing:.03em;z-index:6;border-left:.35cqw solid var(--accent);padding-left:.8cqw;line-height:1.2}
+  .slide.navy .sectitle{color:var(--accent2);border-left-color:var(--accent2)}
+  /* アジェンダ */
+  .agenda{display:flex;flex-direction:column;gap:1.4cqh;margin-top:3cqh}
+  .agenda .row{display:flex;align-items:center;gap:1.8cqw;background:#fff;border-radius:.8cqw;padding:1.8cqh 2.4cqw;border-left:.6cqw solid var(--accent)}
+  .agenda .no{font-size:2.4cqw;font-weight:700;color:var(--accent);min-width:3cqw}
+  .agenda .tt{font-size:2cqw;font-weight:700;color:var(--navy)}
+  .agenda .ds{font-size:1.3cqw;color:var(--light);margin-left:.6cqw}
+  /* 難易度の階段図（PPEC p16 再現） */
+  .stair{display:flex;align-items:flex-end;justify-content:center;gap:1.4cqw;margin-top:3.5cqh}
+  .stair .col{display:flex;flex-direction:column;align-items:center}
+  .stair .cap{font-size:1.2cqw;font-weight:700;color:var(--accent);margin-bottom:.7cqh;text-align:center;line-height:1.3;min-height:3cqh}
+  .stair .blk{width:15cqw;border-radius:.8cqw .8cqw 0 0;border:2px solid var(--navy);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .stair .blk .n{font-size:2.2cqw;font-weight:700;color:var(--navy)}
+  .stair .blk .sub2{font-size:1.1cqw;color:var(--light);margin-top:.3cqh}
+  .stair .col.hot .blk{border:3px solid var(--accent);background:#eef4ff}
+  .stair .col.hot .blk .n{color:var(--accent)}
+  .stair .gap{align-self:flex-end;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.2cqw;font-weight:700;color:var(--accent);border:.3cqw dashed var(--accent);border-radius:.6cqw;width:12cqw;height:17cqh;line-height:1.5;background:rgba(0,102,255,.06);padding:0 1cqw}
+  .stair-axis{display:flex;justify-content:center;align-items:center;gap:.8cqw;margin-top:1.2cqh;font-size:1.3cqw;font-weight:700;color:var(--light)}
+  .note{font-size:1.3cqw;line-height:1.7;color:var(--light);margin-top:2.5cqh;max-width:90%}
+  .slide.navy .note{color:#a8b8d0}
+  .note b{color:var(--accent)}
+  .slide.navy .note b{color:var(--accent2)}
+
+  /* === 図解ユーティリティ === */
+  .actlabel{display:inline-block;font-size:1.2cqw;color:#fff;font-weight:700;background:var(--accent);padding:.6cqh 1.4cqw;border-radius:.5cqw;letter-spacing:.08em}
+  .iconrow{display:flex;align-items:center;justify-content:center;gap:1.4cqw;color:var(--accent);margin-top:1cqh}
+  .iconrow .lbl{font-size:1.2cqw;color:var(--light);font-weight:700;margin-top:.4cqh}
+  .iconrow .step{flex:none;background:transparent;border:none;padding:0;text-align:center}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin-top:2.5cqh}
+  .vcard{background:#fff;border-radius:.9cqw;padding:2cqh 1.8cqw;border-left:.6cqw solid var(--accent)}
+  .vcard .h{font-size:1.6cqw;color:var(--navy);font-weight:700}
+  .vcard .d{font-size:1.2cqw;color:var(--text);margin-top:.6cqh;line-height:1.6}
+  .vcard .d b{color:var(--accent)}
+  .callout{margin-top:3cqh;padding:2.6cqh 3cqw;background:var(--accent);border-radius:1cqw;text-align:center}
+  .callout p{color:#fff;font-weight:700}
+  .callout .accent{color:#FFD24D}
+  /* 起点→知能→結末などの3ボックス（再定義） */
+  .flow3{display:flex;align-items:stretch;gap:1.2cqw;margin-top:3cqh}
+  .flow3 .b{flex:1;background:#fff;border:2px solid var(--navy);border-radius:1cqw;padding:2.4cqh 1.4cqw;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .flow3 .b.hot{border-color:var(--accent);background:#eef4ff;border-width:3px}
+  .flow3 .b .k{font-size:1.3cqw;color:var(--light);font-weight:700;letter-spacing:.04em}
+  .flow3 .b .v{font-size:2.1cqw;color:var(--navy);font-weight:700;margin-top:.6cqh;line-height:1.35}
+  .flow3 .b.hot .v{color:var(--accent)}
+  .flow3 .b .d{font-size:1.2cqw;color:var(--light);margin-top:.8cqh;line-height:1.5}
+  .flow3 .ar{display:flex;align-items:center;font-size:2.6cqw;color:var(--accent);font-weight:700;flex:none}
+
+  /* === アイコン（インラインSVG） === */
+  .ic{width:2.2cqw;height:2.2cqw;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.4cqw}
+  .ic.fill{fill:currentColor;stroke:none}
+  .iclg{width:4.6cqw;height:4.6cqw}
+  .icxl{width:6cqw;height:6cqw}
+  /* === はるアイコン＋吹き出し === */
+  .speak{display:flex;align-items:center;gap:1.6cqw;margin-top:2.5cqh}
+  .speak.center{justify-content:center}
+  .avatar{position:relative;width:9cqw;height:9cqw;border-radius:50%;flex-shrink:0;border:.35cqw solid var(--accent);background:var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .avatar span{color:#fff;font-size:3.4cqw;font-weight:700}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .balloon{position:relative;background:#fff;border:2px solid var(--accent);border-radius:1.2cqw;padding:2cqh 2.6cqw;font-size:1.7cqw;color:var(--navy);line-height:1.6;font-weight:700;max-width:78%}
+  .balloon::before{content:'';position:absolute;left:-1.5cqw;top:50%;margin-top:-.7cqw;border:.75cqw solid transparent;border-right-color:var(--accent)}
+  .balloon::after{content:'';position:absolute;left:-1.1cqw;top:50%;margin-top:-.6cqw;border:.65cqw solid transparent;border-right-color:#fff}
+  .balloon .accent{color:var(--accent)}
+  /* 画像枠 */
+  .imgframe{margin-top:1.2cqh;width:100%;background:#fff;border:2px solid var(--accent);border-radius:1cqw;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ph{display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--light);text-align:center;font-size:1.3cqw;line-height:1.7}
+  /* 手作り感：ステッカー風切り抜き・テープ留め写真・マーカー */
+  .cutout{filter:drop-shadow(1.6px 1.6px 0 #fff) drop-shadow(-1.6px 1.6px 0 #fff) drop-shadow(1.6px -1.6px 0 #fff) drop-shadow(-1.6px -1.6px 0 #fff) drop-shadow(0 .9cqh 1.3cqh rgba(0,0,0,.30))}
+  .polaroid{background:#fff;padding:1cqh 1cqw 2.4cqh;border-radius:.4cqw;box-shadow:0 1.2cqh 2.4cqh rgba(0,0,0,.35);position:relative}
+  .polaroid img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.2cqw}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:.5cqh;text-align:center;font-size:1.15cqw;color:#555;font-weight:700}
+  .tape{position:absolute;width:9cqw;height:2.6cqh;background:rgba(255,221,120,.7);top:-1.2cqh;left:50%;transform:translateX(-50%) rotate(-3deg);box-shadow:0 .3cqh .6cqh rgba(0,0,0,.12)}
+  .marker{background:linear-gradient(transparent 58%, rgba(0,102,255,.26) 58%);padding:0 .2cqw;font-weight:700}
+  .marker.y{background:linear-gradient(transparent 58%, rgba(255,210,80,.55) 58%)}
+  /* === 手作り感：フォント・背景リズム・付箋 === */
+  h1,.slide h2{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .agenda .tt,.actlabel,.vcard .h,.flow3 .b .v,.card .lbl{font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .sectitle,.balloon,.polaroid .cap,.hand{font-family:"Yomogi","Meiryo UI",sans-serif;font-weight:400}
+  /* 背景にうっすらドット（手作り・紙っぽさ）。navyは無地、skyはドット付き水色 */
+  .slide{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--bg)}
+  .slide.sky{background:radial-gradient(rgba(20,42,92,.05) 1.1px,transparent 1.1px) 0 0/24px 24px, var(--sky)}
+  .slide.navy{background:var(--navy)}
+  /* 付箋 */
+  .sticky{position:absolute;background:#fff3a8;padding:1.4cqh 1.6cqw;font-family:"Yomogi","Meiryo UI",sans-serif;font-size:1.4cqw;color:#6b5800;box-shadow:0 .6cqh 1.4cqh rgba(0,0,0,.22);line-height:1.5;z-index:6;border-radius:.2cqw}
+  .hand-c{position:absolute;pointer-events:none;z-index:5}
+
+  /* === HLC 追加 === */
+  .src{position:absolute;right:5cqw;bottom:7cqh;font-size:1cqw;color:var(--light)}
+  .slide.navy .src{color:#9eafc8}
+  .todo{height:100%;box-sizing:border-box;border:3px dashed #e8891c;background:#fff8ee;border-radius:1cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b25f00;font-weight:800;font-size:1.9cqw;text-align:center;line-height:1.5;padding:2cqh 2cqw}
+  .todo small{display:block;font-size:1.3cqw;font-weight:700;color:#c07a2a;margin-top:.6cqh}
+  .shotbox{background:#fff;border:2px solid var(--accent);border-radius:1cqw;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:.6cqh .6cqw}
+  .shotbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .q{font-size:4.2cqw;font-weight:800;color:var(--navy);line-height:1.45;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .say{font-size:2.4cqw;font-weight:700;color:var(--text);line-height:1.6}
+  .say b{color:var(--accent)}
+  .small{font-size:1.6cqw;color:var(--light);font-weight:700}
+  /* コード・端末 */
+  .code{background:#1e2230;color:#e6e9f2;border-radius:1cqw;padding:2cqh 2cqw;font-family:"Cascadia Mono","Consolas",monospace;font-size:1.55cqw;line-height:1.55;white-space:pre;overflow:hidden;text-align:left}
+  .code .k{color:#8fc1ff} .code .s{color:#a8e0a0} .code .c{color:#7d869c} .code .hl{background:#5b4a12;color:#ffe08a;border-radius:.3cqw;padding:0 .3cqw}
+  .code .dim{color:#7d869c}
+  .term{background:#0c0c0c;color:#d4d4d4;border-radius:1cqw;padding:2cqh 2cqw;font-family:"Cascadia Mono","Consolas",monospace;font-size:1.6cqw;line-height:1.6;white-space:pre;overflow:hidden}
+  .term .p{color:#6fd36f} .term .ok{color:#6fd36f;font-weight:700} .term .y{color:#ffd866}
+  .ttl-bar{display:flex;gap:.5cqw;margin:-1cqh 0 1.2cqh}
+  .ttl-bar i{width:1cqw;height:1cqw;border-radius:50%;background:#555;display:block}
+  /* カード */
+  .cards{display:grid;gap:2cqw;margin-top:3cqh}
+  .cards.c2{grid-template-columns:1fr 1fr} .cards.c3{grid-template-columns:1fr 1fr 1fr}
+  .cd{background:#fff;border-radius:1cqw;padding:2.4cqh 1.8cqw;border-top:.7cqw solid var(--accent);box-shadow:0 .3cqw 1cqw rgba(20,40,80,.08)}
+  .cd .h{font-size:2.8cqw;font-weight:800;color:var(--navy);line-height:1.4;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .cd .d{font-size:2.2cqw;font-weight:700;color:var(--text);line-height:1.55;margin-top:1.2cqh}
+  .cd.blue{border-top-color:#0066FF} .cd.gray{border-top-color:#8a93a6}
+  .big-num{font-size:9cqw;font-weight:800;color:var(--accent);line-height:1;font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  /* パイプライン */
+  .pipe{display:flex;align-items:stretch;gap:.8cqw;margin-top:8cqh}
+  .pipe .st{flex:1;background:#fff;border-radius:1cqw;padding:4cqh .8cqw;text-align:center;border:3px solid #cfd8e8}
+  .pipe .st.on{border-color:var(--accent);background:#fffaf0}
+  .pipe .st .pic{font-size:1.6cqw;font-weight:800;color:#fff;background:var(--navy);border-radius:.5cqw;display:inline-block;padding:.4cqh .8cqw}
+  .pipe .st .t{font-size:2.4cqw;font-weight:800;color:var(--navy);margin-top:1.4cqh;line-height:1.35}
+  .pipe .st .d{font-size:1.6cqw;font-weight:700;color:var(--light);margin-top:1cqh;line-height:1.45}
+  .pipe .ar{align-self:center;font-size:3cqw;color:var(--accent);font-weight:800}
+  /* zip の中身 */
+  .zipbox{border:4px solid var(--navy);border-radius:1.4cqw;padding:2.4cqh 2cqw;background:#fff;position:relative}
+  .zipbox .zl{position:absolute;top:-2.2cqh;left:2cqw;background:var(--navy);color:#fff;font-weight:800;font-size:1.7cqw;padding:.4cqh 1.2cqw;border-radius:.6cqw;font-family:"Cascadia Mono","Consolas",monospace}
+  .frow{display:flex;align-items:center;gap:1.4cqw;padding:1.3cqh 0;border-bottom:2px dashed #dfe5ef}
+  .frow:last-child{border-bottom:none}
+  .frow .fn{font-family:"Cascadia Mono","Consolas",monospace;font-size:1.9cqw;font-weight:700;color:var(--navy);width:44%}
+  .frow .fd{font-size:1.9cqw;font-weight:700;color:var(--text)}
+  .frow.main .fn{color:var(--accent)}
+  /* 表 */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0 .8cqh;margin-top:1.6cqh;font-size:1.9cqw}
+  .tbl th{font-size:1.6cqw;padding:.4cqh 1cqw;text-align:left;color:var(--light)}
+  .tbl td{background:#fff;padding:1.3cqh 1.2cqw;line-height:1.4;vertical-align:middle;font-weight:700}
+  .tbl td:first-child{border-radius:.6cqw 0 0 .6cqw} .tbl td:last-child{border-radius:0 .6cqw .6cqw 0}
+  .tbl tr.new td{background:#fff3d6}
+  .mono{font-family:"Cascadia Mono","Consolas",monospace}
+  .pill{display:inline-block;font-size:1.4cqw;font-weight:800;color:#fff;background:var(--accent);border-radius:99px;padding:.2cqh 1cqw;margin-left:.6cqw;vertical-align:.2cqw}
+  .pill.g{background:#1f8a4c}
+  .spec-no{display:inline-flex;width:5cqw;height:5cqw;border-radius:50%;background:var(--accent);color:#fff;font-size:2.8cqw;font-weight:800;align-items:center;justify-content:center;margin-right:1.4cqw;vertical-align:middle}
+  .ng-ok{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:5cqh}
+  .ng-ok .bx{border-radius:1cqw;padding:2.6cqh 1.8cqw;background:#fff;border:3px solid #d9534f}
+  .ng-ok .bx.ok{border-color:#1f8a4c}
+  .ng-ok .lb{font-size:2.3cqw;font-weight:800;color:#d9534f;margin-bottom:1.2cqh}
+  .ng-ok .ok .lb{color:#1f8a4c}
+  .ng-ok .code{font-size:1.75cqw;padding:2cqh 1.4cqw}
+  .ng-ok .res{font-size:2.3cqw;font-weight:700;color:var(--text);margin-top:1.2cqh;line-height:1.5}
+  /* ?all：台本つき一覧 */
+  body.all{overflow:auto;display:block;background:#ddd}
+  body.all .toc{display:none}
+  body.all .stage{height:auto;overflow:visible}
+  body.all .deck{height:auto}
+  body.all .slide{position:relative;display:flex;width:960px;height:540px;margin:24px auto 0;container-type:inline-size}
+  body.all .noteu{width:960px;margin:0 auto;background:#fff;padding:10px 14px;font-size:14px;line-height:1.7;border-top:3px solid var(--accent)}
+
+  /* === 講座運営テーマ 追加 === */
+  .tline{display:flex;height:9cqh;border-radius:1cqw;overflow:hidden;margin-top:2cqh;box-shadow:0 .3cqw 1cqw rgba(20,40,80,.08)}
+  .tline div{display:flex;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:800;color:#fff;text-align:center;line-height:1.25}
+  .tline .w{background:#8a93a6} .tline .v{background:var(--accent);font-size:2.2cqw}
+  .tbar{display:grid;grid-template-columns:20cqw 1fr 13cqw;align-items:center;gap:1.4cqw;margin-top:1.5cqh}
+  .tbar .nm{font-size:2.2cqw;font-weight:800;color:var(--navy)}
+  .tbar .bar{height:4.6cqh;background:#e6ebf3;border-radius:.6cqw;position:relative;overflow:hidden}
+  .tbar .bar i{position:absolute;left:0;top:0;bottom:0;background:#8a93a6;border-radius:.6cqw}
+  .tbar .bar b{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#b9c1cf 0 .6cqw,#cfd5df .6cqw 1.2cqw)}
+  .tbar .mn{font-size:2.1cqw;font-weight:800;color:var(--text);text-align:right}
+  .flow9{display:grid;grid-template-columns:repeat(5,1fr);gap:2.2cqh 1.6cqw;margin-top:3cqh}
+  .flow9 .st{background:#fff;border:3px solid #cfd8e8;border-radius:1cqw;padding:1.8cqh .8cqw;text-align:center;position:relative}
+  .flow9 .st .n{font-size:1.4cqw;font-weight:800;color:#fff;background:var(--navy);border-radius:99px;display:inline-block;padding:.1cqh .9cqw}
+  .flow9 .st .t{font-size:2.05cqw;font-weight:800;color:var(--navy);margin-top:1cqh;line-height:1.3}
+  .flow9 .st .d{font-size:1.45cqw;font-weight:700;color:var(--light);margin-top:.8cqh;line-height:1.35}
+  .flow9 .st.me{border-color:var(--accent);background:#fff6e6}
+  .flow9 .st.me .n{background:var(--accent)}
+  .flow9 .st.me .t{color:var(--accent)}
+  .flow9 .st .tag{position:absolute;top:-1.6cqh;right:.6cqw;font-size:1.3cqw;font-weight:800;color:#fff;background:#1f8a4c;border-radius:.4cqw;padding:0 .6cqw}
+  .flow9 .st.me .tag{background:var(--accent)}
+  .layer{display:grid;grid-template-columns:1fr 3.2cqw 1.25fr 3.2cqw 1fr;align-items:stretch;margin-top:3cqh;height:50cqh}
+  .layer .ar{align-self:center;text-align:center;font-size:3cqw;color:var(--accent);font-weight:800}
+  .lbox{background:#fff;border-radius:1cqw;border-top:.7cqw solid #8a93a6;padding:1.8cqh 1.4cqw;box-shadow:0 .3cqw 1cqw rgba(20,40,80,.08);display:flex;flex-direction:column}
+  .lbox .lh{display:flex;align-items:center;gap:.8cqw;font-size:2.3cqw;font-weight:800;color:var(--navy)}
+  .lbox .lh img{width:3.4cqw;height:3.4cqw;object-fit:contain}
+  .lbox ul{list-style:none;padding:0;margin:1.4cqh 0 0;flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+  .lbox li{font-size:1.85cqw;font-weight:700;color:var(--text);padding:.6cqh .8cqw;background:#f3f6fb;border-radius:.5cqw;margin:.4cqh 0}
+  .lbox li .mono{font-size:1.5cqw;color:var(--light)}
+  .lbox.c{border-top-color:var(--accent)}
+  .chk{display:flex;flex-direction:column;gap:1.4cqh}
+  .chk .it{display:flex;align-items:center;gap:1.4cqw;background:#fff;border-radius:1cqw;padding:1.4cqh 1.6cqw;border-left:.7cqw solid #1f8a4c}
+  .chk .it .no{width:4.2cqw;height:4.2cqw;border-radius:50%;background:#1f8a4c;color:#fff;font-size:2.3cqw;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .chk .it .t{font-size:2.3cqw;font-weight:800;color:var(--navy)}
+  .chk .it .d{font-size:1.6cqw;font-weight:700;color:var(--light);margin-top:.3cqh}
+  .ngl{background:#fff;border:3px solid #d9534f;border-radius:1cqw;padding:2cqh 1.6cqw}
+  .ngl .lb{font-size:2.2cqw;font-weight:800;color:#d9534f}
+  .ngl .rule{font-size:2.4cqw;font-weight:800;color:var(--navy);background:#fdeceb;border-radius:.6cqw;padding:1cqh 1cqw;margin-top:1.2cqh}
+  .ngl ul{margin:1.6cqh 0 0;padding-left:2.4cqw}
+  .ngl li{font-size:1.9cqw;font-weight:700;color:var(--text);line-height:1.5;margin:.6cqh 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-top:3cqh}
+  .valbox{border-radius:1.2cqw;padding:2.4cqh 2cqw;background:#fff;border:4px solid var(--accent)}
+  .valbox.g{border-color:#8a93a6}
+  .valbox .lb{font-size:2.5cqw;font-weight:800;color:var(--accent)}
+  .valbox.g .lb{color:#5d6678}
+  .valbox .who{display:inline-block;font-size:1.6cqw;font-weight:800;color:#fff;background:var(--accent);border-radius:99px;padding:.2cqh 1.2cqw;margin-top:1cqh}
+  .valbox.g .who{background:#5d6678}
+  .chips{display:flex;flex-wrap:wrap;gap:1cqh 1cqw;margin-top:1.8cqh}
+  .chips span{font-size:2cqw;font-weight:800;background:#f3f6fb;border-radius:.6cqw;padding:.8cqh 1.2cqw;color:var(--navy)}
+  .valbox:not(.g) .chips span{background:#fff3d6}
+  .keyrow{display:grid;grid-template-columns:16cqw 1fr;gap:1.4cqw;align-items:center;background:#fff;border-radius:1cqw;padding:1.6cqh 1.6cqw;margin-top:1.6cqh}
+  .keyrow .k{font-size:2.2cqw;font-weight:800;color:var(--navy)}
+  .keyrow .v{font-size:1.9cqw;font-weight:700;color:var(--text);line-height:1.5}
+  .keyrow .v .mono{background:#f3f6fb;border-radius:.4cqw;padding:0 .5cqw;color:var(--accent);font-weight:800}
+  .ba{display:grid;grid-template-columns:1fr 4cqw 1fr;align-items:stretch;margin-top:3cqh}
+  .ba .ar{align-self:center;text-align:center;font-size:4cqw;color:var(--accent);font-weight:800}
+  /* 2026-10-17 追加：状態の並び・承認の理由・AIの置き場所 */
+  .life{display:grid;grid-template-columns:1fr 2.6cqw 1.15fr 2.6cqw 1fr 3.4cqw .95fr;align-items:stretch;margin-top:2cqh}
+  .life .ar{align-self:center;text-align:center;font-size:2.6cqw;color:var(--accent);font-weight:800}
+  .life .sep{align-self:stretch;border-left:3px dashed #b9c1cf;margin:0 auto;width:0}
+  .lst{background:#fff;border:3px solid #cfd8e8;border-radius:1cqw;padding:1.4cqh 1cqw;display:flex;flex-direction:column;gap:.7cqh}
+  .lst .rw{font-size:1.4cqw;font-weight:800;color:#fff;background:var(--navy);border-radius:99px;align-self:flex-start;padding:.1cqh .9cqw}
+  .lst .t{font-size:2.1cqw;font-weight:800;color:var(--navy);line-height:1.3}
+  .lst .d{font-size:1.5cqw;font-weight:700;color:var(--light);line-height:1.35}
+  .lst .fl{margin-top:auto;font-size:1.6cqw;font-weight:800;color:var(--text);background:#f3f6fb;border-radius:.5cqw;padding:.6cqh .7cqw;line-height:1.35}
+  .lst.on{border-color:var(--accent);background:#fffaf0}
+  .lst.on .rw{background:var(--accent)} .lst.on .fl{background:#fff3d6}
+  .lst.done .rw{background:#1f8a4c}
+  .lst.stop{border-style:dashed;background:#f7f8fa}
+  .lst.stop .rw{background:#8a93a6}
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:1.4cqh}
+  .why .bx{background:#fff;border-radius:1cqw;padding:2.8cqh 1.8cqw;border-left:.8cqw solid var(--accent);display:grid;grid-template-columns:auto 1fr;gap:.4cqh 1.4cqw;align-items:center}
+  .why .bx.g{border-left-color:#1f8a4c}
+  .why .bx img{grid-row:1/4;height:11cqh;width:11cqh;object-fit:contain}
+  .why .who{font-size:1.6cqw;font-weight:800;color:var(--accent)} .why .g .who{color:#1f8a4c}
+  .why .op{font-size:2.7cqw;font-weight:800;color:var(--navy)}
+  .why .rs{font-size:2.1cqw;font-weight:700;color:var(--text)}
+  .ai3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.8cqw;margin-top:2.6cqh}
+  .ai3 .cd{display:flex;flex-direction:column;padding:2cqh 1.4cqw}
+  .ai3 .hd{display:flex;align-items:center;gap:.8cqw}
+  .ai3 .hd img{height:5.6cqh;width:5.6cqh;object-fit:contain}
+  .ai3 .h{font-size:2.3cqw}
+  .ai3 .d{font-size:1.75cqw;margin-top:1cqh}
+  .ai3 .chips{flex-direction:column;flex-wrap:nowrap;margin-top:1.4cqh;gap:.9cqh}
+  .ai3 .chips span{font-size:2cqw;padding:1.2cqh 1cqw}
+  .ai3 .cd.ai{border-top-color:#7b4fd6;background:#faf7ff}
+  .ai3 .cd.ai .chips span{background:#efe8fd}
+  /* 2026-10-19 PA45 全31回 */
+  .pa45w{display:grid;grid-template-columns:1fr 19cqw;gap:1.8cqw;margin-top:1.6cqh;align-items:stretch}
+  .eyes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6cqw;align-content:center}
+  .eyes img{width:100%;max-width:100%;min-width:0;aspect-ratio:1200/630;object-fit:cover;border-radius:.35cqw;box-shadow:0 .15cqw .5cqw rgba(20,40,80,.18);display:block;background:#fff}
+  .eye-next{aspect-ratio:1200/630;border:2px dashed var(--accent);border-radius:.35cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.95cqw;font-weight:800;color:var(--accent);line-height:1.2;text-align:center;background:#fff}
+  .eye-next b{font-size:1.15cqw}
+  .pa45r{background:#fff;border-radius:1cqw;padding:1.6cqh 1cqw;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid var(--accent)}
+  .pa45num{display:flex;gap:1.6cqw;font-size:1.6cqw;font-weight:800;color:var(--navy)}
+  .pa45num b{font-size:3.6cqw;color:var(--accent);font-family:"Zen Maru Gothic","Meiryo UI",sans-serif}
+  .pa45lb{font-size:1.25cqw;font-weight:700;color:var(--light);white-space:pre}
+  .pa45tag{font-size:1.35cqw;font-weight:800;color:var(--navy);background:#f3f6fb;border-radius:.6cqw;padding:.8cqh .8cqw;line-height:1.5}
+  .pa45qr{width:12cqw;height:12cqw;object-fit:contain}
+  .pa45next{margin-top:1.8cqh;background:#fff;border-left:.8cqw solid var(--accent);border-radius:.8cqw;padding:1.2cqh 1.4cqw;font-size:1.75cqw;font-weight:700;color:var(--accent)}
+  .pa45next b{color:var(--navy)}
+  /* 2026-10-19 始めたきっかけ */
+  .why3{display:grid;grid-template-columns:1fr 3cqw 1fr 3cqw 1fr;align-items:stretch;margin-top:3cqh}
+  .w3{background:#fff;border-radius:1.2cqw;border-top:.8cqw solid #8a93a6;padding:2cqh 1.4cqw;text-align:center;box-shadow:0 .3cqw 1cqw rgba(20,40,80,.08);display:flex;flex-direction:column;align-items:center;gap:1cqh}
+  .w3.ng{border-top-color:#d9534f} .w3.go{border-top-color:var(--accent)}
+  .w3n{font-size:1.5cqw;font-weight:800;color:#fff;background:#8a93a6;border-radius:99px;padding:.2cqh 1.1cqw}
+  .w3.ng .w3n{background:#d9534f} .w3.go .w3n{background:var(--accent)}
+  .w3 img{height:15cqh;object-fit:contain}
+  .w3t{font-size:2.35cqw;font-weight:800;color:var(--navy);line-height:1.35}
+  .w3d{font-size:1.6cqw;font-weight:700;color:var(--light);line-height:1.45;margin-top:auto}
+  .w3a{align-self:center;text-align:center;font-size:3cqw;font-weight:800;color:var(--accent)}
+  /* 2026-10-19 自己紹介 */
+  .me2{display:grid;grid-template-columns:24cqw 1fr;gap:3cqw;margin-top:2.6cqh;align-items:center}
+  .me2l{text-align:center}
+  .me2tag{display:inline-block;margin-top:1.6cqh;font-size:1.5cqw;font-weight:800;color:#fff;background:var(--navy);border-radius:99px;padding:.5cqh 1.2cqw}
+  .me2r{display:flex;flex-direction:column;gap:2.4cqh}
+  .me2b{background:#fff;border-radius:1cqw;padding:2.4cqh 1.8cqw;border-left:.7cqw solid var(--accent);box-shadow:0 .3cqw 1cqw rgba(20,40,80,.07)}
+  .me2h{font-size:1.7cqw;font-weight:800;color:var(--accent);margin-bottom:.5cqh}
+  .me2i{font-size:2.1cqw;font-weight:700;color:var(--text);line-height:1.5}
+  .me2i b{color:var(--navy)}
+  .me2n{display:inline-block;margin-left:.8cqw;font-size:1.5cqw;font-weight:800;color:#fff;background:var(--accent);border-radius:99px;padding:0 .9cqw}
+  .me2s{font-size:1.55cqw;font-weight:700;color:var(--light);margin-top:.6cqh}
+  .me2d{display:inline-block;width:7.5cqw;font-family:"Cascadia Mono","Consolas",monospace;font-size:1.45cqw;color:var(--light)}
+  /* 2026-10-19 実際のリスト */
+  .shotwrap{display:grid;grid-template-columns:1fr 13.5cqw;gap:1.6cqw;margin-top:3.4cqh;align-items:stretch}
+  .shotimg{position:relative;border:2px solid #cfd8e8;border-radius:.8cqw;overflow:hidden;background:#fff;line-height:0}
+  .shotimg img{width:100%;display:block}
+  .hcol{position:absolute;top:19%;bottom:2%;border:.35cqw solid #e8891c;border-radius:.5cqw;background:rgba(232,137,28,.08)}
+  .hcol span{position:absolute;top:-.2cqw;left:50%;transform:translate(-50%,-100%);font-size:1.5cqw;font-weight:800;color:#fff;background:#e8891c;border-radius:99px;padding:.1cqh .7cqw;line-height:1.3}
+  .jcol{position:relative}
+  .jrow{position:absolute;left:0;right:0;transform:translateY(-50%);background:#eef1f6;border-radius:.6cqw;padding:.4cqh .6cqw;line-height:1.2;display:flex;align-items:baseline;justify-content:center;gap:.5cqw;white-space:nowrap}
+  .jrow b{font-size:1.6cqw;font-weight:800;color:#5d6678}
+  .jrow small{font-size:1.15cqw;font-weight:700;color:var(--light)}
+  .jrow.go{background:#e8891c} .jrow.go b,.jrow.go small{color:#fff}
+  .jrow::before{content:"←";position:absolute;left:-1.3cqw;top:50%;transform:translateY(-50%);font-size:1.4cqw;font-weight:800;color:#8a93a6;line-height:1}
+  .jrow.go::before{color:#e8891c}
+  .hlegend{display:flex;flex-wrap:wrap;gap:.8cqh 1.6cqw;margin-top:2.2cqh;font-size:1.55cqw;font-weight:800;color:var(--navy)}
+  .hlegend span{background:#fff4e2;border-left:.5cqw solid #e8891c;border-radius:.4cqw;padding:.6cqh .9cqw}
+  .hlegend span.dim{background:#eef1f6;border-left-color:#8a93a6;color:#5d6678}
+  /* 2026-10-19 状態の表 */
+  .stbl{width:100%;border-collapse:separate;border-spacing:.5cqw .7cqh;margin-top:1.2cqh}
+  .stbl th{font-size:1.6cqw;font-weight:800;color:var(--navy);text-align:center;line-height:1.25}
+  .stbl th small{display:block;font-size:1.2cqw;color:var(--light);font-weight:700}
+  .stbl tr th:first-child{text-align:left;font-size:1.75cqw;white-space:nowrap}
+  .stbl td{background:#fff;border-radius:.6cqw;padding:1cqh .6cqw;text-align:center;font-size:1.5cqw;font-weight:700;color:var(--text)}
+  .stbl td b{font-size:2.1cqw;margin-right:.5cqw;vertical-align:-.15cqw}
+  .stbl td b.ok{color:#1f8a4c} .stbl td b.ng{color:#d9534f}
+  .stbl td.res{font-size:1.8cqw;font-weight:800;color:#5d6678;background:#eef1f6;width:19cqw}
+  .stbl td.res small{display:block;font-size:1.25cqw;font-weight:700;color:var(--light)}
+  .stbl tr.go td{background:#fff4e2;box-shadow:inset 0 0 0 3px #e8891c}
+  .stbl tr.go td.res{background:#e8891c;color:#fff}
+  .stbl tr.go td.res small{color:#fff}
+  .stbl tr.go th{color:#e8891c}
+  .stbl tr.stop td,.stbl tr.stop th{opacity:.75}
+  /* 2026-10-19 リスト5つの中身 */
+  .lmap{display:grid;grid-template-columns:2.1fr 1fr 1fr 1fr 1fr;gap:1cqw;margin-top:1.2cqh;align-items:start}
+  .lcard{background:#fff;border:2.5px solid #9fd3d4;border-radius:1cqw;padding:1.2cqh .8cqw;box-shadow:0 .3cqw 1cqw rgba(20,40,80,.07)}
+  .lcard.main{border-color:#038387;border-width:3.5px}
+  .lh2{display:flex;align-items:center;gap:.5cqw;font-size:1.55cqw;white-space:nowrap;font-weight:800;color:var(--navy);line-height:1.2}
+  .lh2 img{width:2.4cqw;height:2.4cqw}
+  .lsub{font-size:1.2cqw;font-weight:700;color:var(--light);margin:.2cqh 0 .5cqh}
+  .cr{display:grid;grid-template-columns:1fr;border-left:.5cqw solid #e3e8f0;background:#f6f8fc;border-radius:.4cqw;padding:.6cqh .6cqw;margin-top:.6cqh;line-height:1.2}
+  .cr .ci{display:block;font-family:"Cascadia Mono","Consolas",monospace;font-size:1.15cqw;color:var(--light);font-weight:700}
+  .cr .cj{display:block;font-size:1.6cqw;font-weight:800;color:var(--navy)}
+  .cr .ct{font-size:1.05cqw;font-weight:700;color:var(--light)}
+  .cr.link{border-left-color:#0066FF;background:#eef4ff}
+  .cr.state{border-left-color:#e8891c;background:#fff4e2}
+  .lcard.main .crs{display:grid;grid-template-columns:1fr 1fr;column-gap:.6cqw}
+  .cr.key{border-left-color:#1f8a4c;background:#ecf8f0}
+  .llegend{display:flex;flex-wrap:wrap;gap:.6cqh 1.6cqw;margin-top:1.2cqh;font-size:1.35cqw;font-weight:800;color:var(--navy);align-items:center}
+  .llegend .lg{display:inline-block;width:1.6cqw;height:1.6cqw;border-radius:.3cqw;vertical-align:-.25cqw;margin-right:.5cqw}
+  .lg.link{background:#0066FF} .lg.state{background:#e8891c} .lg.key{background:#1f8a4c}
+  .llegend .lnote{color:var(--light);font-size:1.3cqw}
+  /* 2026-10-19 全体の構成図 */
+  .arch{display:grid;grid-template-columns:15.5cqw 4cqw 1fr 4cqw 17.5cqw;grid-template-rows:auto 6cqh auto;grid-template-areas:"in a1 pa a2 out" "in . a3 . out" "me a4 sp . nt";gap:0 .4cqw;margin-top:1.6cqh}
+  .zone{background:#fff;border-radius:1cqw;border:2.5px solid #cfd8e8;padding:1.2cqh 1cqw;position:relative;box-shadow:0 .3cqw 1cqw rgba(20,40,80,.07);display:flex;flex-direction:column;gap:.9cqh}
+  .zone .zl{display:flex;align-items:center;gap:.6cqw;font-size:1.55cqw;font-weight:800;color:var(--navy)}
+  .zone .zl img{width:2.8cqw;height:2.8cqw;object-fit:contain}
+  .zone.pa{border-color:#0066FF;background:#f3f8ff}
+  .zone.sp{border-color:#038387;background:#f1fafa}
+  .zone.me{border-color:var(--accent);background:#fff8ec;align-items:center;text-align:center;justify-content:center}
+  .svc{display:flex;align-items:center;gap:.8cqw;background:#f6f8fc;border-radius:.7cqw;padding:.8cqh .7cqw}
+  .svc img{width:3.6cqw;height:3.6cqw;object-fit:contain;flex:none}
+  .svc .sn{font-size:1.6cqw;font-weight:800;color:var(--navy);line-height:1.2}
+  .svc .ss{font-size:1.3cqw;font-weight:700;color:var(--light);line-height:1.25}
+  .who-img{height:13cqh;object-fit:contain;align-self:center}
+  .me-img{width:6cqw;height:6cqw;border-radius:50%;object-fit:cover}
+  .me .mt{font-size:1.5cqw;font-weight:700;color:var(--text);line-height:1.45}
+  .me .mt b{color:var(--accent)}
+  .aw{align-self:center;text-align:center;font-size:2.6cqw;font-weight:800;color:var(--accent);line-height:1}
+  .aw span{display:block;font-size:1.2cqw;color:var(--navy);margin-bottom:.3cqh}
+  .awv{align-self:center;text-align:center;font-size:1.5cqw;font-weight:800;color:#038387}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8cqh .7cqw;flex:1}
+  .fc{background:#fff;border:2px solid #b9d3ff;border-radius:.6cqw;padding:.7cqh .6cqw;font-size:1.45cqw;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:.5cqw;line-height:1.2}
+  .fc b{flex:none;width:2.1cqw;height:2.1cqw;border-radius:50%;background:#0066FF;color:#fff;font-size:1.15cqw;display:flex;align-items:center;justify-content:center}
+  .lgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6cqw}
+  .lc{background:#fff;border:2px solid #9fd3d4;border-radius:.6cqw;padding:.8cqh .3cqw;text-align:center}
+  .lc.key{border-color:var(--accent);background:#fffaf0}
+  .lc .ln{font-size:1.35cqw;font-weight:800;color:var(--navy);line-height:1.25}
+  .lc .ld{font-size:1.15cqw;font-weight:700;color:var(--light);margin-top:.3cqh}
+  .arch .note{align-self:center;font-size:1.45cqw;font-weight:800;color:var(--navy);background:#fff;border-radius:.8cqw;padding:1.2cqh 1cqw;border-left:.6cqw solid #038387;line-height:1.5;margin-left:.6cqw}
+</style>
+</head>
+<body>
+
+<!-- アイコン定義（SVGスプライト） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="14.5" cy="10.5" r="1.3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2.5"/><path d="M12 8V4.5M9.5 4.5h5"/><circle cx="9.5" cy="13" r="1.2"/><circle cx="14.5" cy="13" r="1.2"/><path d="M3 12v3M21 12v3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.5-5 11-5.5 15-1.5 1.2 1.2 2 1.5 2 1.5s-.8.3-2 1.5C13.5 17.5 6 17 2.5 12z"/><path d="M19.5 10.5L22 7v10l-2.5-3.5"/><circle cx="7.5" cy="11" r=".9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l3 3 5-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="11" width="2.6" height="7"/><rect x="12" y="7" width="2.6" height="11"/><rect x="17" y="13" width="2.6" height="5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M9 9L6 2M15 9l3-7"/><path d="M12 12.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2L9.1 14.3l2-.3z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.5c.7 5 3.3 7.6 8.3 8.3-5 .7-7.6 3.3-8.3 8.3-.7-5-3.3-7.6-8.3-8.3C8.7 9.1 11.3 6.5 12 1.5z" fill="currentColor" stroke="none"/><path d="M18.8 14.2c.3 2.2 1.4 3.3 3.6 3.6-2.2.3-3.3 1.4-3.6 3.6-.3-2.2-1.4-3.3-3.6-3.6 2.2-.3 3.3-1.4 3.6-3.6z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<!-- 目次 -->
+<aside class="toc" id="toc">
+  <h3>目次 / TABLE OF CONTENTS</h3>
+  <ol id="tocList"></ol>
+  <div class="toc-foot">
+    <kbd>←</kbd><kbd>→</kbd> ページ送り<br>
+    <kbd>Space</kbd> 次へ<br>
+    <kbd>F</kbd> フルスクリーン<br>
+    <kbd>T</kbd> 目次の開閉
+  </div>
+</aside>
+
+<!-- ステージ -->
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+<!-- 1. タイトル -->
+<section class="slide navy" data-title="タイトル" data-note="<b>0:00</b> 名乗って次へ。">
+  <div style="position:relative;z-index:2;max-width:62cqw">
+    <div style="display:flex;align-items:center;gap:1.6cqw;margin-bottom:2.5cqh">
+      <div class="avatar" style="width:8cqw;height:8cqw;border-color:var(--accent2)"><span>は</span><img src="assets/haru-icon.png" alt="はる" onerror="this.remove()"></div>
+      <div style="line-height:1.4">
+        <div style="font-size:2cqw;color:#fff;font-weight:700">はる（Haru）</div>
+        <div style="font-size:1.3cqw;color:#9eafc8">X：@isamu_Automate</div>
+      </div>
+    </div>
+    <p style="font-size:2.3cqw;color:#fff;font-weight:700">受講申込みから参加バッジの授与まで</p>
+    <h1 style="font-size:4.1cqw;line-height:1.35;margin-top:1.4cqh">Power Automate 講座の運営を<br>クラウドフローで自動化した話</h1>
+    <p style="font-size:1.5cqw;margin-top:2.6cqh;color:#cfd8e8">RPACommunity Power Automate スペシャル！LT ／ 2026.10.19</p>
+  </div>
+  <div style="position:absolute;right:4cqw;top:50%;transform:translateY(-50%);z-index:2;width:27cqw;display:flex;flex-direction:column;gap:1cqh">
+    <div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);">受講申込み → 受付メール</div><div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);">Teams 会議の案内</div><div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);">前日リマインド</div><div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);background:var(--accent2);color:var(--navy)">講座で話す</div><div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);">アンケート案内・回答の記録</div><div style="background:#fff;border-radius:.8cqw;padding:1cqh 1.2cqw;font-size:1.7cqw;font-weight:800;color:var(--navy);box-shadow:0 .4cqw 1cqw rgba(0,0,0,.25);">資料公開・参加バッジ</div>
+  </div>
+</section>
+<section class="slide" data-title="自己紹介" data-note="<b>0:15</b> 非IT出身。勤務先で Power Automate の講座を開いていて、社外でも45分講座（PA45）を開いている。きょうは勤務先の講座の運営の話。15秒。">
+  <h2 style="display:inline-block">自己紹介</h2>
+  <div class="me2">
+    <div class="me2l">
+      <div style="font-size:3.6cqw;color:var(--navy);font-weight:800">はる（Haru）</div>
+      <div style="font-size:1.6cqw;color:var(--accent);font-weight:700;margin-top:.4cqh">X：@isamu_Automate</div>
+      <div style="font-size:1.4cqw;color:var(--light);font-weight:700;margin-top:.3cqh">ブログ：automate136.com</div>
+      <div class="me2tag">メーカー勤務・非ITからのスタート</div>
+    </div>
+    <div class="me2r">
+      <div class="me2b"><div class="me2h">社内</div>
+        <div class="me2i">勤務先で Power Automate 講座の<b>講師と運営</b></div>
+        <div class="me2s">きょう話すのは、この講座の運営の自動化</div>
+      </div>
+      <div class="me2b"><div class="me2h">社外</div>
+        <div class="me2i">Power Automate を45分で作って動かす講座<br><b>PA45</b> を毎週開催<span class="me2n">31回・のべ1,430人</span></div>
+        <div class="me2s">オンライン・無料</div>
+      </div>
+    </div>
+  </div>
+  <p class="src">数字：PA45 第1〜31回の connpass 参加者数の合計（2026-10-19 時点）</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="始めたきっかけ" data-note="<b>0:40</b> Power Automate を始めたきっかけ。最初は製造業の生産技術の現場だった。そこで見えたのは、エンジニアがエンジニアリングをできていないこと。本来の仕事以外の作業に時間を取られていた。エンジニアたちが、自分の仕事に集中できる時間を作りたい。それが始めたきっかけ。きょうの講座運営の話も、同じ考え方でやっている。">
+  <h2 style="display:inline-block">Power Automate を始めたきっかけ</h2>
+  <div class="why3">
+    <div class="w3"><div class="w3n">現場</div><img src="assets/irasutoya/computer_businessman1_smile.png" alt=""><div class="w3t">製造業の<br>生産技術</div><div class="w3d">最初に Power Automate を<br>使い始めた場所</div></div>
+    <div class="w3a">→</div>
+    <div class="w3 ng"><div class="w3n">見えたこと</div><img src="assets/irasutoya/computer_businessman3_cry.png" alt=""><div class="w3t">エンジニアが<br>エンジニアリング<br>できていない</div><div class="w3d">本来の仕事以外の作業に<br>時間を取られている</div></div>
+    <div class="w3a">→</div>
+    <div class="w3 go"><div class="w3n">やりたかったこと</div><img src="assets/irasutoya/business_idea.png" alt=""><div class="w3t">自分の仕事に<br>集中できる時間を作る</div><div class="w3d">それ以外の作業を<br>Power Automate に任せる</div></div>
+  </div>
+  <p class="say" style="margin-top:3cqh;font-size:2.2cqw;text-align:center">きょうの講座運営の話も、<b>同じ考え方</b>でやっている</p>
+  <p class="src">イラスト：いらすとや</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="価値を生んでいる時間" data-note="<b>0:30</b> 最初に1つ問い。講座の運営で、価値を生んでいる時間はどこか。自分の答えは、講座で話している時間。参加者が何かを持ち帰るのはここ。案内のメールや出欠の確認は、必要だけれど、それ自体は参加者に何も残さない。">
+  <h2 style="display:inline-block">講座の運営で、価値を生んでいる時間はどこか</h2>
+  <p class="small" style="margin-top:3cqh">講座1回ぶんの作業を並べると</p>
+  <div class="tline">
+    <div class="w" style="flex:30">案内</div>
+    <div class="w" style="flex:35;background:#7a8396">参加者の確認</div>
+    <div class="w" style="flex:22">リマインド</div>
+    <div class="v" style="flex:45">講座で話す</div>
+    <div class="w" style="flex:35;background:#7a8396">集計</div>
+    <div class="w" style="flex:35">バッジ授与</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr auto;gap:3cqw;align-items:center;margin-top:5cqh">
+    <div>
+      <p class="q" style="font-size:3.6cqw">価値を生んでいるのは<br><span class="accent">講座で話している時間</span></p>
+      <p class="say" style="margin-top:2cqh;font-size:2.1cqw">ほかの作業は必要だが、それ自体は<br>参加者に何も残さない</p>
+      <p class="say" style="margin-top:1.6cqh;font-size:2.4cqw"><b>→ 灰色の作業を、クラウドフローに任せた</b></p>
+    </div>
+    <img src="assets/irasutoya/business_think.png" alt="" style="height:30cqh;object-fit:contain">
+  </div>
+  <p class="src">イラスト：いらすとや</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="自動化する前" data-note="<b>1:00</b> 自動化する前、講座1回ごとに裏でやっていた作業。案内のメールで30分。参加者の確認、集計、バッジの授与がそれぞれ30〜40分。リマインドが15〜30分。足すと1回あたり2時間15分から3時間。話している時間より長い。数字は自分の体感で、計ったものではない。">
+  <h2 style="display:inline-block">自動化する前：講座1回ごとの裏の作業</h2>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:3cqw;margin-top:2.6cqh;align-items:center">
+    <div><div class="tbar"><div class="nm">案内のメール</div><div class="bar"><i style="width:75%"></i><b style="left:75%;width:0%"></b></div><div class="mn">30分</div></div><div class="tbar"><div class="nm">参加者の確認</div><div class="bar"><i style="width:75%"></i><b style="left:75%;width:25%"></b></div><div class="mn">30〜40分</div></div><div class="tbar"><div class="nm">リマインド</div><div class="bar"><i style="width:38%"></i><b style="left:38%;width:38%"></b></div><div class="mn">15〜30分</div></div><div class="tbar"><div class="nm">アンケート集計</div><div class="bar"><i style="width:75%"></i><b style="left:75%;width:25%"></b></div><div class="mn">30〜40分</div></div><div class="tbar"><div class="nm">参加バッジの授与</div><div class="bar"><i style="width:75%"></i><b style="left:75%;width:25%"></b></div><div class="mn">30〜40分</div></div></div>
+    <div style="background:#fff;border-radius:1.2cqw;padding:3cqh 1.6cqw;text-align:center;border:4px solid var(--accent)">
+      <div style="font-size:2cqw;font-weight:800;color:var(--navy)">1回あたり 合計</div>
+      <div class="big-num" style="font-size:4.6cqw;margin-top:1.6cqh;line-height:1.25">約2時間15分<br>〜3時間</div>
+      <div style="font-size:1.8cqw;font-weight:800;color:var(--text);margin-top:2cqh;line-height:1.5">講座で話す時間より<br>長い</div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:2.4cqh">※ 時間ははるの体感（1回あたり）。計測した値ではない。斜線＝回によって変わる幅</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="全体の構成図" data-note="<b>3:15</b> 全体の構成図。参加者が触るのは Forms の2つ、申込みとアンケート。真ん中にクラウドフローが9本あって、SharePoint のリスト5つを読んで、送ったら書き戻す。参加者に届くのは Outlook のメールと予定表、Teams の会議。自分が触るのは、講座スケジュールのリストに日程とURLを入れて、承認の列を「はい」にするところだけ。データは全部リストに残るので、あとから集計にも使える。">
+  <h2 style="display:inline-block;margin-bottom:0">全体の構成図</h2>
+  <div class="arch">
+    <div class="zone in" style="grid-area:in"><div class="zl">参加者が触る</div>
+      <img src="assets/irasutoya/smartphone_businesswoman_stand_smile.png" alt="" class="who-img">
+      <div class="svc "><img src="assets/ms/forms.svg" alt=""><div><div class="sn">Forms</div><div class="ss">受講申込み</div></div></div>
+      <div class="svc "><img src="assets/ms/forms.svg" alt=""><div><div class="sn">Forms</div><div class="ss">アンケート</div></div></div>
+    </div>
+    <div class="aw" style="grid-area:a1"><span>送信</span>→</div>
+    <div class="zone pa" style="grid-area:pa"><div class="zl"><img src="assets/ms/powerautomate.png" alt="">Power Automate クラウドフロー 9本</div>
+      <div class="fgrid"><div class="fc"><b>1</b>申込みの受付</div><div class="fc"><b>2</b>受付メール</div><div class="fc"><b>3</b>会議の案内</div><div class="fc"><b>4</b>前日リマインド</div><div class="fc"><b>5</b>アンケート案内</div><div class="fc"><b>6</b>回答の記録</div><div class="fc"><b>7</b>資料・動画</div><div class="fc"><b>8</b>参加バッジ授与</div><div class="fc"><b>9</b>延期・中止</div></div>
+    </div>
+    <div class="aw" style="grid-area:a2"><span>送る</span>→</div>
+    <div class="zone out" style="grid-area:out"><div class="zl">参加者に届く</div>
+      <div class="svc "><img src="assets/ms/outlook.svg" alt=""><div><div class="sn">メール</div><div class="ss">Outlook<br>案内・リマインド</div></div></div>
+      <div class="svc "><img src="assets/ms/outlook.svg" alt=""><div><div class="sn">予定表</div><div class="ss">Outlook<br>登録リンク</div></div></div>
+      <div class="svc "><img src="assets/ms/teams.svg" alt=""><div><div class="sn">会議</div><div class="ss">Teams<br>参加URL</div></div></div>
+    </div>
+    <div class="awv" style="grid-area:a3">↓ 読む　　↑ 送ったら書き戻す</div>
+    <div class="zone me" style="grid-area:me"><div class="zl">自分が触る</div>
+      <img src="assets/haru-icon.png" alt="" class="me-img">
+      <div class="mt">日程とURLを入れる<br><b>承認を「はい」にする</b></div>
+    </div>
+    <div class="aw" style="grid-area:a4">→</div>
+    <div class="zone sp" style="grid-area:sp"><div class="zl"><img src="assets/ms/sharepoint.svg" alt="">SharePoint リスト 5つ</div>
+      <div class="lgrid"><div class="lc key"><div class="ln">講座<br>スケジュール</div><div class="ld">日程・承認</div></div><div class="lc"><div class="ln">出席管理</div><div class="ld">誰がどの回に</div></div><div class="lc"><div class="ln">アンケート<br>回答</div><div class="ld">1回答1行</div></div><div class="lc"><div class="ln">バッジ一覧</div><div class="ld">画像・名前</div></div><div class="lc"><div class="ln">バッジ<br>授与記録</div><div class="ld">誰に渡したか</div></div></div>
+    </div>
+    <div class="note" style="grid-area:nt">データは全部<br>リストに残る<br>→ 集計にも使える</div>
+  </div>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="日時で送らない" data-note="<b>3:55</b> ここからが一番話したいところ。最初は、開催日の翌日にアンケートを送る、と日時で書きがちだった。でもそうすると、中止になった回にも送る。URLの準備が間に合っていなくても送る。フローを再実行すると二重に送る。そこで、日時ではなく、状態を4つ見て送るようにした。">
+  <h2 style="display:inline-block">送る条件は、日時ではなく状態で決める</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:2.4cqw;margin-top:3cqh">
+    <div class="ngl">
+      <div class="lb">日時で決めると</div>
+      <div class="rule">開催日の翌日に送る</div>
+      <ul><li>中止になった回にも送る</li><li>URLが未準備でも送る</li><li>再実行すると二重に送る</li></ul>
+      <img src="assets/irasutoya/kaisya_komaru_woman.png" alt="" style="height:17cqh;object-fit:contain;display:block;margin:1.6cqh auto 0">
+    </div>
+    <div>
+      <div style="font-size:2.2cqw;font-weight:800;color:#1f8a4c;margin-bottom:1.4cqh">4つ全部そろったときだけ送る</div>
+      <div class="chk">
+        <div class="it"><div class="no">1</div><div><div class="t">開催実績が「開催済み」</div><div class="d">予定や中止の回には送らない</div></div></div>
+        <div class="it"><div class="no">2</div><div><div class="t">配信承認が「はい」</div><div class="d">最後に人が1回だけ確認する</div></div></div>
+        <div class="it"><div class="no">3</div><div><div class="t">アンケートURLが入っている</div><div class="d">空のリンクを送らない</div></div></div>
+        <div class="it"><div class="no">4</div><div><div class="t">送信済みが「いいえ」</div><div class="d">何回実行しても1回しか送らない</div></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">イラスト：いらすとや</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="講座1回の状態の並び" data-note="<b>4:55</b> 同じ1回の講座、リストの1行を、毎朝10時に同じフローが見ている様子。講座の前は開催予定なので送らない。講座の翌朝、開催済みになってURLも入ったけれど、承認がまだなので送らない。承認した翌朝、4つ全部そろったので送る。送ったらすぐ送信済みを「はい」に書き戻す。その次の朝は送信済みが「はい」なので、もう送らない。中止の回は、いつまでたっても開催済みにならないので送らない。フローは日付を見ていない。4つ全部そろった朝に、1回だけ送る。">
+  <h2 style="display:inline-block;margin-bottom:0">同じ1行を、毎朝フローが見て決める</h2>
+  <p class="small" style="margin-top:.8cqh">アンケート案内のフロー（毎朝10時）が、講座1回分の行をどう判定するか</p>
+  <table class="stbl">
+    <tr><th></th><th>① 開催実績<small>開催済み？</small></th><th>② 配信承認<small>はい？</small></th><th>③ アンケートURL<small>入っている？</small></th><th>④ 送信済み<small>いいえ？</small></th><th>フローの判定</th></tr>
+    <tr class=""><th>講座の前</th><td><b class="ng">×</b><span>開催予定</span></td><td><b class="ng">×</b><span>いいえ</span></td><td><b class="ng">×</b><span>空</span></td><td><b class="ok">✓</b><span>いいえ</span></td><td class="res">送らない</td></tr><tr class=""><th>講座の翌朝</th><td><b class="ok">✓</b><span>開催済み</span></td><td><b class="ng">×</b><span>いいえ</span></td><td><b class="ok">✓</b><span>入力済み</span></td><td><b class="ok">✓</b><span>いいえ</span></td><td class="res">送らない<small>承認がまだ</small></td></tr><tr class="go"><th>承認した翌朝</th><td><b class="ok">✓</b><span>開催済み</span></td><td><b class="ok">✓</b><span>はい</span></td><td><b class="ok">✓</b><span>入力済み</span></td><td><b class="ok">✓</b><span>いいえ</span></td><td class="res">送る<small>→ 送信済みを「はい」に</small></td></tr><tr class=""><th>その次の朝</th><td><b class="ok">✓</b><span>開催済み</span></td><td><b class="ok">✓</b><span>はい</span></td><td><b class="ok">✓</b><span>入力済み</span></td><td><b class="ng">×</b><span>はい</span></td><td class="res">送らない<small>もう送った</small></td></tr><tr class="stop"><th>中止になった回</th><td><b class="ng">×</b><span>中止</span></td><td><b class="ng">×</b><span>いいえ</span></td><td><b class="ng">×</b><span>空</span></td><td><b class="ok">✓</b><span>いいえ</span></td><td class="res">送らない</td></tr>
+  </table>
+  <p class="say" style="margin-top:1.8cqh;font-size:2.1cqw;text-align:center">日付は見ていない。<b>4つ全部 ✓ になった朝に、1回だけ送る</b></p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="実際のリスト" data-note="<b>5:40</b> 実際のリストはこう。サンプルの4行。フローが見ているのは、枠で囲んだ4つの列だけ。第1回は送信済みにチェックが入っているので、もう送らない。第2回は4つ全部そろっているので送る。第3回はまだ開催予定なので送らない。第4回は中止なので送らない。開催日時の列は、送るかどうかの判定には使っていない。">
+  <h2 style="display:inline-block;margin-bottom:0">実際のリスト：フローが見るのは4つの列だけ</h2>
+  <div class="shotwrap">
+    <div class="shotimg"><img src="shots/sample-list-crop.png" alt="講座スケジュールのリスト（サンプル）"><div class="hcol" style="left:42.6%;width:11.399999999999999%"><span>①</span></div><div class="hcol" style="left:54.0%;width:11.0%"><span>②</span></div><div class="hcol" style="left:65.2%;width:11.799999999999997%"><span>③</span></div><div class="hcol" style="left:77.0%;width:11.400000000000006%"><span>④</span></div></div>
+    <div class="jcol"><div class="jrow done" style="top:39.3%"><b>送らない</b><small>もう送った</small></div><div class="jrow go" style="top:55.0%"><b>送る</b><small>4つ全部 ✓</small></div><div class="jrow " style="top:71.0%"><b>送らない</b><small>開催前</small></div><div class="jrow " style="top:87.0%"><b>送らない</b><small>中止</small></div></div>
+  </div>
+  <div class="hlegend"><span>① 開催実績＝開催済み</span><span>② 配信承認＝はい</span><span>③ アンケートURLあり</span><span>④ 送信済み＝いいえ</span><span class="dim">開催日時は判定に使っていない</span></div>
+  <p class="small" style="position:absolute;left:5cqw;bottom:9.5cqh;font-size:1.4cqw">※ 個人の検証環境に作ったサンプル（架空データ）。実際の運用画面ではありません</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="リスト5つの中身" data-note="<b>6:50</b> ここまでの話をリストの列で見るとこうなる。中心は講座スケジュールで、1行が講座の1回。ほかの4つは、講座回という同じ文字の列でつながっている。オレンジの列が状態で、フローはここを見て送るかどうかを決めて、送ったら書き戻す。緑の列がキーで、講座回とメールアドレスをつないだ文字。同じキーの行がもうあれば作らないので、二重に登録しない。列は内部名を英語で作ってから、表示名を日本語にしている。">
+  <h2 style="display:inline-block;margin-bottom:0">SharePoint リスト5つの中身</h2>
+  <div class="lmap"><div class="lcard main"><div class="lh2"><img src="assets/ms/sharepoint.svg" alt="">講座スケジュール</div><div class="lsub">1行＝講座の1回</div><div class='crs'><div class="cr link"><span class="cj">講座回</span><span class="ci">Title</span></div><div class="cr "><span class="cj">開催日時</span><span class="ci">SessionDate</span></div><div class="cr state"><span class="cj">開催実績</span><span class="ci">Status</span></div><div class="cr state"><span class="cj">配信承認</span><span class="ci">Approved</span></div><div class="cr "><span class="cj">会議URL</span><span class="ci">TeamsUrl</span></div><div class="cr "><span class="cj">アンケートURL</span><span class="ci">SurveyUrl</span></div><div class="cr "><span class="cj">資料URL</span><span class="ci">MaterialUrl</span></div><div class="cr state"><span class="cj">送信済み</span><span class="ci">…Sent（5列）</span></div></div></div><div class="lcard"><div class="lh2"><img src="assets/ms/sharepoint.svg" alt="">出席管理</div><div class="lsub">1行＝1人の1回分</div><div class='crs'><div class="cr "><span class="cj">メールアドレス</span><span class="ci">Title</span></div><div class="cr link"><span class="cj">講座回</span><span class="ci">Session</span></div><div class="cr key"><span class="cj">申込キー</span><span class="ci">RegKey</span></div><div class="cr state"><span class="cj">受付送信済み</span><span class="ci">WelcomeSent</span></div></div></div><div class="lcard"><div class="lh2"><img src="assets/ms/sharepoint.svg" alt="">アンケート回答</div><div class="lsub">1行＝1回答</div><div class='crs'><div class="cr "><span class="cj">メールアドレス</span><span class="ci">Title</span></div><div class="cr link"><span class="cj">講座回</span><span class="ci">Session</span></div><div class="cr "><span class="cj">理解度</span><span class="ci">Understanding</span></div><div class="cr "><span class="cj">感想</span><span class="ci">Comment</span></div><div class="cr key"><span class="cj">回答キー</span><span class="ci">AnswerKey</span></div></div></div><div class="lcard"><div class="lh2"><img src="assets/ms/sharepoint.svg" alt="">バッジ一覧</div><div class="lsub">1行＝1つのバッジ</div><div class='crs'><div class="cr "><span class="cj">バッジ名</span><span class="ci">Title</span></div><div class="cr link"><span class="cj">講座回</span><span class="ci">Session</span></div><div class="cr "><span class="cj">画像URL</span><span class="ci">ImageUrl</span></div></div></div><div class="lcard"><div class="lh2"><img src="assets/ms/sharepoint.svg" alt="">バッジ授与記録</div><div class="lsub">1行＝1人に1回渡した</div><div class='crs'><div class="cr "><span class="cj">メールアドレス</span><span class="ci">Title</span></div><div class="cr "><span class="cj">バッジ名</span><span class="ci">BadgeName</span></div><div class="cr key"><span class="cj">授与キー</span><span class="ci">AwardKey</span></div><div class="cr "><span class="cj">授与日時</span><span class="ci">AwardedAt</span></div></div></div></div>
+  <div class="llegend">
+    <span><i class="lg link"></i>講座回でつながる（同じ文字を入れる）</span>
+    <span><i class="lg state"></i>状態：フローが見て、送ったら書き戻す</span>
+    <span><i class="lg key"></i>キー：同じキーがあれば作らない＝二重防止</span>
+    <span class="lnote">太字＝表示名／小さい英字＝内部名（英語で作ってから日本語にする）</span>
+  </div>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="自動化したあと" data-note="<b>7:20</b> 自動化したあと。1回あたり2時間15分から3時間かかっていた裏の作業が、ほぼなくなった。残っているのは、講座の日程とURLをリストに入れること、送ってよいかの承認、そして講座で話すこと。承認だけを残したのには理由がある。メールは一度送ると取り消せない。だから、取り消せない操作の直前にだけ人を置いた。リストの更新や記録は、間違えても直せるので全部フローに任せた。浮いた時間は講座の中身を良くするほうに回している。">
+  <h2 style="display:inline-block">自動化したあと：人に残したのは、送る前の承認</h2>
+  <div class="ba" style="margin-top:2cqh">
+    <div class="cd gray" style="text-align:center;padding:1.8cqh 1.4cqw"><div class="h" style="font-size:2.3cqw">前</div><div class="big-num" style="font-size:3.6cqw;color:#5d6678;margin-top:1cqh;line-height:1.3">約2時間15分〜3時間</div><div class="d" style="font-size:1.7cqw;margin-top:.8cqh">講座1回ごとの裏の作業（はるの体感）</div></div>
+    <div class="ar">→</div>
+    <div class="cd" style="padding:1.8cqh 1.4cqw"><div class="h" style="text-align:center;font-size:2.3cqw">後：残っている作業</div>
+      <div class="chips" style="justify-content:center;margin-top:1.2cqh"><span>日程とURLを入れる</span><span>承認する</span><span>講座で話す</span></div>
+    </div>
+  </div>
+  <p style="font-size:2.3cqw;font-weight:800;color:var(--navy);margin-top:3cqh">承認を残した理由：<span class="accent">取り消せない操作の直前にだけ、人を置いた</span></p>
+  <div class="why">
+    <div class="bx"><img src="assets/approvals.png" alt=""><div class="who">人が確認する</div><div class="op">メールを送る</div><div class="rs">送ったら取り消せない</div></div>
+    <div class="bx g"><img src="assets/sharepoint.png" alt=""><div class="who">フローに任せる</div><div class="op">リストの更新・記録</div><div class="rs">間違えても直せる</div></div>
+  </div>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="手放しではない所" data-note="<b>8:20</b> 手放しで良いことばかりではない。最初に作るのに時間がかかった。Forms の質問を変えると、回答を記録するフローも直す必要がある。講座回という文字でリスト同士をつないでいるので、リストと申込みフォームとアンケートで1文字でも違うと、メールが届かない。">
+  <h2 style="display:inline-block">手放しではない所</h2>
+  <div class="cards c3" style="margin-top:5cqh">
+    <div class="cd gray"><div class="h">最初に作る<br>時間はかかる</div><div class="d">回数を重ねる講座ほど<br>元が取れる</div></div>
+    <div class="cd gray"><div class="h">Forms の質問を<br>変えたら直す</div><div class="d">回答を記録するフローが<br>質問に合わせてある</div></div>
+    <div class="cd gray"><div class="h">講座回の文字を<br>3か所でそろえる</div><div class="d">リスト・申込み・アンケートで<br>1文字違うと届かない</div></div>
+  </div>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="AIを置くならどこか" data-note="<b>9:00</b> 最後に1つ。今はAIに任せる話が多いけれど、きょうの作業の大半は、手順も条件も決まっている。開催したか、承認したか、URLがあるか、送ったか。ここは Copilot Studio のエージェントに渡さなくても、クラウドフローで足りる。一方で、アンケートの自由記述を読んで次回に活かすところは、決まった手順がない。この仕組みの中でAIに渡す候補があるとすれば、ここ。何を話すか、質問にどう答えるかは自分でやる。AIを使わないのではなく、使う場所を1か所に絞る。AIに渡す場合でも、さっきの承認の考え方はそのまま使える。">
+  <h2 style="display:inline-block">この仕組みの中で、AIを置くならどこか</h2>
+  <div class="ai3">
+    <div class="cd" style="border-top-color:#0066FF"><div class="hd"><img src="assets/powerautomate.png" alt=""><span class="h">クラウドフロー</span></div>
+      <div class="d">手順も条件も決まっている</div>
+      <div class="chips"><span>開催した？承認した？</span><span>URLある？もう送った？</span><span>送る・書き戻す</span></div></div>
+    <div class="cd ai"><div class="hd"><img src="assets/copilotstudio.png" alt=""><span class="h">AIに渡す候補</span></div>
+      <div class="d">決まった手順がない</div>
+      <div class="chips"><span>アンケートの自由記述を読む</span><span>次回に活かす点をまとめる</span></div></div>
+    <div class="cd"><div class="hd"><img src="assets/haru-icon.png" alt="" style="border-radius:50%"><span class="h">自分</span></div>
+      <div class="d">その場の判断が要る</div>
+      <div class="chips"><span>何を話すか</span><span>質問にどう答えるか</span><span>送ってよいかの承認</span></div></div>
+  </div>
+  <p class="say" style="margin-top:2.6cqh;font-size:2.2cqw;text-align:center">AIを使わないのではなく、<b>使う場所を1か所に絞る</b><br><span style="font-size:1.8cqw;color:var(--light)">AIに渡す場合も、送る前の承認は人に残す</span></p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide navy" data-title="まとめ" data-note="<b>9:55</b> まとめ。自分が価値を生んでいる時間はどこかを先に決めて、それ以外はクラウドフローに任せる。送る条件は日時ではなく状態で決めて、1行を1つずつ進める。人を置くのは、取り消せない操作の直前だけ。AIは、決まった手順がない所に絞って置く。">
+  <h2 style="display:inline-block;color:#fff">まとめ</h2>
+  <ul class="bullets" style="font-size:2.6cqw;margin-top:3.6cqh;color:#fff">
+    <li><b>価値を生んでいる時間</b>を先に決めて、それ以外はフローに任せる</li>
+    <li>送る条件は<b>日時ではなく状態</b>。1行を1つずつ進める</li>
+    <li>人を置くのは、<b>取り消せない操作の直前</b>だけ</li>
+    <li>AIは、<b>決まった手順がない所</b>に絞って置く</li>
+  </ul>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide sky" data-title="PA45 のご案内" data-note="<b>9:50</b> 最後に宣伝を少しだけ。社外で Power Automate の45分講座、PA45 を毎週開いている。これまで31回、のべ1,430人に参加してもらった。毎回テーマは1つで、フローを1本作って持ち帰る。無料・オンライン。次回は10月22日木曜の夜、置くだけで月別フォルダに片付くファイル整理。QRはconnpassのグループ。">
+  <h2 style="display:inline-block;margin-bottom:0">PA45：Power Automate を45分で作って動かす</h2>
+  <div class="pa45w">
+    <div class="eyes"><img src="assets/pa45/P001.png" alt="PA45 第1回"><img src="assets/pa45/P002.png" alt="PA45 第2回"><img src="assets/pa45/P003.png" alt="PA45 第3回"><img src="assets/pa45/P004.png" alt="PA45 第4回"><img src="assets/pa45/P005.png" alt="PA45 第5回"><img src="assets/pa45/P006.png" alt="PA45 第6回"><img src="assets/pa45/P007.png" alt="PA45 第7回"><img src="assets/pa45/P008.png" alt="PA45 第8回"><img src="assets/pa45/P009.png" alt="PA45 第9回"><img src="assets/pa45/P010.png" alt="PA45 第10回"><img src="assets/pa45/P011.png" alt="PA45 第11回"><img src="assets/pa45/P012.png" alt="PA45 第12回"><img src="assets/pa45/P013.png" alt="PA45 第13回"><img src="assets/pa45/P014.png" alt="PA45 第14回"><img src="assets/pa45/P015.png" alt="PA45 第15回"><img src="assets/pa45/P016.png" alt="PA45 第16回"><img src="assets/pa45/P017.png" alt="PA45 第17回"><img src="assets/pa45/P018.png" alt="PA45 第18回"><img src="assets/pa45/P019.png" alt="PA45 第19回"><img src="assets/pa45/P020.png" alt="PA45 第20回"><img src="assets/pa45/P021.png" alt="PA45 第21回"><img src="assets/pa45/P022.png" alt="PA45 第22回"><img src="assets/pa45/P023.png" alt="PA45 第23回"><img src="assets/pa45/P024.png" alt="PA45 第24回"><img src="assets/pa45/P025.png" alt="PA45 第25回"><img src="assets/pa45/P026.png" alt="PA45 第26回"><img src="assets/pa45/P027.png" alt="PA45 第27回"><img src="assets/pa45/P028.png" alt="PA45 第28回"><img src="assets/pa45/P029.png" alt="PA45 第29回"><img src="assets/pa45/P030.png" alt="PA45 第30回"><img src="assets/pa45/P031.png" alt="PA45 第31回"><div class="eye-next">次回<br><b>第32回</b><br>10/22</div></div>
+    <div class="pa45r">
+      <div class="pa45num"><div><b>31</b>回</div><div><b>1,430</b>人</div></div>
+      <div class="pa45lb">開催　　　のべ参加者</div>
+      <div class="pa45tag">毎回45分・テーマ1つ<br>無料・オンライン（Teams）</div>
+      <img src="assets/qr-pa45-connpass.png" alt="PA45 connpass" class="pa45qr">
+      <div class="mono" style="font-size:1.1cqw;color:var(--light);font-weight:700">powerautomate-create.connpass.com</div>
+    </div>
+  </div>
+  <div class="pa45next">次回：第32回　10/22（木）20:15〜21:00　<b>置くだけで月別・種類別に片付くファイル整理</b></div>
+  <p class="src">数字：2026-10-19 時点（第1〜31回の connpass 参加者数の合計）</p>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+<section class="slide" data-title="Thanks" data-note="<b>10:25</b> お礼。">
+  <div style="text-align:center">
+    <div class="avatar" style="width:12cqw;height:12cqw;margin:0 auto"><span>は</span><img src="assets/haru-icon.png" alt="はる" onerror="this.remove()"></div>
+    <h1 style="margin-top:3cqh">ありがとうございました</h1>
+    <p style="font-size:2.2cqw;color:var(--navy);font-weight:700;margin-top:2.5cqh">X：@isamu_Automate</p>
+    <div style="margin:3.6cqh auto 0;max-width:70cqw;background:#fff;border:3px solid var(--accent);border-radius:1.2cqw;padding:2cqh 2cqw;display:flex;align-items:center;gap:2cqw;text-align:left">
+      <img src="assets/qr-koza-kit.png" alt="キットのQRコード" style="width:11cqw;height:11cqw;object-fit:contain;flex:none">
+      <div>
+        <div style="font-size:1.6cqw;font-weight:800;color:var(--accent)">参加してくださった方へ</div>
+        <div style="font-size:2.3cqw;font-weight:800;color:var(--navy);line-height:1.4">きょうの講座運営の仕組みを、ソリューション一式と作り方にまとめて公開しました</div>
+        <div class="mono" style="font-size:1.55cqw;font-weight:700;color:var(--accent);margin-top:.6cqh">github.com/ism136-work/koza-automation-kit</div>
+      </div>
+    </div>
+  </div>
+  <div class="meta">RPACommunity LT / Haru</div>
+  <div class="pageno"></div>
+</section>
+</div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const tocList=document.getElementById('tocList');
+const toc=document.getElementById('toc');
+const stage=document.getElementById('stage');
+const progress=document.getElementById('progress');
+let i=0;
+
+const tocSummaries=[
+  "受講申込みからバッジ授与まで、講座運営をクラウドフローで",
+  "非IT出身。社内と社外で Power Automate の講座を開いている",
+  "生産技術の現場で、エンジニアが集中できる時間を作りたかった",
+  "価値を生むのは講座で話している時間",
+  "裏の作業が1回あたり約2時間15分〜3時間",
+  "Forms → フロー9本 ⇄ リスト5つ → Outlook / Teams",
+  "開催済み・承認・URL・未送信の4条件",
+  "同じ1行を毎朝見て、4つそろった朝に1回だけ送る",
+  "実際のリストで、4列と行ごとの判定を見る",
+  "講座スケジュールが中心。状態の列とキーの列",
+  "承認だけ残した＝取り消せない操作の前にだけ人",
+  "作る時間・Formsの直し・展開はこれから",
+  "決まった所はフロー、AIは自由記述の1か所に絞る",
+  "価値を生む時間を決めて、それ以外を任せる",
+  "PA45：全31回。45分で作って動かす無料オンライン講座",
+  "ありがとうございました"
+];
+slides.forEach((s,idx)=>{
+  const li=document.createElement('li');
+  li.innerHTML='<span class="num">'+(idx+1).toString().padStart(2,'0')+'</span><span class="ttlwrap"><span class="ttl">'+(s.dataset.title||'')+'</span><span class="sub">'+(tocSummaries[idx]||'')+'</span></span>';
+  li.addEventListener('click',e=>{e.stopPropagation();show(idx)});
+  tocList.appendChild(li);
+});
+const tocItems=tocList.querySelectorAll('li');
+
+// 背景リズム：navy以外の明るいスライドを cream / 薄青 で交互に
+let _lt=0;
+slides.forEach(s=>{ if(s.classList.contains('navy'))return; _lt++; if(_lt%2===0)s.classList.add('sky'); else s.classList.remove('sky'); });
+
+const total=slides.length;
+slides.forEach((s,idx)=>{
+  const pn=s.querySelector('.pageno');
+  if(pn)pn.textContent=(idx+1)+' / '+total;
+  const b=document.createElement('div');
+  b.className='brand';
+  b.textContent='Haru';
+  s.appendChild(b);
+  const skip=['タイトル','Thanks'];
+  if(!skip.includes(s.dataset.title||'')){
+    const k=document.createElement('div');
+    k.className='sectitle';
+    k.textContent=s.dataset.title||'';
+    s.appendChild(k);
+  }
+});
+
+function show(n){
+  slides[i].classList.remove('active');
+  tocItems[i].classList.remove('current');
+  i=(n+slides.length)%slides.length;
+  slides[i].classList.add('active');
+  tocItems[i].classList.add('current');
+  progress.style.width=((i+1)/slides.length*100)+'%';
+  tocItems[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){show(i+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='t'||e.key==='T')toc.classList.toggle('hidden');
+  else if(e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+stage.addEventListener('click',e=>{
+  const r=stage.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  if(x>r.width*.6)show(i+1);
+  else if(x<r.width*.4)show(i-1);
+});
+
+show(0);
+if(/[?&]all\b/.test(location.search)){
+  document.body.classList.add('all');
+  slides.forEach(s=>{s.classList.add('active');const n=document.createElement('div');n.className='noteu';n.innerHTML='<b>'+(s.dataset.title||'')+'</b><br>'+(s.dataset.note||'');s.after(n);});
+}
+</script>
+</body>
+</html>
