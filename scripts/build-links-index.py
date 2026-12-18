@@ -3,7 +3,7 @@
 """
 slides/links.html（全回の資料リンク集＝目次ハブ）を台帳から冪等生成する。
 
-- 正データ＝ data/config/links-index.json（[{vol,title,desc,date}] の配列）
+- 正データ＝ data/config/links-index.json（[{vol,title,desc,date,title_en,desc_en}] の配列。title_en はカードに英語で併記）
 - 台帳が無ければ、現行 slides/links.html の grid を解析して初回ブートストラップする
   （＝いまの見た目/文言を保ったまま台帳化）。
 - grid・「第1回〜第N回」・footer「全N回の目次」だけを差し替える。周辺のCSS/検索JSは不変。
@@ -50,6 +50,7 @@ def render_card(row, is_latest):
         f'      <div class="no"><span class="lbl">第</span><span class="num">{v}</span></div>\n'
         f'      <div class="body">\n'
         f'        <p class="t">{esc(row["title"])}{badge}</p>\n'
+        + (f'        <p class="e" lang="en">{esc(row["title_en"])}</p>\n' if row.get("title_en") else "") +
         f'        <p class="d"><span>{esc(row["desc"])}</span>'
         f'<span class="date">{esc(row["date"])}</span></p>\n'
         f'      </div>\n'

@@ -11,6 +11,7 @@ git に入っている flows/vol-NN/*.zip を全部拾うので、ZIP を追加�
   ZIPの中身                           … トリガー名・使っているサービス・取り込み後に置き換える値
 
 ⚠ 生成物なので data/flows.json を直接編集しない。文言は flows-meta.json か links-index.json を直す。
+英語の併記（*_en）は flows-meta.json / links-index.json の title_en・desc_en と、このスクリプトの LABEL_EN から作る。
 """
 from __future__ import annotations
 
@@ -48,6 +49,25 @@ REPLACE = [
     ("YourTeamId", "Teams のチーム・チャネル"),
     ("YourScriptId", "Office スクリプト"),
 ]
+# 英語表記（flows/index.html のカードに英語を併記するため）
+LABEL_EN = {
+    "承認": "Approvals", "Office 365 ユーザー": "Office 365 Users", "通知": "Notifications",
+    "手動でトリガー": "Manually trigger a flow",
+    "手動でフローをトリガーします": "Manually trigger a flow",
+    "予定しているイベントが間もなく開始されるとき (V3)": "When an upcoming event is starting soon (V3)",
+    "アイテムまたはファイルが修正されたとき": "When an item or a file is modified",
+    "ファイルの作成時 (プロパティのみ)": "When a file is created (properties only)",
+    "選択されたメッセージに対して (V2)": "For a selected message (V2)",
+    "繰り返し": "Recurrence",
+    "繰り返し（毎日16時に報連相カードを出す）": "Recurrence (posts the check-in card daily at 16:00)",
+    "新しいメールが届いたとき (V3)": "When a new email arrives (V3)",
+    "チャットでメッセージに応答があったとき": "When someone reacts to a message in chat",
+    "新しい応答が送信されるとき": "When a new response is submitted",
+    "宛先のメールアドレス": "Recipient email", "SharePoint サイト": "SharePoint site", "SharePoint リスト": "SharePoint list",
+    "SharePoint ライブラリ": "SharePoint library", "Excel のテーブル": "Excel table", "フォーム": "Form", "ファイル": "File",
+    "フォルダ": "Folder", "Teams のチーム・チャネル": "Teams team / channel", "Office スクリプト": "Office Script",
+    "To Do のリスト": "To Do list",
+}
 COLORS = ["vol1", "vol2", "vol3", "vol4", "vol5", "vol6"]
 
 
@@ -156,6 +176,11 @@ def main() -> None:
                 "trigger": m.get("trigger") or info["trigger"],
                 "tags": m.get("tags") or info["tags"],
                 "replace": info["replace"],
+                "title_en": m.get("title_en") or li.get("title_en") or "",
+                "desc_en": m.get("desc_en") or li.get("desc_en") or "",
+                "trigger_en": m.get("trigger_en") or LABEL_EN.get(m.get("trigger") or info["trigger"], m.get("trigger") or info["trigger"]),
+                "tags_en": m.get("tags_en") or [LABEL_EN.get(t, t) for t in (m.get("tags") or info["tags"])],
+                "replace_en": [LABEL_EN.get(x, x) for x in info["replace"]],
                 "zip": Path(p).relative_to("flows").as_posix(),
                 "guide": guide,
                 "blog": m.get("blog") or blogs.get(vol, ""),

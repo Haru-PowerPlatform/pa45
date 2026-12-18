@@ -5,7 +5,8 @@ GitHub でリポジトリを開いた人が、何が公開されていて誰の�
 
 入力：
   data/insights.json                … 開催回数・参加者・アンケート（build-insights.py の出力）
-  data/config/links-index.json      … 各回のタイトル（参加者が得られることを書いた版）
+  data/config/links-index.json      … 各回のタイトル（参加者が得られることを書いた版）と英語のタイトル（title_en / desc_en）
+  data/config/activities-en.json    … 活動記録の英語表記（英語版の表で使う。無い活動は日本語のまま）
   data/config/upcoming-event.json   … 次回
   data/activities/*.json            … 講座以外のコミュニティ活動
   git ls-files                      … 実際に公開されているフローZIP・スライド
@@ -13,6 +14,7 @@ GitHub でリポジトリを開いた人が、何が公開されていて誰の�
 
 ⚠ 公開リポジトリ。社名・申請関係の語・個人情報を出さない。
 ⚠ 生成物なので README.md を直接編集しない。文言はこのスクリプトを直す。
+⚠ README は日英併記。日本語の各章と同じ内容の英語版（English version）を後半に出す。日本語を直したら英語も直す。
 """
 from __future__ import annotations
 
@@ -82,6 +84,10 @@ for p in tracked("flows"):
 
 slide_vols = {int(m.group(1)) for p in tracked("slides")
               if (m := re.match(r"slides/vol-(\d+)/index\.html$", p))}
+en_vols = {int(m.group(1)) for p in tracked("slides")
+           if (m := re.match(r"slides/vol-(\d+)/index\.en\.html$", p))}
+en_guides = {int(m.group(1)) for p in tracked("slides")
+             if (m := re.match(r"slides/vol-(\d+)/handson\.en\.html$", p))}
 hub_vols = {int(m.group(1)) for p in tracked("slides")
             if (m := re.match(r"slides/vol-(\d+)/links\.html$", p))}
 survey_vols = {int(m.group(1)) for p in tracked("achievements/insights")
@@ -116,11 +122,28 @@ for f in sorted(glob.glob(str(ROOT / "data/activities/*.json"))):
         continue
     external.append(j)
 external.sort(key=lambda j: j["date"])
+act_en = (load("data/config/activities-en.json") if (ROOT / "data/config/activities-en.json").exists() else {}).get("activities", {})
 
 
 def session_title(r) -> str:
     t = titles.get(r["vol"], {}).get("title") or r["theme"]
     return md_escape(t)
+
+
+def session_title_en(r) -> str:
+    t = titles.get(r["vol"], {}).get("title_en") or titles.get(r["vol"], {}).get("title") or r["theme"]
+    return md_escape(t)
+
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def fmt_date_en(iso: str) -> str:
+    try:
+        d = dt.date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    return f"{MONTHS[d.month - 1]} {d.day}, {d.year}"
 
 
 def link(label: str, url: str | None) -> str:
@@ -134,20 +157,34 @@ def para(sink, text: str) -> None:
         sink(x + ("\\" if i < len(parts) - 1 else ""))
 
 
-def slide_cell(v: int) -> str:
+def slide_cell(v: int, en: bool = False) -> str:
     # 第1〜11回はHTMLスライド化の前でPPTX配布。回ごとの資料ページ（links.html）へ飛ばす
     if v in slide_vols:
+        if en:
+            return link("Open", f"{SITE}/slides/vol-{v:02d}/index.en.html" if v in en_vols else f"{SITE}/slides/vol-{v:02d}/")
         return link("開く", f"{SITE}/slides/vol-{v:02d}/")
     if v in hub_vols:
-        return link("資料", f"{SITE}/slides/vol-{v:02d}/links.html")
+        return link("Materials" if en else "資料", f"{SITE}/slides/vol-{v:02d}/links.html")
     return "―"
+
+
+def guide_cell(v: int) -> str:
+    # 英語の手順書（handson.en.html）がある回だけリンクする
+    return link("Guide", f"{SITE}/slides/vol-{v:02d}/handson.en.html") if v in en_guides else "―"
 
 
 # ───────── README.md ─────────
 L: list[str] = []
 w = L.append
 
-w("# PA45 ― Power Automate 45分ハンズオン")
+w("# PA45 ― Power Automate 45分ハンズオン / 45-minute Power Automate hands-on")
+w("")
+w("**[English version](#english-version)** ｜ [日本語](#目次)")
+w("")
+w("> **PA45** is a free, weekly, 45-minute online hands-on workshop where business users with no IT background "
+  "build one Power Automate cloud flow from start to finish. Slides, step-by-step guides (in Japanese and English), "
+  "importable flow solutions (ZIP), recordings and survey results for every session are published openly in this "
+  "repository and on the website. **[Read the full README in English ↓](#english-version)**")
 w("")
 para(w, "Power Automate を初めて触る人が、45分で1本のフローを作り終えるオンライン講座です。週1回、無料で開催しています。")
 w("")
@@ -168,13 +205,6 @@ para(w, f"公開サイトの名前は[専門家じゃない私たちの自動化
 w("")
 w(f"運営：Haru（X [@isamu_Automate]({X_URL})／ブログ [automate136.com]({BLOG})）")
 w("")
-w("> **About (English)** ― PA45 is a free, weekly, 45-minute hands-on online workshop that helps "
-  "business users with no IT background build their first Power Automate cloud flow. "
-  "Slides, importable flow solutions (ZIP), recordings and aggregated survey results for every session "
-  "are published openly in this repository. "
-  "To try a flow, see [Quick start (English)](#quick-start-english).")
-w("")
-
 w("## 目次")
 w("")
 w("- [数字で見る PA45](#数字で見る-pa45)")
@@ -182,9 +212,9 @@ w("- [公開している教材](#公開している教材)")
 w("- [全回の一覧](#全回の一覧)")
 w("- [講座以外のコミュニティ活動](#講座以外のコミュニティ活動)")
 w("- [フローZIPの使い方](#フローzipの使い方)")
-w("- [Quick start (English)](#quick-start-english)")
 w("- [利用条件（ライセンス）](#利用条件ライセンス)")
 w("- [リポジトリの構成](#リポジトリの構成)")
+w("- [English version](#english-version)")
 w("")
 
 w("## 数字で見る PA45")
@@ -315,23 +345,6 @@ w("")
 para(w, "組織の環境によっては、ソリューションのインポート権限が無いことがあります。その場合は環境の管理者への確認が要ります。")
 w("")
 
-w("## Quick start (English)")
-w("")
-para(w, "The slides and step-by-step guides are in Japanese, but every flow ZIP can be imported as-is. "
-        "Each ZIP is a Power Automate *solution* package, so import it without unzipping.")
-w("")
-w(f"1. Download a ZIP from the [flow download page]({SITE}/flows/) or the [`flows/`](flows/) folder (one folder per session, `vol-NN/`).")
-w("2. In [make.powerautomate.com](https://make.powerautomate.com/), go to **Solutions** → **Import solution** and select the ZIP.")
-w("3. Open the imported flow and sign in to each connection (Outlook, Teams, SharePoint, etc.) with your own account.")
-w("4. Replace the placeholder values with your own: `you@example.com` (recipients), "
-  "`https://contoso.sharepoint.com/sites/YourSite` (SharePoint site), and any value starting with `Your…` "
-  "(list, form, file, Teams channel, Office Script). The flow card on the download page lists what to change for each session.")
-w("5. Save, turn the flow on, and run it.")
-w("")
-para(w, "Your organization may restrict solution import; if so, ask your environment admin. "
-        "Flow ZIPs are MIT-licensed; slides and texts are CC BY-NC 4.0 (see below).")
-w("")
-
 w("## 利用条件（ライセンス）")
 w("")
 w("| 対象 | ライセンス | できること |")
@@ -369,12 +382,214 @@ w("| [`.github/workflows/`](.github/workflows/) | 開催後の集計や一覧の
 w("")
 w("上記以外のフォルダ（`admin/` `tools/` `sites/` `articles/` `outputs/` など）は運営者の作業用・個人用で、講座の教材には含まれません。")
 w("")
-w("---")
-w("")
+# ───────── English version ─────────
+EV_LABEL_EN = {"connpass": "connpass", "event": "connpass", "blog": "Report", "slide": "Slides",
+               "talks": "Talk materials", "idea": "Public page", "thread": "Thread"}
+ROLE_EN = {"回答者": "Answerer", "報告者": "Reporter", "登壇": "Speaker", "ゲスト出演": "Guest"}
+
+
+def activity_table_en(rows) -> None:
+    w("| Date | What | Role | Scale | Links |")
+    w("|---|---|---|---|---|")
+    for j in sorted(rows, key=lambda j: j["date"], reverse=True):
+        e = act_en.get(j["id"], {})
+        ev = j.get("evidence") or {}
+        links = " / ".join(f"[{EV_LABEL_EN.get(k, k)}]({u})" for k, u in ev.items() if u and u not in DEAD_LINKS)
+        role = e.get("role") or ROLE_EN.get(j.get("role") or "", "") or ("Answerer" if j["type"] == "Support" else "Reporter" if j["type"] == "Feedback" else "Speaker")
+        scale = e.get("scale") or "―"
+        w(f"| {fmt_date_en(j['date'])} | {md_escape(e.get('title') or j['title'])} | {md_escape(role)} | {md_escape(scale)} | {links} |")
+    w("")
+
+
 para(w, "この README は `scripts/build-readme.py` が `data/` から生成しています。数字は開催のたびに更新されます。"
         "Microsoft、Power Automate、Copilot Studio、Microsoft Teams、SharePoint は Microsoft Corporation の商標です。"
         "PA45 は個人が運営するコミュニティ講座で、Microsoft とは関係ありません。")
 w("")
+w("---")
+w("")
+w("## English version")
+w("")
+para(w, "PA45 is a free online workshop, held every week, where people who are new to Power Automate finish building one flow in 45 minutes.")
+w("")
+para(w, "The slides, the finished flows as ZIP files, the recordings and the survey results are all published free of charge in this repository and on the website. "
+        "They are kept in a form that lets anyone who did not attend follow the same steps later. "
+        f"The sessions are taught in Japanese; slides and step-by-step guides from Session {min(en_vols) if en_vols else 12} onward also have English versions.")
+w("")
+w(f"[![The flow built in Session 36 running: it reads the rows of an Excel table and adds them one by one to a SharePoint list](slides/vol-36/assets/real-run.png)]({SITE}/slides/vol-36/handson.en.html)")
+w("")
+w("The flow from Session 36 reads an Excel table row by row and adds each row to a SharePoint list. Click the image to open the English hands-on guide for that session.")
+w("")
+w("| I want to… | Open |")
+w("|---|---|")
+w(f"| Build it myself, following the steps | [Index of all sessions' slides and materials]({SITE}/slides/links.html) (each session has an English slide deck: `slides/vol-NN/index.en.html`) |")
+w(f"| Get a finished flow and run it | [Flow download page]({SITE}/flows/) (how to import is on the same page; see also [Quick start](#quick-start)) |")
+w(f"| Watch a recording (Japanese) | [Video archive]({SITE}/videos/) |")
+w(f"| Join the next session (Japanese) | [connpass]({CONNPASS_GROUP}) |")
+w("")
+para(w, f"The website is called [Automation for Us Non-Experts]({SITE}/) (専門家じゃない私たちの自動化). PA45 is the name of the weekly workshop on that site.")
+w("")
+w(f"Run by Haru (X [@isamu_Automate]({X_URL}) / blog [automate136.com]({BLOG}), both in Japanese)")
+w("")
+w("### Contents")
+w("")
+w("- [PA45 in numbers](#pa45-in-numbers)")
+w("- [Published materials](#published-materials)")
+w("- [All sessions](#all-sessions)")
+w("- [Community activities beyond the workshop](#community-activities-beyond-the-workshop)")
+w("- [Quick start](#quick-start)")
+w("- [License](#license)")
+w("- [Repository layout](#repository-layout)")
+w("")
+
+w("### PA45 in numbers")
+w("")
+w(f"From Session {sessions[0]['vol']} ({fmt_date_en(summ['first_date'])}) to Session {sessions[-1]['vol']} ({fmt_date_en(summ['last_date'])}).")
+w("")
+w("| Item | Value |")
+w("|---|---|")
+w(f"| Sessions held | {summ['sessions']} |")
+w(f"| Total attendees | {summ['participants_total']:,} |")
+w(f"| Attendees per session | average {summ['participants_avg']} / max {summ['participants_max']} |")
+w(f"| Attendance trend | average {avg(first5)} in Sessions 1–5 → average {avg(last5)} in the last 5 sessions |")
+w(f"| Survey responses | {summ['responses_total']:,} |")
+w(f"| Understanding score (average of all sessions) | {summ['understanding_avg']}% |")
+w(f"| Usefulness score (average of all sessions) | {summ['usefulness_avg']}% |")
+w(f"| Sessions with a published recording | {videos} |")
+w(f"| Published flow ZIPs | {sum(len(v) for v in flow_zips.values())} |")
+w(f"| Tech tip slides | {x_slides} |")
+w("")
+w("- Attendees are the connpass attendee counts; scores come from each session's survey (`data/insights.json`).")
+w("- Understanding score = weighted average of a 5-point answer (understood very well 100 / understood 75 / neutral 50 / a little difficult 25 / difficult 0).")
+w("- Usefulness score = weighted average of a 3-point answer (likely useful 100 / somewhat useful 50 / can't picture it yet 0).")
+w(f"- Per-session breakdowns and free-text comments (Japanese) are on the [survey results]({SITE}/achievements/insights/) page.")
+w("")
+
+w("### Published materials")
+w("")
+w("| Material | What it is | Where |")
+w("|---|---|---|")
+w(f"| Workshop slides | One HTML deck per session; open it in a browser and follow the steps. English decks: `index.en.html` | [Index of all sessions]({SITE}/slides/links.html) / [`slides/`](slides/) |")
+w(f"| Hands-on guides | Step-by-step guides with a table per action (Sessions 22 onward). English guides: `handson.en.html` | [`slides/vol-NN/handson.html`](slides/) |")
+w(f"| Flow ZIPs | The finished flow from each session. Import it into your own environment to see it run | [Download page]({SITE}/flows/) / [`flows/`](flows/) |")
+w(f"| Recordings | Recordings of the live sessions (YouTube, Japanese) | [Video archive]({SITE}/videos/) |")
+w(f"| Survey results | Understanding, usefulness and comments for each session | [Survey results]({SITE}/achievements/insights/) |")
+w(f"| Tech tip slides | One-page slides, one Power Automate / Copilot Studio tip each (Japanese) | [Slide gallery]({SITE}/slides/) |")
+w(f"| First-timer guide | What to prepare and how a session runs (Japanese) | [Start here]({SITE}/start-here/) |")
+w(f"| Course design | Why 45 minutes and one topic per session (Japanese) | [PA45 Method]({SITE}/method/) |")
+w(f"| Talk slides | Slides from talks at external community events (Japanese and English) | [Talks]({SITE}/talks/) |")
+w("")
+
+w("### All sessions")
+w("")
+if upcoming:
+    ut = titles.get(upcoming["vol"], {}).get("title_en") or upcoming["theme"]
+    w(f"Next up: **Session {upcoming['vol']}: {md_escape(ut)}** ({fmt_date_en(upcoming['date_iso'])}, "
+      f"{upcoming.get('time_range', '').replace('～', '–')} JST). Register on [connpass]({upcoming['connpass_url']}).")
+    w("")
+w("| # | Date | Topic | Attendees | Slides | Guide | Flow | Video | Survey | Report |")
+w("|---:|---|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|")
+for r in reversed(sessions):
+    v = r["vol"]
+    zips = flow_zips.get(v, [])
+    flow = " ".join(link("ZIP", f"{SITE}/{z}") for z in zips) if zips else "―"
+    video = link("Watch", r.get("youtube"))
+    survey = link("Results", f"{SITE}/achievements/insights/vol-{v:02d}.html") if v in survey_vols else "―"
+    report = link("Post", r.get("blog"))
+    w(f"| {v} | {fmt_date_en(r['date'])} | {session_title_en(r)} | {r['participants'] or '―'} "
+      f"| {slide_cell(v, en=True)} | {guide_cell(v)} | {flow} | {video} | {survey} | {report} |")
+w("")
+w("\"―\" means that material for that session is not in this repository yet. Sessions 1–11 were taught with PowerPoint decks (Japanese), linked from each session's materials page. Recordings, survey pages and blog reports are in Japanese.")
+w("")
+
+w("### Community activities beyond the workshop")
+w("")
+w("Records of my involvement in the Power Platform / Copilot community outside PA45.")
+w("")
+w("#### Talks and event organizing")
+w("")
+activity_table_en([j for j in external if j["type"] == "Event"])
+w("#### Product feedback to Microsoft")
+w("")
+activity_table_en([j for j in external if j["type"] == "Feedback"])
+w("#### Answers in the Power Platform Community")
+w("")
+w("Questions about Power Automate, Copilot Studio and Power Apps that I answered in Microsoft's community forums.")
+w("")
+w("<details>")
+w(f"<summary>Show all answers ({len(support)})</summary>")
+w("")
+w("| Date | Question | Link |")
+w("|---|---|---|")
+for j in sorted(support, key=lambda j: j["date"], reverse=True):
+    q = act_en.get(j["id"], {}).get("title") or re.sub(r"^Power Platform Community で回答(?:（\d+本）)?：", "", j["title"])
+    w(f"| {fmt_date_en(j['date'])} | {md_escape(q)} | [Thread]({j['evidence']['thread']}) |")
+w("")
+w("</details>")
+w("")
+w(f"Every record is one file in [`data/activities/`](data/activities/) (Japanese). On the website, see [Activity]({SITE}/achievements/).")
+w("")
+
+w("### Quick start")
+w("")
+para(w, "Every flow ZIP is a Power Automate *solution* package. Import it as is, without unzipping. "
+        "The flows themselves keep their Japanese names, list names and messages, so they match the screenshots in the guides.")
+w("")
+w(f"1. Download a ZIP from the [flow download page]({SITE}/flows/) or the [`flows/`](flows/) folder (one folder per session, `vol-NN/`).")
+w("2. In [make.powerautomate.com](https://make.powerautomate.com/), go to **Solutions** → **Import solution** and select the ZIP.")
+w("   - The flows are packaged as solutions so that the flow and its connection settings travel together.")
+w("3. Open the imported flow and sign in to each connection (Outlook, Teams, SharePoint, etc.) with your own account.")
+w("   - Connections belong to the account that created them, so the person who imports the flow has to connect again.")
+w("4. Replace the placeholder values with your own: `you@example.com` (recipients), "
+  "`https://contoso.sharepoint.com/sites/YourSite` (SharePoint site), and any value starting with `Your…` "
+  "(list, form, file, Teams channel, Office Script).")
+w("   - Each card on the download page lists what to change for that session. Lists or Excel files to prepare are in the preparation part of each session's hands-on guide.")
+w("5. Save, turn the flow on, and run it, following the session's slides or hands-on guide.")
+w("")
+para(w, "Your organization may not allow you to import solutions. If so, ask your environment admin.")
+w("")
+
+w("### License")
+w("")
+w("| What | License | You may |")
+w("|---|---|---|")
+w("| Code (flow ZIPs, `scripts/`, `.github/`, the site's CSS/JS) | [MIT License](LICENSE) | Modify, redistribute and use at work |")
+w("| Learning materials (slides, site text and figures, aggregated survey results) | [CC BY-NC 4.0](LICENSE-CONTENT.md) | Copy, adapt and use in internal study groups or training with attribution. Selling is not allowed |")
+w("")
+para(w, "Illustrations from Irasutoya, screenshots and logos of Microsoft products, and attendees' free-text survey comments are not covered by either license. See [LICENSE-CONTENT.md](LICENSE-CONTENT.md) for details.")
+w("")
+
+w("### Repository layout")
+w("")
+para(w, "This repository is served as the website by GitHub Pages as it is. To keep URLs stable, the folders match the site structure.")
+w("")
+w("**Learning materials (free for anyone to use)**")
+w("")
+w("| Folder | Contents |")
+w("|---|---|")
+w("| [`slides/`](slides/) | Workshop slides for each session (`vol-NN/`, English: `*.en.html`) and the gallery of tech tip slides |")
+w("| [`flows/`](flows/) | Flow ZIPs for each session (`vol-NN/`) |")
+w("| [`sessions/`](sessions/) | The next session and the archive of past sessions |")
+w("| [`videos/`](videos/) | List of recordings |")
+w("| [`achievements/`](achievements/) | Survey results and activity records |")
+w("| [`talks/`](talks/) | Slides from talks at external events (English: `*.en.html`) |")
+w("| [`start-here/`](start-here/), [`method/`](method/), [`about/`](about/) | First-timer guide, course design, about the organizer |")
+w("| [`assets/x/html/`](assets/x/html/) | Source HTML of the tech tip slides |")
+w("")
+w("**How the site runs**")
+w("")
+w("| Folder | Contents |")
+w("|---|---|")
+w("| [`data/`](data/) | Source data for the site's numbers: surveys (`surveys/`), activity records (`activities/`), aggregates (`insights.json`) |")
+w("| [`scripts/`](scripts/) | Scripts that aggregate data and generate list pages and this README. `scripts/i18n/` builds the English versions of slides and guides |")
+w("| [`.github/workflows/`](.github/workflows/) | GitHub Actions that run post-session aggregation and list updates automatically |")
+w("")
+w("Other folders (`admin/`, `tools/`, `sites/`, `articles/`, `outputs/`, etc.) are the organizer's working or personal files and are not part of the learning materials.")
+w("")
+para(w, "This README is generated from `data/` by `scripts/build-readme.py`, and the numbers are updated after every session. "
+        "Microsoft, Power Automate, Copilot Studio, Microsoft Teams and SharePoint are trademarks of Microsoft Corporation. "
+        "PA45 is a community workshop run by an individual and is not affiliated with Microsoft.")
+w("")
+
 
 write_if_changed(ROOT / "README.md", "\n".join(L))
 
@@ -382,19 +597,26 @@ write_if_changed(ROOT / "README.md", "\n".join(L))
 # ───────── flows/README.md ─────────
 F: list[str] = []
 f = F.append
-f("# flows ― 講座で作ったフローのZIP")
+f("# flows ― 講座で作ったフローのZIP / Flow ZIPs from each session")
+f("")
+f("[English](#english) ｜ 日本語")
 f("")
 para(f, "PA45 の各回で作ったフローの完成品です。Power Automate の「ソリューション」形式なので、展開せずにそのままインポートできます。"
       f"手順つきのダウンロードページは {SITE}/flows/ にあります。")
 f("")
-f("| 回 | テーマ | ZIP | 講座スライド |")
+f("| 回 # | テーマ / Topic | ZIP | 講座スライド / Slides |")
 f("|---:|---|---|:---:|")
 by_vol = {r["vol"]: r for r in sessions}
 for v in sorted(flow_zips, reverse=True):
     r = by_vol.get(v)
     title = session_title(r) if r else md_escape(titles.get(v, {}).get("title", ""))
+    title_en = md_escape(titles.get(v, {}).get("title_en", ""))
+    if title_en:
+        title += f"<br>*{title_en}*"
     zips = "<br>".join(f"[{Path(z).name}]({Path(z).relative_to('flows').as_posix()})" for z in flow_zips[v])
     slide = slide_cell(v)
+    if v in en_vols:
+        slide += " ／ " + link("English", f"{SITE}/slides/vol-{v:02d}/index.en.html")
     f(f"| {v} | {title} | {zips} | {slide} |")
 f("")
 f("- 一覧に無い回は、完成品のZIPをこのフォルダに置いていない回です。手順は各回の講座スライドにあります。")
@@ -404,7 +626,20 @@ f("- ZIPを追加・更新するときは `scripts/sanitize-flow-zip.py` で配�
 f("- `PA45Handson_1_0_0_*.zip` は、複数回のフローを1つのソリューションにまとめた旧版のパックです。")
 f("- フローZIPは [MIT License](../LICENSE) です。改変・再配布・業務での利用ができます。")
 f("")
-f("この README は `scripts/build-readme.py` が生成しています。")
+f("## English")
+f("")
+f(f"The finished flow from each PA45 session. Each ZIP is a Power Automate *solution* package, so import it as is, without unzipping. "
+  f"The download page with import steps is {SITE}/flows/.")
+f("")
+f("- Sessions not in the table have no finished ZIP in this folder; the steps are in that session's slides.")
+f("- After importing, reconnect every action that says it needs a connection, using your own account. Connections belong to the account that created them.")
+f("- Recipients, SharePoint sites, lists, forms and so on are replaced with placeholders (`you@example.com`, `contoso.sharepoint.com`, `Your…`). Change them to your own before running the flow.")
+f("- The flows keep their Japanese names, list names and messages (the ZIP contents are not translated), so they match the screenshots in the guides.")
+f("- New or updated ZIPs are run through `scripts/sanitize-flow-zip.py` first, to hide values from the creator's environment.")
+f("- `PA45Handson_1_0_0_*.zip` are older packs that bundle the flows of several sessions in one solution.")
+f("- Flow ZIPs are under the [MIT License](../LICENSE): you may modify, redistribute and use them at work.")
+f("")
+f("この README は `scripts/build-readme.py` が生成しています。 / This README is generated by `scripts/build-readme.py`.")
 f("")
 write_if_changed(ROOT / "flows/README.md", "\n".join(F))
 
@@ -412,13 +647,16 @@ write_if_changed(ROOT / "flows/README.md", "\n".join(F))
 # ───────── slides/README.md ─────────
 S: list[str] = []
 s = S.append
-s("# slides ― 講座スライド")
+s("# slides ― 講座スライド / Workshop slides")
+s("")
+s("[English](#english) ｜ 日本語")
 s("")
 para(s, "PA45 の各回で使ったスライドです。1回ぶんが1つのHTMLで完結しているので、ブラウザで開けばそのまま手順を追えます。"
       f"回ごとの配布物（スライド・ZIP・アンケート）をまとめた目次は {SITE}/slides/links.html にあります。")
+para(s, "第12回以降のスライドと第22回以降の手順書には英語版（`index.en.html`・`handson.en.html`）があります。")
 s("")
-s("| 回 | 開催日 | テーマ | スライド |")
-s("|---:|---|---|:---:|")
+s("| 回 # | 開催日 Date | テーマ / Topic | スライド Slides | English |")
+s("|---:|---|---|:---:|:---:|")
 for v in sorted(slide_vols, reverse=True):
     r = by_vol.get(v)
     if r:
@@ -428,12 +666,33 @@ for v in sorted(slide_vols, reverse=True):
     else:
         t = titles.get(v, {})
         date, title = fmt_date(t.get("date", "")), md_escape(t.get("title", ""))
-    s(f"| {v} | {date} | {title} | [開く]({SITE}/slides/vol-{v:02d}/) |")
+    title_en = md_escape(titles.get(v, {}).get("title_en", ""))
+    if title_en:
+        title += f"<br>*{title_en}*"
+    en_links = []
+    if v in en_vols:
+        en_links.append(link("Slides", f"{SITE}/slides/vol-{v:02d}/index.en.html"))
+    if v in en_guides:
+        en_links.append(link("Guide", f"{SITE}/slides/vol-{v:02d}/handson.en.html"))
+    s(f"| {v} | {date} | {title} | [開く]({SITE}/slides/vol-{v:02d}/) | {' / '.join(en_links) or '―'} |")
 s("")
 s(f"- `index.html` は技術Tipsスライド（{x_slides}本）の一覧です。元HTMLは `assets/x/html/` にあります。")
 s("- `links.html` は全回の目次です。どちらも `scripts/` のスクリプトで生成しています。")
+s("- 英語版は `scripts/i18n/html_i18n.py` で、日本語版の文字だけを訳して作っています。")
 s("- スライドは [CC BY-NC 4.0](../LICENSE-CONTENT.md) です。出典を書けば、社内勉強会や研修で使えます。販売は不可です。")
 s("")
-s("この README は `scripts/build-readme.py` が生成しています。")
+s("## English")
+s("")
+s("The slides used in each PA45 session. Each session is one self-contained HTML file: open it in a browser and follow the steps. "
+  f"The index of each session's materials (slides, ZIP, survey) is {SITE}/slides/links.html.")
+s("")
+s("- English versions sit next to the Japanese files: `vol-NN/index.en.html` (slides, Session 12 onward) and `vol-NN/handson.en.html` "
+  "(step-by-step hands-on guide, Session 22 onward). Each page has a link to switch between English and 日本語.")
+s("- The screenshots show the Japanese Microsoft 365 UI, so the English pages keep the Japanese on-screen labels and add the English UI name in parentheses.")
+s("- The English pages are built by `scripts/i18n/html_i18n.py`, which translates only the text of the Japanese page, so the layout, images and copy buttons are the same.")
+s(f"- `index.html` is the gallery of tech tip slides ({x_slides}, Japanese); the source HTML is in `assets/x/html/`. `links.html` is the index of all sessions. Both are generated by scripts in `scripts/`.")
+s("- The slides are under [CC BY-NC 4.0](../LICENSE-CONTENT.md): with attribution, you may use them in internal study groups and training. Selling is not allowed.")
+s("")
+s("この README は `scripts/build-readme.py` が生成しています。 / This README is generated by `scripts/build-readme.py`.")
 s("")
 write_if_changed(ROOT / "slides/README.md", "\n".join(S))
