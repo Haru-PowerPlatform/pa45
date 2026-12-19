@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Vol.191-1 動いているフローを直したら戻せない4コマ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/tips-base.css">
+<link rel="stylesheet" href="../vol-180/kit.css">
+<link rel="stylesheet" href="k191.css">
+<style>
+  .stage{gap:9px;}
+  .koma{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;background:#FEF2F2;border:2.5px solid #F0AEAE;border-radius:14px;padding:7px 8px 8px;position:relative;}
+  .koma.ok{background:#ECFDF5;border-color:#7FCEA9;}
+  .kh{flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+  .kh .n{flex:0 0 auto;width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,#EF6A6A,#DC2626);color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .koma.ok .kh .n{background:linear-gradient(180deg,#34D399,#16A34A);}
+  .kh .tm{font-family:'Roboto Mono',monospace;font-size:24px;font-weight:700;color:#1E3A8A;line-height:1;}
+  .kh .dy{font-size:15px;font-weight:900;color:#6B7280;}
+  .kt{flex:0 0 auto;font-size:19px;font-weight:900;color:#1B2A44;line-height:1.28;}
+  .kt b{color:#DC2626;} .koma.ok .kt b{color:#15803D;}
+  .pic{flex:1;min-height:0;position:relative;background:#fff;border:2px solid #DCE3EE;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:7px 8px 0;}
+  .pic .chara{right:-4px;bottom:-4px;}
+  .pic .ac.chg{border:2.2px solid #EA580C;background:#FFF7ED;}
+  .pic .kv{padding-left:4px;}
+  .fact{flex:0 0 auto;background:#fff;border:1.8px solid #F0AEAE;border-radius:9px;padding:5px 8px;font-size:15.5px;font-weight:900;color:#991B1B;line-height:1.34;}
+  .koma.ok .fact{border-color:#7FCEA9;color:#065F46;}
+  .rh{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:900;color:#1B2A44;padding:2px 2px 4px;border-bottom:1.5px solid #E1DFDD;}
+  .rr{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;color:#323130;padding:4px 2px;border-bottom:1px solid #EDEBE9;font-family:'Roboto Mono','Noto Sans JP',monospace;}
+  .rr .pilltag{margin-left:auto;font-family:'Noto Sans JP',sans-serif;}
+  .q{position:absolute;font-family:'Roboto Mono',monospace;font-weight:700;color:#DC2626;z-index:3;}
+  .opened{border:2px solid #DC2626;border-radius:8px;background:#FFF5F5;padding:5px 8px;font-size:15.5px;font-weight:800;color:#1B2A44;line-height:1.45;}
+  .opened .v{font-family:'Roboto Mono',monospace;background:#fff;border:1.5px solid #D1D5DB;border-radius:5px;padding:0 6px;}
+  .ill{margin-top:auto;padding:0 0 5px 0;}
+  .next{margin-top:8px;padding:7px 18px;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script src="../vol-180/kit.js"></script>
+<script>
+const IC=(n,w)=>`<img class="msi" src="${A}icons/${n}" alt="" style="width:${w||24}px;height:${w||24}px">`;
+const mini=(x,y,col)=>`<g transform="translate(${x},${y})" filter="url(#fSh)"><rect x="0" y="0" width="70" height="56" rx="7" fill="#fff" stroke="${col}" stroke-width="2"/><rect x="0" y="0" width="70" height="13" rx="6" fill="${col}"/><rect x="8" y="20" width="54" height="10" rx="3" fill="#DBEAFE"/><path d="M35 30v5" stroke="#94A3B8" stroke-width="2.2"/><rect x="8" y="35" width="54" height="10" rx="3" fill="#DBEAFE"/></g>`;
+const env=(x,y)=>`<g transform="translate(${x},${y})" filter="url(#fSh)"><rect x="0" y="0" width="50" height="34" rx="4" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M0 3l25 17 25-17" fill="none" stroke="#475569" stroke-width="2"/><circle cx="46" cy="2" r="10" fill="url(#gRed)" stroke="#fff" stroke-width="2"/><path d="M42 -2l8 8M50 -2l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`;
+const ar2=(x,y,col)=>`<path d="M${x} ${y}h18M${x+11} ${y-8}l9 8-9 8" stroke="${col}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const chipS=(x,t,fill,ink,w)=>`<g filter="url(#fSh)"><rect x="${x}" y="22" width="${w}" height="34" rx="8" fill="${fill}" stroke="${ink}" stroke-width="1.8"/><text x="${x+w/2}" y="45" text-anchor="middle" font-size="16" font-weight="900" fill="${ink}">${t}</text></g>`;
+const ILL=[
+ SV(196,96,`<g filter="url(#fSh)"><rect x="2" y="20" width="62" height="36" rx="7" fill="url(#gBlue)" stroke="#1E3A8A" stroke-width="1.5"/><text x="33" y="44" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">保存</text></g>${ar2(72,38,'#DC2626')}${mini(100,8,'#16A34A')}<g filter="url(#fSh)"><circle cx="168" cy="12" r="11" fill="url(#gGreen)" stroke="#fff" stroke-width="2"/><path d="M164 6l10 6-10 6z" fill="#fff"/></g><text x="98" y="88" text-anchor="middle" font-size="14.5" font-weight="900" fill="#991B1B">動いているフローに反映</text>`),
+ SV(196,96,`${env(6,14)}${env(68,14)}${env(130,14)}<text x="96" y="80" text-anchor="middle" font-size="15.5" font-weight="900" fill="#991B1B">承認の依頼 3件</text>`),
+ SV(196,96,`<g opacity=".55">${mini(8,8,'#94A3B8')}</g><rect x="4" y="4" width="78" height="64" rx="9" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="7 5"/><text x="43" y="50" text-anchor="middle" font-size="34" font-weight="900" fill="#DC2626" font-family="Roboto Mono">?</text><text x="140" y="32" text-anchor="middle" font-size="15.5" font-weight="900" fill="#991B1B">直す前の版</text><text x="140" y="54" text-anchor="middle" font-size="15.5" font-weight="900" fill="#991B1B">見られない</text>`),
+ SV(196,96,`${chipS(0,'復元','#0F6CBD','#fff',54)}${ar2(57,39,'#16A34A')}${chipS(80,'下書き','#FFF4CE','#8A5A00',62)}${ar2(144,39,'#16A34A')}<g filter="url(#fSh)"><rect x="166" y="22" width="30" height="34" rx="8" fill="url(#gGreen)"/><path d="M176 31l12 8-12 8z" fill="#fff"/></g><text x="98" y="82" text-anchor="middle" font-size="15.5" font-weight="900" fill="#065F46">公開すると動く</text>`)
+];
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">Vol.191-1</div>
+    <img class="vol-logo" src="${A}icons/pa_logo.png" alt="">
+    <div class="title-text">動いているフローを直す前に、<br><span class="hl">前の中身へ戻せるようにしておく</span></div>
+    <img class="title-chara" src="${A}chara/chara_trouble.png" alt="">
+  </div>
+  <div class="concl">
+    <div class="chip">${svgw(P.bulb,2.2)}</div>
+    <div class="txt">ソリューションに入れたフローには、<b>保存・公開した版の履歴</b>が残ります。<br>直したあとに止まっても、<b>前の版を選んで復元</b>できます</div>
+  </div>
+  <div class="stage">
+    <div class="koma">
+      <div class="kh"><span class="n">1</span><span class="tm">16:00</span><span class="dy">12月17日（木）</span></div>
+      <div class="kt">承認に回す金額の条件を<br><b>直して保存した</b></div>
+      <div class="pic">
+        <div class="ac">${MS('forms.svg',24)}新しい応答が送信されるとき</div>
+        <div class="ac chg">${IC('pa_condition.png',24)}条件<span class="pilltag ng" style="margin-left:auto">直した</span></div>
+        <div class="kv"><span class="k">金額</span><s style="color:#6B7280">50000</s> → <b>100000</b></div>
+        <div class="ac">${MS('outlook.svg',24)}メールの送信 (V2)</div>
+        <div class="ill">${ILL[0]}</div>
+        ${CH('laptop',104)}
+      </div>
+      <div class="fact">保存した時点で、<br>動いている中身が置き換わる</div>
+    </div>
+    <div class="koma">
+      <div class="kh"><span class="n">2</span><span class="tm">9:00</span><span class="dy">12月18日（金）</span></div>
+      <div class="kt">朝の申請が3件、<br><b>上司に届いていない</b></div>
+      <div class="pic">
+        <div class="rh">${PA(22)}28 日間の実行履歴<span class="repro">再現</span></div>
+        <div class="rr">12/18 8:52<span class="pilltag ng">失敗</span></div>
+        <div class="rr">12/18 8:31<span class="pilltag ng">失敗</span></div>
+        <div class="rr">12/18 8:05<span class="pilltag ng">失敗</span></div>
+        <div class="rr">12/17 15:10<span class="pilltag ok">成功</span></div>
+        <div class="ill">${ILL[1]}</div>
+        ${CH('surprise',104)}
+      </div>
+      <div class="fact">直した翌朝から、<br>実行履歴に失敗が並ぶ</div>
+    </div>
+    <div class="koma">
+      <div class="kh"><span class="n">3</span><span class="tm">9:20</span><span class="dy">編集を開く</span></div>
+      <div class="kt">直す前の書き方を<br><b>確かめる場所がない</b></div>
+      <div class="pic">
+        <div class="ac chg">${IC('pa_condition.png',24)}条件</div>
+        <div class="opened">
+          <div>いまの値 <span class="v">100000</span></div>
+          <div>直す前の値 <span class="v" style="color:#DC2626">？</span></div>
+          <div style="color:#991B1B">ほかに触った欄も<br>覚えていない</div>
+        </div>
+        <div class="ill">${ILL[2]}</div>
+        ${CH('think',104)}
+      </div>
+      <div class="fact">バージョン履歴が残るのは、<br>ソリューション対応のフロー</div>
+    </div>
+    <div class="koma ok">
+      <div class="kh"><span class="n">4</span><span class="dy" style="font-size:16.5px;color:#065F46">ソリューションに入れてあれば</span></div>
+      <div class="kt">12月11日の版を選んで<br><b>復元できる</b></div>
+      <div class="pic">
+        <div class="rh">バージョン履歴<span class="repro">再現</span></div>
+        <div class="vc"><div class="t">12/17 16:02</div><div class="tags"><span class="st new">最新バージョン</span><span class="st pub">公開済み</span></div></div>
+        <div class="vc sel"><div class="t">12/11 10:15</div><div class="tags"><span class="st old">過去に公開済み</span><span class="btn pri" style="padding:1px 12px">復元</span></div></div>
+        <div class="ill">${ILL[3]}</div>
+        ${CH('smile',104)}
+      </div>
+      <div class="fact">復元 → 公開で、<br>直す前の中身で動く</div>
+    </div>
+  </div>
+  <div class="next"><span class="na">${svgw(P.arrow,2.6)}</span><span>復元の画面は<b>2枚目</b>、履歴を残す準備は<b>3枚目</b>、戻す手段4つの早見表は<b>4枚目</b>へ</span></div>
+  <div class="src">出典：Microsoft Learn「ソリューション対応クラウド フローの下書きとバージョン管理」「クラウド フロー デザイナーを探索する」／人名・フロー名・金額・日時は架空、画面は説明用の再現（実画面は未確認）</div>
+`;
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Vol.191-2 バージョン履歴から前の版を復元する画面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/tips-base.css">
+<link rel="stylesheet" href="../vol-180/kit.css">
+<link rel="stylesheet" href="../vol-191/k191.css">
+<style>
+  .stage{gap:12px;}
+  .win{flex:2.05;min-width:0;display:flex;flex-direction:column;background:#FAF9F8;border:2.5px solid #C7D6EE;border-radius:13px;overflow:hidden;box-shadow:0 4px 12px rgba(20,40,90,.16);}
+  .wt{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#F3F2F1;border-bottom:1.5px solid #E1DFDD;font-size:18px;font-weight:900;color:#1B2A44;}
+  .cmd .btn{position:relative;}
+  .cmd .num{position:static;width:26px;height:26px;font-size:15.5px;margin:-2px 0 -2px -3px;}
+  .wm{flex:1;min-height:0;display:flex;}
+  .cv{flex:1;min-width:0;padding:8px 12px 0;display:flex;flex-direction:column;position:relative;}
+  .ban{flex:0 0 auto;background:#EBF3FC;border:1.5px solid #9CC2EE;border-radius:7px;padding:4px 10px;font-size:15.5px;font-weight:900;color:#0F4A85;margin-bottom:8px;}
+  .cv .ac{width:392px;font-size:17px;padding:8px 10px;}
+  .cv .vl{margin:0 0 0 195px;height:11px;}
+  .cv .ac.old{border:2.2px solid #16A34A;background:#F0FDF4;}
+  .cv .kv{margin:5px 0 4px 12px;font-size:17px;}
+  .cv .kv b{color:#15803D;}
+  .cv .chara{right:0;bottom:46px;}
+  .say{position:absolute;right:8px;top:54px;white-space:nowrap;background:#F0FDF4;border:2px solid #16A34A;border-radius:10px;padding:5px 8px;font-size:15.5px;font-weight:900;color:#065F46;line-height:1.34;}
+  .foot{position:absolute;left:12px;right:12px;bottom:8px;display:flex;align-items:center;gap:9px;background:#FFF7ED;border:2px solid #FDBA74;border-radius:9px;padding:4px 10px;font-size:16px;font-weight:900;color:#9A3412;}
+  .pn{flex:0 0 268px;background:#fff;border-left:1.5px solid #D1D1D1;box-shadow:-5px 0 12px rgba(0,0,0,.1);padding:8px 11px;display:flex;flex-direction:column;gap:5px;}
+  .pt{font-size:18.5px;font-weight:900;color:#242424;}
+  .vc{position:relative;}
+  .vc .num{position:absolute;left:-16px;top:-12px;z-index:3;}
+  .rst{position:relative;align-self:flex-start;}
+  .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+  .ct{flex:1;min-height:0;border-radius:12px;padding:6px 11px 7px;display:flex;flex-direction:column;justify-content:space-between;background:#EFF6FF;border:2.5px solid #A9C6F5;}
+  .ct.w{background:#FFF7ED;border-color:#FDBA74;}
+  .ct h3{font-size:19.5px;font-weight:900;color:#1E3A8A;line-height:1.2;} .ct.w h3{color:#9A3412;}
+  .ct p{font-size:16px;font-weight:800;line-height:1.34;color:#1B2A44;} .ct p b{color:#C2410C;}
+  .ct svg{align-self:center;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script src="../vol-180/kit.js"></script>
+<script>
+const IC=(n,w)=>`<img class="msi" src="${A}icons/${n}" alt="" style="width:${w||24}px;height:${w||24}px">`;
+const cal=(x,lab,num,unit,col)=>`<g transform="translate(${x},4)" filter="url(#fSh)"><rect x="0" y="6" width="128" height="78" rx="9" fill="#fff" stroke="${col}" stroke-width="2.2"/><path d="M0 15a9 9 0 0 1 9-9h110a9 9 0 0 1 9 9v13H0z" fill="${col}"/><rect x="26" y="0" width="7" height="15" rx="3" fill="#475569"/><rect x="95" y="0" width="7" height="15" rx="3" fill="#475569"/><text x="64" y="24" text-anchor="middle" font-size="14.5" font-weight="900" fill="#fff">${lab}</text><text x="${num.length>1?44:54}" y="70" text-anchor="middle" font-size="40" font-weight="900" fill="${col}">${num}</text><text x="${num.length>1?82:78}" y="70" font-size="17" font-weight="900" fill="#1B2A44">${unit}</text></g>`;
+const tab=(x,t,col)=>`<g transform="translate(${x},6)" filter="url(#fSh)"><rect x="0" y="14" width="140" height="66" rx="7" fill="#fff" stroke="#64748B" stroke-width="2"/><path d="M8 14v-8a6 6 0 0 1 6-6h62a6 6 0 0 1 6 6v8z" fill="${col}"/><text x="45" y="12" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">${t}</text><rect x="14" y="26" width="112" height="12" rx="4" fill="#DBEAFE"/><path d="M70 38v6" stroke="#94A3B8" stroke-width="2.5"/><rect x="14" y="44" width="112" height="12" rx="4" fill="${col}" opacity=".35"/><path d="M70 56v6" stroke="#94A3B8" stroke-width="2.5"/><rect x="14" y="62" width="112" height="12" rx="4" fill="#DBEAFE"/></g>`;
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">Vol.191-2</div>
+    <img class="vol-logo" src="${A}icons/pa_logo.png" alt="">
+    <div class="title-text">前の版に戻す操作は、デザイナーの<br><span class="hl">「バージョン履歴」→「復元」</span></div>
+    <img class="title-chara" src="${A}chara/chara_point.png" alt="">
+  </div>
+  <div class="concl">
+    <div class="chip">${svgw(P.bulb,2.2)}</div>
+    <div class="txt">前の版を選ぶと、<b>そのときの中身がデザイナーに表示</b>されます。<br>確かめてから「復元」。復元した版は<b>最新の下書き</b>になります</div>
+  </div>
+  <div class="stage">
+    <div class="win">
+      <div class="wt">${PA(26)}見積依頼の受付<span class="st pub">公開</span><span class="repro">画面は説明用の再現</span></div>
+      <div class="cmd">
+        <span class="btn">元に戻す</span><span class="btn">やり直し</span><span class="btn">下書きを保存</span>
+        <span class="btn pri"><span class="num">4</span>公開</span>
+        <span class="btn hot" style="margin-left:14px"><span class="num">1</span>バージョン履歴</span>
+        <span class="btn" style="margin-left:14px">テスト</span>
+      </div>
+      <div class="wm">
+        <div class="cv">
+          <div class="ban">12月11日 10:15 の版を表示中</div>
+          <div class="ac">${MS('forms.svg',26)}新しい応答が送信されるとき</div><div class="vl"></div>
+          <div class="ac old">${IC('pa_condition.png',26)}条件</div>
+          <div class="kv"><span class="k">金額</span>次の値以上 <b>50000</b><span class="pilltag ok">直す前の値</span></div>
+          <div class="vl"></div>
+          <div class="ac">${IC('icon_check_green.png',26)}開始して承認を待機</div><div class="vl"></div>
+          <div class="ac">${MS('outlook.svg',26)}メールの送信 (V2)</div>
+          <div class="say">直す前の値を<br>ここで確かめる</div>
+          ${CH('laptop',124)}
+          <div class="foot"><span class="num">4</span>復元した版を「公開」すると、この中身で動く</div>
+        </div>
+        <div class="pn">
+          <div class="pt">バージョン履歴</div>
+          <div class="vg">12月17日</div>
+          <div class="vc"><div class="t">16:02</div><div class="tags"><span class="st new">最新バージョン</span><span class="st pub">公開済み</span></div></div>
+          <div class="vg">12月11日</div>
+          <div class="vc sel"><span class="num">2</span><div class="t">10:15</div><div class="tags"><span class="st old">過去に公開済み</span></div></div>
+          <span class="btn pri rst" style="font-size:16.5px;padding:3px 22px;margin:2px 0 2px 20px">復元<span class="num" style="position:absolute;right:-38px;top:-1px">3</span></span>
+          <div class="vg">11月27日</div>
+          <div class="vc"><div class="t">13:30</div><div class="tags"><span class="st old">過去に公開済み</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="rt">
+      <div class="ct w"><h3>履歴が残る期間</h3>${SV(290,92,cal(8,'下書き','6','か月','#D97706')+cal(152,'公開した版','12','か月','#2563EB'))}<p>期限を過ぎた版は、<b>一覧から消える</b></p></div>
+      <div class="ct"><h3>版どうしの見比べ方</h3>${SV(310,92,tab(4,'12/11','#16A34A')+tab(166,'12/17','#EA580C'))}<p>並べて比較する機能はない。<br><b>別のタブ</b>で開いて見比べる</p></div>
+      <div class="ct"><h3>版の見分け方</h3>${SV(300,58,`<g filter="url(#fSh)"><rect x="6" y="6" width="130" height="46" rx="8" fill="#fff" stroke="#2563EB" stroke-width="2.2"/><circle cx="30" cy="29" r="13" fill="url(#gBlue)"/><path d="M30 21v9l6 3" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/><text x="88" y="35" text-anchor="middle" font-size="17" font-weight="900" fill="#1E3A8A" font-family="Roboto Mono">10:15</text></g><g filter="url(#fSh)" opacity=".9"><rect x="164" y="6" width="130" height="46" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2.2" stroke-dasharray="6 5"/><text x="229" y="35" text-anchor="middle" font-size="16" font-weight="900" fill="#6B7280">メモ欄なし</text></g>`)}<p>版に<b>メモやタイトルは付けられない</b>。<br>区別に使えるのは日時</p></div>
+    </div>
+  </div>
+  <div class="warnbar">
+    <span class="na" style="width:30px;height:30px;color:#C2410C">${svgw(P.warn,2.4)}</span>
+    <span class="wl">使う前に確認</span>
+    <span class="ws"><span>使えるのは<b>ソリューション対応のフロー</b>を<b>新しいデザイナー</b>で開いたとき</span><span>共同所有者も、全員分の履歴を見られる</span></span>
+  </div>
+  <div class="src">出典：Microsoft Learn「ソリューション対応クラウド フローの下書きとバージョン管理」／フロー名・金額・日時は架空、画面は説明用の再現（ボタンの並びは実画面と異なることがある）</div>
+`;
+</script>
+</body>
+</html>
