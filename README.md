@@ -55,7 +55,7 @@ PA45 は、そのサイトで毎週開いている講座の名前です。
 | 役立ち度スコア（全回平均） | 92.2% |
 | 録画を公開した回 | 30回 |
 | 公開しているフローZIP | 31本 |
-| 技術Tipsスライド | 188本 |
+| 技術Tipsスライド | 189本 |
 
 - 参加者数は connpass の参加者数、スコアは各回のアンケートから集計しています（`data/insights.json`）。
 - 理解度スコア＝5択（とても理解できた100／理解できた75／普通50／少し難しかった25／難しかった0）の回答数による加重平均。
@@ -325,7 +325,7 @@ From Session 1 (Mar 6, 2026) to Session 36 (Nov 19, 2026).
 | Usefulness score (average of all sessions) | 92.2% |
 | Sessions with a published recording | 30 |
 | Published flow ZIPs | 31 |
-| Tech tip slides | 188 |
+| Tech tip slides | 189 |
 
 - Attendees are the connpass attendee counts; scores come from each session's survey (`data/insights.json`).
 - Understanding score = weighted average of a 5-point answer (understood very well 100 / understood 75 / neutral 50 / a little difficult 25 / difficult 0).
