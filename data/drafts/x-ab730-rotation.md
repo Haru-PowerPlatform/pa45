@@ -10,7 +10,8 @@ M365 Copilot の資格 AB-730 の勉強会の投稿。PA45 の回番号・累計
 見出しに【公開前】が付いている回は connpass がまだ下書き。URL は下書きのイベント番号のままで、はるが公開するまで開けない。公開したら【公開前】を外す。
 第4回（411378）は 12/7 時点で公開済み（申込88名）。
 2026-12-07 はる：12/24・12/31・1/7 は年末年始で休み。第5回＝1/14、第6回＝1/21、第7回＝1/28 に後ろへずらした。
-1/28 は keitaro GAS LAB の登壇と重なるので、第7回は 2/4（はる 2026-12-07）。
+1/28 は keitaro GAS LAB の登壇と重なるので空ける。
+2026-12-17 第4回を体調不良で中止。内容を1回ずつ後ろへ：第4回＝1/14（411379）、第5回＝1/21（411380）、第6回＝2/4（414217）、第7回＝2/18（417717・はる 2026-12-31）。
 
 | # | 切り口 | リンク先 | OGP |
 |---|---|---|---|
@@ -22,18 +23,18 @@ M365 Copilot の資格 AB-730 の勉強会の投稿。PA45 の回番号・累計
 | 6 | 第3回 内容紹介 | connpass 414219 | connpass |
 | 7 | 第3回 こんな方に | connpass 414219 | connpass |
 | 8 | 第3回 前回の声から | connpass 414219 | connpass |
-| 9 | 第4回 内容紹介 | connpass 411378 | connpass |
-| 10 | 第4回 こんな方に | connpass 411378 | connpass |
-| 11 | 第4回 途中からの参加 | connpass 411378 | connpass |
-| 12 | 第5回 内容紹介 | connpass 411379 | connpass |
-| 13 | 第5回 こんな方に | connpass 411379 | connpass |
-| 14 | 第5回 年明けの再開 | connpass 411379 | connpass |
-| 15 | 第6回 内容紹介 | connpass 411380 | connpass |
-| 16 | 第6回 こんな方に | connpass 411380 | connpass |
-| 17 | 第6回 演習の形 | connpass 411380 | connpass |
-| 18 | 第7回 内容紹介 | connpass 414217 | connpass |
-| 19 | 第7回 こんな方に | connpass 414217 | connpass |
-| 20 | 第7回 総復習 | connpass 414217 | connpass |
+| 9 | 第4回 内容紹介 | connpass 411379 | connpass |
+| 10 | 第4回 こんな方に | connpass 411379 | connpass |
+| 11 | 第4回 中止した回の開催 | connpass 411379 | connpass |
+| 12 | 第5回 内容紹介 | connpass 411380 | connpass |
+| 13 | 第5回 こんな方に | connpass 411380 | connpass |
+| 14 | 第5回 途中からの参加 | connpass 411380 | connpass |
+| 15 | 第6回 内容紹介 | connpass 414217 | connpass |
+| 16 | 第6回 こんな方に | connpass 414217 | connpass |
+| 17 | 第6回 演習の形 | connpass 414217 | connpass |
+| 18 | 第7回 内容紹介 | connpass 417717 | connpass |
+| 19 | 第7回 こんな方に | connpass 417717 | connpass |
+| 20 | 第7回 総復習 | connpass 417717 | connpass |
 
 ---
 
@@ -145,14 +146,14 @@ https://powerautomate-create.connpass.com/event/414219/
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-第4回は12/17（木）20:15〜21:00。テーマはプロンプトとチャットの管理です。
+第4回は1/14（木）20:15〜21:00。テーマはプロンプトとチャットの管理です。
 
 ・頼み方（モデルの選択・参照するリソース）
 ・プロンプトの保存・スケジュール・共有
 ・Copilot のメモリと指示
 ・チャットの整理とノートブック
 
-https://powerautomate-create.connpass.com/event/411378/
+https://powerautomate-create.connpass.com/event/411379/
 ```
 
 ## 10. 第4回 こんな方に
@@ -161,33 +162,33 @@ https://powerautomate-create.connpass.com/event/411378/
 
 よく使うプロンプトを毎回打ち直している方、チャットが増えて探せなくなっている方に向けた回です。
 
-第4回はプロンプトとチャットの管理。12/17（木）20:15〜21:00・オンライン・無料。
+第4回はプロンプトとチャットの管理。1/14（木）20:15〜21:00・オンライン・無料。
 
-https://powerautomate-create.connpass.com/event/411378/
+https://powerautomate-create.connpass.com/event/411379/
 ```
 
-## 11. 第4回 途中からの参加
+## 11. 第4回 中止した回の開催
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-全7回の勉強会ですが、各回で完結する作りにしています。前の回に出ていない方も参加できます。
+12/17に中止した第4回を、1/14（木）20:15〜21:00 に行います。テーマはプロンプトとチャットの管理です。
 
-第4回は12/17（木）20:15〜21:00、プロンプトとチャットの管理です。カメラ・マイクはオフのままで参加できます。
+各回で完結するので、前の回に出ていない方も参加できます。カメラ・マイクはオフのままで大丈夫です。
 
-https://powerautomate-create.connpass.com/event/411378/
+https://powerautomate-create.connpass.com/event/411379/
 ```
 
 ## 12. 第5回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-第5回は1/14（木）20:15〜21:00。テーマは文書づくりと、アプリをまたぐ分析です。
+第5回は1/21（木）20:15〜21:00。テーマは文書づくりと、アプリをまたぐ分析です。
 
 ・Word・Excel・PowerPoint をまたいで作る
 ・コネクタで Microsoft 365 の外のデータにつなぐ
 ・Work IQ から分析情報を引き出す
 
-https://powerautomate-create.connpass.com/event/411379/
+https://powerautomate-create.connpass.com/event/411380/
 ```
 
 ## 13. 第5回 こんな方に
@@ -196,34 +197,34 @@ https://powerautomate-create.connpass.com/event/411379/
 
 Word・Excel・PowerPoint をまたいで、Copilot で資料づくりや分析をしたい方に向けた回です。
 
-第5回は1/14（木）20:15〜21:00・オンライン・無料。
+第5回は1/21（木）20:15〜21:00・オンライン・無料。
 
-https://powerautomate-create.connpass.com/event/411379/
+https://powerautomate-create.connpass.com/event/411380/
 ```
 
-## 14. 第5回 年明けの再開
+## 14. 第5回 途中からの参加
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-12/24・12/31・1/7 は年末年始で休みにして、1/14（木）から再開します。第5回は文書づくりと、アプリをまたぐ分析です。
+全7回の勉強会ですが、各回で完結する作りにしています。前の回に出ていない方も参加できます。
 
-前の回に出ていない方も参加できます。20:15〜21:00・オンライン・無料。
+第5回は1/21（木）20:15〜21:00、文書づくりと、アプリをまたぐ分析です。
 
-https://powerautomate-create.connpass.com/event/411379/
+https://powerautomate-create.connpass.com/event/411380/
 ```
 
 ## 15. 第6回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-第6回は1/21（木）20:15〜21:00。テーマは会議と共同作業です。
+第6回は2/4（木）20:15〜21:00。テーマは会議と共同作業です。
 
 ・会議の準備
 ・ファシリテーター エージェント
 ・リアルタイムのキャッチアップと要約
 ・Copilot ページでの共同作業
 
-https://powerautomate-create.connpass.com/event/411380/
+https://powerautomate-create.connpass.com/event/414217/
 ```
 
 ## 16. 第6回 こんな方に
@@ -232,9 +233,9 @@ https://powerautomate-create.connpass.com/event/411380/
 
 Teams の会議や共同作業で Copilot を使いこなしたい方に向けた回です。会議の準備から、終わったあとの要約までを扱います。
 
-第6回は1/21（木）20:15〜21:00・オンライン・無料。
+第6回は2/4（木）20:15〜21:00・オンライン・無料。
 
-https://powerautomate-create.connpass.com/event/411380/
+https://powerautomate-create.connpass.com/event/414217/
 ```
 
 ## 17. 第6回 演習の形
@@ -243,22 +244,22 @@ https://powerautomate-create.connpass.com/event/411380/
 
 各パートの最後に、本番に近い書き方のオリジナル演習と、実際の画面での解説を入れています。問題と図はオリジナルで、公式の練習問題は扱いません。
 
-第6回は1/21（木）20:15〜21:00、会議と共同作業です。
+第6回は2/4（木）20:15〜21:00、会議と共同作業です。
 
-https://powerautomate-create.connpass.com/event/411380/
+https://powerautomate-create.connpass.com/event/414217/
 ```
 
 ## 18. 第7回 内容紹介
 ```
 【#M365Copilot 資格 AB-730 の勉強会】
 
-第7回は2/4（木）20:15〜21:00。テーマはエージェントと Copilot Cowork、全7回の総復習です。
+第7回は2/18（木）20:15〜21:00。テーマはエージェントと Copilot Cowork、全7回の総復習です。
 
 ・既製のエージェントを選ぶ
 ・Copilot Cowork とスキル
 ・Cowork の安全面と、進み具合の確かめ方
 
-https://powerautomate-create.connpass.com/event/414217/
+https://powerautomate-create.connpass.com/event/417717/
 ```
 
 ## 19. 第7回 こんな方に
@@ -267,9 +268,9 @@ https://powerautomate-create.connpass.com/event/414217/
 
 エージェントや Copilot Cowork の使いどころを知りたい方に向けた回です。
 
-第7回は2/4（木）20:15〜21:00・オンライン・無料。
+第7回は2/18（木）20:15〜21:00・オンライン・無料。
 
-https://powerautomate-create.connpass.com/event/414217/
+https://powerautomate-create.connpass.com/event/417717/
 ```
 
 ## 20. 第7回 総復習
@@ -278,7 +279,7 @@ https://powerautomate-create.connpass.com/event/414217/
 
 第7回が最終回です。後半で、全7回の範囲を通して復習します。
 
-受験の前に範囲をひととおり見直したい方は、この回だけの参加もできます。2/4（木）20:15〜21:00・オンライン・無料。
+受験の前に範囲をひととおり見直したい方は、この回だけの参加もできます。2/18（木）20:15〜21:00・オンライン・無料。
 
-https://powerautomate-create.connpass.com/event/414217/
+https://powerautomate-create.connpass.com/event/417717/
 ```
