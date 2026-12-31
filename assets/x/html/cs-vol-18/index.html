@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>コパスタ Vol.18-1 前任者の資料を読ませた引き継ぎ係のAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/cs-base.css">
+<style>
+  /* 紙芝居3コマ（右のコマを主役に大きく） */
+  .body{gap:12px;}
+  .koma{min-height:0;display:flex;flex-direction:column;border-radius:14px;padding:10px 13px 11px;
+    box-shadow:0 6px 14px rgba(0,0,0,.12);position:relative;}
+  .k1{flex:1;background:#F8FAFC;border:2px solid #CBD5E1;}
+  .k2{flex:1;background:var(--red-bg);border:2px solid var(--red-line);}
+  .k3{flex:1.55;background:var(--cs-bg);border:2.5px solid var(--cs);}
+  .kh{flex:0 0 auto;display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+  .kn{flex:0 0 32px;height:32px;border-radius:50%;color:#fff;font-weight:900;font-size:18px;display:flex;
+    align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25);}
+  .k1 .kn{background:#475569;} .k2 .kn{background:var(--red);} .k3 .kn{background:var(--cs);}
+  .kt{font-weight:900;font-size:21px;color:var(--navy);line-height:1.2;}
+  .kt small{display:block;font-size:14px;font-weight:700;color:var(--weak);}
+  .scene{flex:1;min-height:0;position:relative;}
+  .scene svg{width:100%;height:100%;display:block;}
+  .kcap{flex:0 0 auto;font-weight:700;font-size:15.5px;color:#374151;line-height:1.42;border-top:1.5px dashed #CBD5E1;padding-top:7px;}
+  .kcap b{color:var(--red-dark);}
+  .k3 .kcap b{color:var(--cs-dark);}
+  .darkband .nf{padding-bottom:13px;}
+  .darkband .nf .label{margin-bottom:4px;}
+  .arrow{position:absolute;top:44%;right:-21px;z-index:20;width:30px;height:30px;border-radius:50%;background:#fff;
+    border:2px solid #94A3B8;color:#475569;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;}
+  .k2 .arrow{border-color:var(--cs);color:var(--cs);}
+  /* 3コマ目：Teams チャット */
+  .tchat{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--segline);
+    border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.14);}
+  .tchat .th{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:6px 11px;background:#F5F5F5;border-bottom:1px solid #E1DFDD;}
+  .tav{flex:0 0 32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff;
+    font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans JP",sans-serif;}
+  .th .nm{font-size:16px;font-weight:700;}
+  .th .nm small{display:block;font-size:12.5px;font-weight:600;color:#616161;}
+  .th .tm{margin-left:auto;font-size:13px;font-weight:700;color:#5B5FC7;background:#E8EBFA;border-radius:6px;padding:2px 8px;}
+  .tb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:7px;padding:8px 11px;background:#FAFAFA;}
+  .uq{align-self:flex-end;max-width:84%;background:#E8EBFA;border-radius:10px 10px 3px 10px;padding:7px 12px;
+    font-size:15.5px;font-weight:600;line-height:1.4;}
+  .uq .who{display:block;font-size:12.5px;font-weight:700;color:#616161;}
+  .a{align-self:flex-start;max-width:96%;background:#fff;border:1px solid #E1DFDD;border-radius:10px 10px 10px 3px;
+    padding:8px 12px;font-size:15.5px;font-weight:600;line-height:1.45;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .a mark{background:linear-gradient(transparent 55%,#FDE68A 55%);color:inherit;font-weight:800;}
+  .refs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .ref{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#424242;background:#F5F5F5;
+    border:1px solid #E1DFDD;border-radius:6px;padding:2px 7px;}
+  .ref i{font-style:normal;width:18px;height:18px;border-radius:4px;color:#fff;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;}
+  .ref .w{background:#185ABD;} .ref .x{background:#107C41;}
+  .ref .n{width:16px;height:16px;border-radius:50%;background:var(--cs);font-size:10.5px;}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const A="../../pptx/_assets/";
+
+/* 1コマ目：空いた机と、渡されたままの資料フォルダ */
+const S1=`<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6B48A"/><stop offset="1" stop-color="#B48A5C"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="chair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748B"/><stop offset="1" stop-color="#334155"/></linearGradient>
+  </defs>
+  <!-- 椅子（誰も座っていない） -->
+  <rect x="40" y="36" width="80" height="86" rx="14" fill="url(#chair)"/>
+  <rect x="48" y="120" width="64" height="14" rx="5" fill="#475569"/>
+  <!-- 机 -->
+  <rect x="10" y="132" width="280" height="20" rx="4" fill="url(#desk)"/>
+  <rect x="22" y="152" width="12" height="70" fill="#9A7448"/><rect x="266" y="152" width="12" height="70" fill="#9A7448"/>
+  <!-- 机の上：花束と名札 -->
+  <rect x="38" y="104" width="64" height="26" rx="4" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="70" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#475569" font-family="Noto Sans JP">佐々木</text>
+  <!-- 資料フォルダの山 -->
+  <g transform="translate(150,56)">
+    <rect x="0" y="54" width="120" height="22" rx="3" fill="url(#fold)" stroke="#B45309" stroke-width="1.5"/>
+    <rect x="6" y="34" width="112" height="22" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+    <rect x="-2" y="14" width="118" height="22" rx="3" fill="url(#fold)" stroke="#B45309" stroke-width="1.5"/>
+    <text x="58" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#78350F" font-family="Noto Sans JP">手順書 v3</text>
+    <text x="62" y="50" text-anchor="middle" font-size="12.5" font-weight="800" fill="#78350F" font-family="Noto Sans JP">過去の例外対応</text>
+    <text x="57" y="30" text-anchor="middle" font-size="12.5" font-weight="800" fill="#78350F" font-family="Noto Sans JP">取引先メモ</text>
+    <!-- 付箋 -->
+    <g transform="rotate(-6 60 -10)">
+      <rect x="18" y="-30" width="96" height="36" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.2"/>
+      <text x="66" y="-14" text-anchor="middle" font-size="12" font-weight="800" fill="#713F12" font-family="Noto Sans JP">あとは資料を</text>
+      <text x="66" y="1" text-anchor="middle" font-size="12" font-weight="800" fill="#713F12" font-family="Noto Sans JP">見てください</text>
+    </g>
+  </g>
+  <!-- 床 -->
+  <rect x="0" y="222" width="300" height="4" rx="2" fill="#CBD5E1"/>
+  <text x="150" y="246" text-anchor="middle" font-size="14" font-weight="800" fill="#64748B" font-family="Noto Sans JP">退職の日</text>
+</svg>`;
+
+/* 2コマ目：誰も資料を開かず、質問だけが飛び交う */
+const S2=`<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="fold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+  </defs>
+  <!-- 埃をかぶった資料フォルダ（開かれていない） -->
+  <g transform="translate(16,150)">
+    <rect x="0" y="22" width="108" height="20" rx="3" fill="url(#fold2)" stroke="#B45309" stroke-width="1.5" opacity=".75"/>
+    <rect x="4" y="4" width="104" height="20" rx="3" fill="url(#fold2)" stroke="#B45309" stroke-width="1.5" opacity=".75"/>
+    <path d="M6 4 q20 -10 40 0 t40 0 t26 0" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="3 4"/>
+    <text x="70" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6B7280" font-family="Noto Sans JP">共有フォルダで未読のまま</text>
+  </g>
+  <!-- 吹き出し（質問が飛び交う） -->
+  <g font-family="Noto Sans JP" font-weight="800">
+    <rect x="8" y="8" width="176" height="40" rx="12" fill="#fff" stroke="#F0AEAE" stroke-width="2"/>
+    <path d="M40 48 l8 12 l6 -12z" fill="#fff" stroke="#F0AEAE" stroke-width="2"/><rect x="38" y="44" width="20" height="5" fill="#fff"/>
+    <text x="96" y="33" text-anchor="middle" font-size="14.5" fill="#991B1B">この請求の例外って…？</text>
+    <rect x="114" y="66" width="180" height="40" rx="12" fill="#fff" stroke="#F0AEAE" stroke-width="2"/>
+    <path d="M250 106 l8 12 l6 -12z" fill="#fff" stroke="#F0AEAE" stroke-width="2"/><rect x="248" y="102" width="20" height="5" fill="#fff"/>
+    <text x="204" y="91" text-anchor="middle" font-size="14.5" fill="#991B1B">去年はどうしてた？</text>
+    <rect x="150" y="124" width="140" height="36" rx="12" fill="#FEE2E2" stroke="#F0AEAE" stroke-width="2"/>
+    <text x="220" y="147" text-anchor="middle" font-size="14" fill="#991B1B">佐々木さんに電話…</text>
+  </g>
+  <text x="150" y="246" text-anchor="middle" font-size="14" font-weight="800" fill="#B91C1C" font-family="Noto Sans JP">翌週から</text>
+</svg>`;
+
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">コパスタ Vol.18</div>
+    <div class="part-pill">前編 <b>(1/4)</b></div>
+    <div class="title-text">辞めた人の手順書を読ませると<br><span class="q">"引き継ぎ係"のAI</span>になる</div>
+    <div class="ibadge"><img src="${A}icons/cs_logo.png" alt=""><span class="pl">+</span><img src="${A}icons/ms/teams.svg" alt=""></div>
+    <img class="title-chara" src="${A}chara/chara_smile_g.png" alt="">
+  </div>
+
+  <div class="concl">
+    <div class="chip">結論</div>
+    <div class="txt">前任者の<b>手順書・過去の例外対応・メモ</b>をナレッジに入れて、Teamsに置く。<br>
+      「前はどうしてた？」に<em>どの資料を見たかを添えて</em>答えてくれる。</div>
+  </div>
+
+  <div class="body">
+    <div class="koma k1">
+      <div class="kh"><span class="kn">1</span><span class="kt">資料を残して退職<small>引き継ぎは丁寧にしたはず</small></span></div>
+      <div class="scene">${S1}</div>
+      <div class="kcap">手順書も過去の対応も<br>フォルダには<b>全部そろっている</b>。</div>
+      <div class="arrow">▶</div>
+    </div>
+    <div class="koma k2">
+      <div class="kh"><span class="kn">2</span><span class="kt">誰も資料を開かない<small>探すより聞くほうが早い</small></span></div>
+      <div class="scene">${S2}</div>
+      <div class="kcap">どこに書いてあるか分からず、<br><b>前任者に電話</b>するしかない。</div>
+      <div class="arrow">▶</div>
+    </div>
+    <div class="koma k3">
+      <div class="kh"><span class="kn">3</span><span class="kt">資料を読ませたAIに聞く<small><img class="msi" src="${A}icons/cs_logo.png" alt="" style="width:18px;height:18px"> Copilot Studio のエージェントを <img class="msi" src="${A}icons/ms/teams.svg" alt="" style="width:18px;height:18px"> Teams に</small></span></div>
+      <div class="tchat seg">
+        <div class="th"><img class="msi" src="${A}icons/ms/agent.png" alt="" style="width:34px;height:34px">
+          <span class="nm">経理の引き継ぎ係<small>エージェント・佐々木さんの資料を読んでいます</small></span>
+          <span class="tm"><img class="msi" src="${A}icons/ms/teams.svg" alt="" style="width:18px;height:18px"> Teams</span></div>
+        <div class="tb">
+          <div class="uq"><span class="who">田中 美咲</span>A社の請求書、金額が発注書と違うときはどうしてた？</div>
+          <div class="a">差額が<mark>1万円未満なら請求書の金額で処理</mark>し、備考欄に理由を書いていました。<mark>1万円以上はA社の担当者に確認してから</mark>です。
+            <div class="refs"><span class="ref"><img class="msi" src="${A}icons/ms/word.svg" alt="" style="width:18px;height:18px">経理手順書_v3.docx</span><span class="ref"><img class="msi" src="${A}icons/ms/excel.svg" alt="" style="width:18px;height:18px">例外対応の記録_2025.xlsx</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="kcap" style="margin-top:7px">答えの下に<b>使った資料の名前</b>が出るので、<br>新しい担当者がその場で確かめられる。</div>
+    </div>
+  </div>
+
+  <div class="darkband">
+    <div class="nf">
+      <div class="label">入れると効く資料</div>
+      <div class="grid">
+        <div class="fc"><div class="ft"><img class="msi" src="${A}icons/ms/word.svg" alt="" style="width:18px;height:18px"> 手順書・マニュアル</div><div class="fd">ふだんの流れ。<br>Word・PDF のままでいい</div></div>
+        <div class="fc"><div class="ft"><img class="msi" src="${A}icons/ms/excel.svg" alt="" style="width:18px;height:18px"> 過去の例外対応</div><div class="fd">「前はどうした？」の答え。<br>Excel の記録のままでいい</div></div>
+        <div class="fc"><div class="ft">取引先ごとのメモ</div><div class="fd">相手ごとのクセや約束ごと。<br>テキストでも読める</div></div>
+      </div>
+    </div>
+    <div class="note">
+      <div class="label">⚠ 使う前に確認</div>
+      <div class="txt">個人の名前を付けるなら<b>本人の了承</b>を取る。<br>人事評価や個人情報の入ったファイルは入れない。</div>
+    </div>
+    <div class="src">出典：Microsoft Learn（ナレッジ ソースとしてファイルをアップロードする）／画面と人名は説明用の再現です</div>
+  </div>
+  <img class="band-chara" src="${A}chara/chara_point_g.png" alt="">
+`;
+</script>
+</body>
+</html>

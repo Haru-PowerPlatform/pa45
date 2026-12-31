@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>コパスタ Vol.18-2 引き継ぎ係のAIの作り方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/cs-base.css">
+<style>
+  .body{gap:13px;}
+  .col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;border-radius:14px;background:var(--cs-bg);
+    border:2px solid var(--cs-line);padding:11px 13px 12px;box-shadow:0 6px 14px rgba(0,0,0,.12);position:relative;}
+  .ch{flex:0 0 auto;display:flex;align-items:center;gap:10px;}
+  .cn{flex:0 0 38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#C026D3);color:#fff;font-weight:900;
+    font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(91,33,182,.4);}
+  .ct{font-weight:900;font-size:22px;color:var(--navy);line-height:1.2;}
+  .ct small{display:block;font-size:14.5px;font-weight:700;color:var(--cs-dark);}
+  .cap{flex:0 0 auto;font-weight:700;font-size:15.5px;color:#374151;line-height:1.42;border-top:1.5px dashed var(--cs-line);padding-top:7px;}
+  .cap b{color:var(--cs-dark);} .cap em{font-style:normal;color:var(--red-dark);font-weight:900;}
+  .arrow{position:absolute;top:46%;right:-22px;z-index:20;width:30px;height:30px;border-radius:50%;background:#fff;
+    border:2px solid var(--cs);color:var(--cs);font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;}
+
+  /* ① フォルダ：入れる／入れない */
+  .fold{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--segline);border-radius:9px;overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.12);}
+  .fold .fh{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#F3F2F1;border-bottom:1px solid #E1DFDD;
+    font-size:15px;font-weight:700;}
+  .fold .fh svg{width:24px;height:24px;flex:0 0 24px;}
+  .fr{flex:1;display:flex;align-items:center;gap:9px;padding:0 10px;border-bottom:1px solid #F0F0F0;font-size:15.5px;font-weight:600;}
+  .fi{flex:0 0 26px;height:26px;border-radius:5px;color:#fff;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);}
+  .fi.w{background:#185ABD;} .fi.x{background:#107C41;} .fi.p{background:#D13438;} .fi.t{background:#6B7280;}
+  .fr .fn{flex:1;min-width:0;}
+  .ok{font-size:14px;font-weight:900;color:var(--green);font-family:"Noto Sans JP",sans-serif;}
+  .ng{font-size:14px;font-weight:900;color:var(--red);font-family:"Noto Sans JP",sans-serif;}
+  .fr.out{background:var(--red-bg);color:#6B7280;text-decoration:line-through;text-decoration-color:#DC2626;}
+  .fr.out .ng{text-decoration:none;}
+  .sep{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--red-dark);background:#FEE2E2;padding:3px 10px;font-family:"Noto Sans JP",sans-serif;}
+
+  /* ② Instructions 欄 */
+  .ins{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--segline);border-radius:9px;overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.12);}
+  .ins .ih{flex:0 0 auto;padding:7px 11px 3px;font-size:16px;font-weight:700;}
+  .ins .ih small{display:block;font-size:12.5px;font-weight:600;color:#616161;}
+  .ins .ib{flex:1;min-height:0;margin:5px 10px 10px;border:2px solid var(--cs);border-radius:7px;padding:6px 9px;display:flex;flex-direction:column;
+    justify-content:space-around;font-family:"Noto Sans JP",sans-serif;}
+  .ln{display:flex;gap:7px;font-size:15.5px;font-weight:600;line-height:1.38;color:#242424;}
+  .ln i{font-style:normal;flex:0 0 20px;height:20px;margin-top:2px;border-radius:50%;background:#EDE9FE;color:var(--cs-dark);font-size:12px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;}
+  .ln mark{background:linear-gradient(transparent 55%,#FDE68A 55%);color:inherit;font-weight:800;}
+
+  /* ③ チャネル */
+  .chn{flex:0 0 auto;display:flex;gap:8px;}
+  .tile{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--segline);border-radius:9px;
+    padding:7px 9px;font-size:14.5px;font-weight:700;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+  .tile.on{border:2.5px solid var(--cs);background:#FAF5FF;}
+  .tile .lg{flex:0 0 34px;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px;}
+  .tile .tg{font-size:12.5px;font-weight:900;color:var(--green);font-family:"Noto Sans JP",sans-serif;}
+  .pub{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--segline);
+    border-radius:9px;padding:7px 10px;font-size:15px;font-weight:700;}
+  .pub .btn{background:#7C3AED;color:#fff;border-radius:6px;padding:4px 14px;font-size:15px;font-weight:700;}
+  .tm{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:7px;background:#fff;border:1.5px solid var(--segline);
+    border-radius:9px;padding:8px 10px;box-shadow:0 4px 12px rgba(0,0,0,.12);}
+  .tm .who{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;}
+  .tav{flex:0 0 30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff;font-weight:900;font-size:15px;
+    display:flex;align-items:center;justify-content:center;font-family:"Noto Sans JP",sans-serif;}
+  .tm .say{background:#F5F5F5;border-radius:9px 9px 9px 3px;padding:6px 10px;font-size:15px;font-weight:600;line-height:1.4;font-family:"Noto Sans JP",sans-serif;}
+  .tm .say b{color:var(--red-dark);}
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const A="../../pptx/_assets/";
+const FOLDER=`<svg viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#F5B52E"/><path d="M2 9h20v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#FCD34D"/></svg>`;
+
+document.getElementById('slide').innerHTML=`
+  <div class="titlebar">
+    <div class="vol-pill">コパスタ Vol.18</div>
+    <div class="part-pill">作り方 <b>(2/4)</b></div>
+    <div class="title-text">引き継ぎ係のAIは<br><span class="q">資料・指示・Teams</span>の3つ</div>
+    <div class="ibadge"><img src="${A}icons/cs_logo.png" alt=""><span class="pl">+</span><img src="${A}icons/ms/copilot.png" alt=""><span class="pl">+</span><img src="${A}icons/ms/teams.svg" alt=""></div>
+    <img class="title-chara" src="${A}chara/chara_laptop_g.png" alt="">
+  </div>
+
+  <div class="concl">
+    <div class="chip">ポイント</div>
+    <div class="txt">効くのは指示文の最後の1行。<b>資料にないことは「分からない」と言わせて、今の担当者につなぐ</b>。<br>
+      これを書かないと、<em>推測で</em>答えてしまうことがある。</div>
+  </div>
+
+  <div class="body">
+    <div class="col">
+      <div class="ch"><span class="cn">1</span><span class="ct">資料を1つのフォルダに集める<small>ナレッジの＋からアップロード</small></span></div>
+      <div class="fold seg">
+        <div class="fh">${FOLDER}経理_引き継ぎ（佐々木さん）</div>
+        <div class="fr"><img class="msi" src="${A}icons/ms/word.svg" alt="" style="width:26px;height:26px"><span class="fn">経理手順書_v3.docx</span><span class="ok">✓ 入れる</span></div>
+        <div class="fr"><img class="msi" src="${A}icons/ms/excel.svg" alt="" style="width:26px;height:26px"><span class="fn">例外対応の記録_2025.xlsx</span><span class="ok">✓ 入れる</span></div>
+        <div class="fr"><span class="fi t">T</span><span class="fn">取引先メモ.txt</span><span class="ok">✓ 入れる</span></div>
+        <div class="fr"><span class="fi t">T</span><span class="fn">よくある質問メモ.txt</span><span class="ok">✓ 入れる</span></div>
+        <div class="sep">入れないもの</div>
+        <div class="fr out"><img class="msi" src="${A}icons/ms/excel.svg" alt="" style="width:26px;height:26px"><span class="fn">人事評価_2025.xlsx</span><span class="ng">✕</span></div>
+        <div class="fr out"><img class="msi" src="${A}icons/ms/word.svg" alt="" style="width:26px;height:26px"><span class="fn">経理手順書_v1（古い版）</span><span class="ng">✕</span></div>
+      </div>
+      <div class="cap">古い版を混ぜると、<em>古いやり方のまま答える</em>。<br>最新版だけに絞ってから入れる。</div>
+      <div class="arrow">▶</div>
+    </div>
+
+    <div class="col">
+      <div class="ch"><span class="cn">2</span><span class="ct">指示文に4行書く<small>作成タブの「指示」欄</small></span></div>
+      <div class="ins seg">
+        <div class="ih"><img class="msi" src="${A}icons/cs_logo.png" alt="" style="width:22px;height:22px"> 指示<small>エージェントの役割と、答え方の決まりごと</small></div>
+        <div class="ib">
+          <div class="ln"><i>1</i><span>あなたは経理の<mark>引き継ぎ係</mark>です。</span></div>
+          <div class="ln"><i>2</i><span>ナレッジの手順書と過去の記録を根拠に答える。</span></div>
+          <div class="ln"><i>3</i><span>答えには、使った<mark>資料の名前</mark>を添える。</span></div>
+          <div class="ln"><i>4</i><span>資料にないことは「資料にありません。<mark>今の担当の鈴木さんに確認してください</mark>」と答える。</span></div>
+        </div>
+      </div>
+      <div class="cap">4行目が<b>いちばん大事</b>。<br>分からないときの行き先を決めておく。</div>
+      <div class="arrow">▶</div>
+    </div>
+
+    <div class="col">
+      <div class="ch"><span class="cn">3</span><span class="ct">発行して Teams に置く<small>チャネルの＋から追加</small></span></div>
+      <div class="pub seg"><span style="display:flex;align-items:center;gap:8px"><img class="msi" src="${A}icons/ms/agent.png" alt="" style="width:28px;height:28px">経理の引き継ぎ係</span><span class="btn">公開</span></div>
+      <div class="chn seg">
+        <div class="tile on"><span class="lg" style="background:#fff;border:1px solid #E5E7EB"><img class="msi" src="${A}icons/ms/teams.svg" alt="" style="width:28px;height:28px"></span><span>Teams + Microsoft 365<br><span class="tg">✓ 追加済み</span></span></div>
+        <div class="tile"><span class="lg" style="background:#64748B">⊞</span><span>アプリ<br><span class="tg" style="color:#9CA3AF">必要なら</span></span></div>
+      </div>
+      <div class="tm seg">
+        <div class="who"><img class="msi" src="${A}icons/ms/agent.png" alt="" style="width:30px;height:30px">経理の引き継ぎ係</div>
+        <div class="say">B社の支払いサイトは<b>資料にありません</b>。今の担当の鈴木さんに確認してください。</div>
+      </div>
+      <div class="cap">分からないことは<b>正直に言って担当者につなぐ</b>。<br>新人でも安心して聞ける。</div>
+    </div>
+  </div>
+
+  <div class="darkband">
+    <div class="nf">
+      <div class="label">公式で確認できた仕様</div>
+      <div class="grid">
+        <div class="fc"><div class="ft">1ファイル 512MB まで</div><div class="fd">1エージェントに<br>最大500ファイル</div></div>
+        <div class="fc"><div class="ft">読める形式は幅広い</div><div class="fd">Word・Excel・PDF・<br>テキスト・CSV ほか</div></div>
+        <div class="fc"><div class="ft">画像・音声は読めない</div><div class="fd">PDFの中の画像はOK。<br>パスワード付きは不可</div></div>
+      </div>
+    </div>
+    <div class="note">
+      <div class="label">⚠ 使う前に確認</div>
+      <div class="txt">アップロードしたファイルは<b>上書きできない</b>。<br>手順書を直したら、削除して入れ直す。</div>
+    </div>
+    <div class="src">出典：Microsoft Learn（ナレッジ ソースとしてファイルをアップロードする）＋実機で確認／画面と人名は説明用の再現です</div>
+  </div>
+  <img class="band-chara" src="${A}chara/chara_confident_g.png" alt="">
+`;
+</script>
+</body>
+</html>
